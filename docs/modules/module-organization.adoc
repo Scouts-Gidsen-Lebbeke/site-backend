@@ -8,7 +8,7 @@
 * `b.s.b.o.RoleApi` (via `b.s.b.o.application.RoleApiImpl`)
 |Bean references
 |* `b.s.b.s.image.ImageService` (in Shared)
+* `b.s.b.s.address.AddressRepository` (in Shared)
 * `b.s.b.s.SettingApi` (in Setting)
 * `b.s.b.p.UserApi` (in People)
-* `b.s.b.s.address.AddressRepository` (in Shared)
 |===
