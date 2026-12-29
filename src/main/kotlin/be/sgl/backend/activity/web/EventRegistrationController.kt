@@ -1,6 +1,9 @@
 package be.sgl.backend.activity.web
 
 import be.sgl.backend.shared.config.CustomUserDetails
+import be.sgl.backend.activity.application.RegisterForEvent
+import be.sgl.backend.activity.application.CompleteEventRegistration
+import be.sgl.backend.activity.application.CancelEventRegistration
 import be.sgl.backend.shared.security.OnlyStaff
 import be.sgl.backend.shared.security.Public
 import be.sgl.backend.payment.PaymentUrl
@@ -25,7 +28,10 @@ import java.util.UUID
 @RequestMapping("/events")
 @Tag(name = "Event registrations", description = "Endpoints for managing event registrations.")
 class EventRegistrationController(
-    private val registrationService: EventRegistrationService
+    private val registrationService: EventRegistrationService,
+    private val registerForEvent: RegisterForEvent,
+    private val completeEventRegistration: CompleteEventRegistration,
+    private val cancelEventRegistration: CancelEventRegistration
 ) {
 
     @GetMapping("/{id}/registrations", produces = [APPLICATION_JSON_VALUE])
@@ -69,7 +75,7 @@ class EventRegistrationController(
         ]
     )
     fun register(@PathVariable id: Int, @AuthenticationPrincipal userDetails: CustomUserDetails?, @Valid @RequestBody request: CreateEventRegistrationRequest): PaymentUrl {
-        val url = registrationService.createPaymentForEvent(id, request, userDetails?.username)
+        val url = registerForEvent.execute(id, request, userDetails?.username)
         return PaymentUrl(url)
     }
 
@@ -85,7 +91,7 @@ class EventRegistrationController(
         ]
     )
     fun markCompleted(@PathVariable registrationId: Int) {
-        registrationService.markRegistrationAsCompleted(registrationId)
+        completeEventRegistration.execute(registrationId)
     }
 
     @DeleteMapping("/registrations/{registrationId}", produces = [APPLICATION_JSON_VALUE])
@@ -100,7 +106,7 @@ class EventRegistrationController(
         ]
     )
     fun cancelRegistration(@PathVariable registrationId: Int) {
-        registrationService.cancelRegistration(registrationId)
+        cancelEventRegistration.execute(registrationId)
     }
 
     @DeleteMapping("/registrations/cancel/{cancelToken}", produces = [APPLICATION_JSON_VALUE])
@@ -115,6 +121,6 @@ class EventRegistrationController(
         ]
     )
     fun cancelRegistrationByToken(@PathVariable cancelToken: UUID) {
-        registrationService.cancelRegistrationByToken(cancelToken.toString())
+        cancelEventRegistration.executeByToken(cancelToken.toString())
     }
 }

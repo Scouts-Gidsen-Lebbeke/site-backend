@@ -1,6 +1,9 @@
 package be.sgl.backend.activity.web
 
 import be.sgl.backend.shared.config.CustomUserDetails
+import be.sgl.backend.activity.application.RegisterForActivity
+import be.sgl.backend.activity.application.CompleteActivityRegistration
+import be.sgl.backend.activity.application.CancelActivityRegistration
 import be.sgl.backend.shared.security.OnlyAuthenticated
 import be.sgl.backend.shared.security.OnlyStaff
 import be.sgl.backend.shared.security.Public
@@ -26,7 +29,10 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/activities")
 @Tag(name = "Activity", description = "Endpoints for managing activities and registering users at these activities.")
 class ActivityRegistrationController(
-    private val registrationService: ActivityRegistrationService
+    private val registrationService: ActivityRegistrationService,
+    private val registerForActivity: RegisterForActivity,
+    private val completeActivityRegistration: CompleteActivityRegistration,
+    private val cancelActivityRegistration: CancelActivityRegistration
 ) {
 
     @GetMapping("/{id}/registrations")
@@ -112,7 +118,7 @@ class ActivityRegistrationController(
         ]
     )
     fun registerCurrentUser(@PathVariable id: Int, @PathVariable restrictionId: Int, @AuthenticationPrincipal userDetails: CustomUserDetails, @RequestBody data: String): ResponseEntity<PaymentUrl> {
-        val url = registrationService.createPaymentForActivity(id, restrictionId, userDetails.username, data)
+        val url = registerForActivity.execute(restrictionId, userDetails.username, data)
         return ResponseEntity.ok(PaymentUrl(url))
     }
 
@@ -128,7 +134,7 @@ class ActivityRegistrationController(
         ]
     )
     fun registerUser(@PathVariable id: Int, @PathVariable username: String, @PathVariable restrictionId: Int, @RequestBody(required = false) data: String?): ResponseEntity<PaymentUrl> {
-        val url = registrationService.createPaymentForActivity(id, restrictionId, username, data)
+        val url = registerForActivity.execute(restrictionId, username, data)
         return ResponseEntity.ok(PaymentUrl(url))
     }
 
@@ -144,7 +150,7 @@ class ActivityRegistrationController(
         ]
     )
     fun markCompleted(@PathVariable registrationId: Int): ResponseEntity<Unit> {
-        registrationService.markRegistrationAsCompleted(registrationId)
+        completeActivityRegistration.execute(registrationId)
         return ResponseEntity.ok().build()
     }
 
@@ -160,7 +166,7 @@ class ActivityRegistrationController(
         ]
     )
     fun cancelRegistration(@PathVariable registrationId: Int, @AuthenticationPrincipal userDetails: CustomUserDetails): ResponseEntity<Unit> {
-        registrationService.cancelRegistrationForUser(registrationId, userDetails.username)
+        cancelActivityRegistration.executeFor(registrationId, userDetails.username)
         return ResponseEntity.ok().build()
     }
 

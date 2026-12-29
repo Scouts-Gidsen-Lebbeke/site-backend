@@ -1,5 +1,8 @@
 package be.sgl.backend.activity.web
 
+import be.sgl.backend.activity.application.CreateEvent
+import be.sgl.backend.activity.application.UpdateEvent
+import be.sgl.backend.activity.application.CancelEvent
 import be.sgl.backend.shared.security.OnlyAdmin
 import be.sgl.backend.shared.security.Public
 import be.sgl.backend.activity.application.EventService
@@ -22,7 +25,10 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/events")
 @Tag(name = "Events", description = "Endpoints for managing events.")
 class EventController(
-    private val eventService: EventService
+    private val eventService: EventService,
+    private val createEvent: CreateEvent,
+    private val updateEvent: UpdateEvent,
+    private val cancelEvent: CancelEvent
 ) {
 
     @GetMapping(produces = [APPLICATION_JSON_VALUE])
@@ -76,7 +82,7 @@ class EventController(
         ]
     )
     fun createEvent(@Valid @RequestBody request: CreateOrUpdateEventRequest): ResponseEntity<EventDTO> {
-        return ResponseEntity(eventService.createEvent(request), HttpStatus.CREATED)
+        return ResponseEntity(createEvent.execute(request), HttpStatus.CREATED)
     }
 
     @PutMapping("/{id}", consumes = [APPLICATION_JSON_VALUE], produces = [APPLICATION_JSON_VALUE])
@@ -91,7 +97,7 @@ class EventController(
         ]
     )
     fun updateEvent(@PathVariable id: Int, @Valid @RequestBody request: CreateOrUpdateEventRequest): EventDTO {
-        return eventService.updateEvent(id, request)
+        return updateEvent.execute(id, request)
     }
 
     @DeleteMapping("/{id}", produces = [APPLICATION_JSON_VALUE])
@@ -106,6 +112,6 @@ class EventController(
         ]
     )
     fun cancelEvent(@PathVariable id: Int) {
-        eventService.cancelEvent(id)
+        cancelEvent.execute(id)
     }
 }

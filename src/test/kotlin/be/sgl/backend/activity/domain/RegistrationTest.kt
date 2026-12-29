@@ -5,6 +5,7 @@ import be.sgl.backend.activity.domain.RegistrationTestMother.activityRegistratio
 import be.sgl.backend.activity.domain.RegistrationTestMother.eventRegistration
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import java.util.UUID
 
 class RegistrationTest {
 
@@ -69,5 +70,16 @@ class RegistrationTest {
         // then
         assertThat(result).isSameAs(registration)
         assertThat(registration.paid).isFalse()
+    }
+
+    @Test
+    fun `should give every registration its own random cancel token`() {
+        // when
+        val first = eventRegistration().build()
+        val second = eventRegistration().build()
+
+        // then
+        assertThat(first.cancelToken).isNotNull().isNotEqualTo(second.cancelToken)
+        assertThat(UUID.fromString(first.cancelToken)).isNotNull()
     }
 }

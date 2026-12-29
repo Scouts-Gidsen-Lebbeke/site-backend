@@ -1,5 +1,8 @@
 package be.sgl.backend.activity.web
 
+import be.sgl.backend.activity.application.CreateActivity
+import be.sgl.backend.activity.application.UpdateActivity
+import be.sgl.backend.activity.application.CancelActivity
 import be.sgl.backend.shared.security.OnlyAdmin
 import be.sgl.backend.shared.security.Public
 import be.sgl.backend.activity.application.ActivityService
@@ -22,7 +25,10 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/activities")
 @Tag(name = "Activity", description = "Endpoints for managing activities and registering users at these activities.")
 class ActivityController(
-    private val activityService: ActivityService
+    private val activityService: ActivityService,
+    private val createActivity: CreateActivity,
+    private val updateActivity: UpdateActivity,
+    private val cancelActivity: CancelActivity
 ) {
 
     @GetMapping(produces = [APPLICATION_JSON_VALUE])
@@ -76,7 +82,7 @@ class ActivityController(
         ]
     )
     fun createActivity(@Valid @RequestBody request: CreateOrUpdateActivityRequest): ResponseEntity<ActivityDTO> {
-        return ResponseEntity(activityService.createActivity(request), HttpStatus.CREATED)
+        return ResponseEntity(createActivity.execute(request), HttpStatus.CREATED)
     }
 
     @PutMapping("/{id}", consumes = [APPLICATION_JSON_VALUE], produces = [APPLICATION_JSON_VALUE])
@@ -91,7 +97,7 @@ class ActivityController(
         ]
     )
     fun updateActivity(@PathVariable id: Int, @Valid @RequestBody request: CreateOrUpdateActivityRequest): ActivityDTO {
-        return activityService.updateActivity(id, request)
+        return updateActivity.execute(id, request)
     }
 
     @DeleteMapping("/{id}", produces = [APPLICATION_JSON_VALUE])
@@ -106,6 +112,6 @@ class ActivityController(
         ]
     )
     fun cancelActivity(@PathVariable id: Int) {
-        activityService.cancelActivity(id)
+        cancelActivity.execute(id)
     }
 }
