@@ -22,7 +22,7 @@ class RequestRegistrationForNewMember(
         val member = userApi.findSummary(event.userId)
         if (member == null || member.username != null) return
         if (!registrationRequestClaim.claim(event.membershipId)) {
-            logger.info { "Registration request for membership #${event.membershipId} was already claimed, skipped." }
+            logger.warn { "Registration request for membership #${event.membershipId} of user #${event.userId} was already claimed and the user still has no username, skipped." }
             return
         }
         try {

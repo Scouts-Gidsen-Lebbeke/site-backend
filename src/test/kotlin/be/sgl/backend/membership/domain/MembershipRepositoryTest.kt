@@ -61,6 +61,7 @@ class MembershipRepositoryTest {
         val saved = persisted(membership().userId(persistedUser().id!!).branchId(persistedBranch().id!!).period(currentPeriod()))
 
         // when
+        val versionBefore = testee.findById(saved.id!!).get().version
         val first = transactionTemplate.execute { testee.claimRegistrationRequest(saved.id!!) }
         val second = transactionTemplate.execute { testee.claimRegistrationRequest(saved.id!!) }
 
@@ -68,6 +69,7 @@ class MembershipRepositoryTest {
         assertThat(first).isEqualTo(1)
         assertThat(second).isZero()
         assertThat(testee.findById(saved.id!!).get().registrationRequested).isTrue()
+        assertThat(testee.findById(saved.id!!).get().version).isEqualTo(versionBefore + 1)
     }
 
     @Test

@@ -26,7 +26,7 @@ interface MembershipRepository : JpaRepository<Membership, Int> {
     @Query("select price from Membership where period = :period and paid")
     fun getPaidByPeriod(period: MembershipPeriod): List<Double>
     @Modifying
-    @Query("update Membership set registrationRequested = true where id = :id and registrationRequested = false")
+    @Query("update Membership set registrationRequested = true, version = version + 1 where id = :id and registrationRequested = false")
     fun claimRegistrationRequest(id: Int): Int
     fun existsByPeriodAndUserId(period: MembershipPeriod, userId: Int): Boolean
 }
