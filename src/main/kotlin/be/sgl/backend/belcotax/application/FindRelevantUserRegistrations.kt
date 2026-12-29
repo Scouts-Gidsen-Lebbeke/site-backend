@@ -1,8 +1,8 @@
-package be.sgl.backend.service.belcotax
+package be.sgl.backend.belcotax.application
 
 import be.sgl.backend.activity.ActivityApi
 import be.sgl.backend.activity.ActivityRegistrationSummary
-import be.sgl.backend.people.domain.User
+import be.sgl.backend.people.UserSummary
 import be.sgl.backend.shared.util.Usecase
 import mu.KotlinLogging
 import java.time.LocalDateTime
@@ -14,14 +14,14 @@ class FindRelevantUserRegistrations(
 ) {
     private val logger = KotlinLogging.logger {}
 
-    fun forPreviousYear(user: User): List<ActivityRegistrationSummary> {
+    fun forPreviousYear(user: UserSummary): List<ActivityRegistrationSummary> {
         val previousYear = LocalDateTime.now().year - 1
         return forYear(previousYear, user)
     }
 
-    fun forYear(year: Int, user: User): List<ActivityRegistrationSummary> {
+    fun forYear(year: Int, user: UserSummary): List<ActivityRegistrationSummary> {
         val (beginOfYear, endOfYear) = getYearPeriod(year)
-        val filteredRegistrations = activityApi.findPaidRegistrations(user.id!!, beginOfYear, endOfYear)
+        val filteredRegistrations = activityApi.findPaidRegistrations(user.id, beginOfYear, endOfYear)
             .filter { registration -> isRelevantActivityRegistration.forYear(year, registration, user) }
         logger.info { "Found ${filteredRegistrations.size} relevant registrations between $beginOfYear and $endOfYear." }
         return filteredRegistrations

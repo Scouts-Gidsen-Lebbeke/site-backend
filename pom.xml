@@ -284,6 +284,7 @@
                     <sources>
                         <source>${project.basedir}/src/main/resources/xsd/Belcotax-2023.xsd</source>
                     </sources>
+                    <packageName>be.sgl.backend.belcotax.xml</packageName>
                 </configuration>
             </plugin>
             <plugin>

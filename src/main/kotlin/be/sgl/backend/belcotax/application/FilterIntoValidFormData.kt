@@ -1,9 +1,9 @@
-package be.sgl.backend.service.belcotax
+package be.sgl.backend.belcotax.application
 
-import be.sgl.backend.dto.DeclarationForm
+import be.sgl.backend.belcotax.domain.DeclarationForm
 import be.sgl.backend.activity.ActivityRegistrationSummary
-import be.sgl.backend.people.domain.User
-import be.sgl.backend.people.domain.ContactRepository
+import be.sgl.backend.people.UserApi
+import be.sgl.backend.people.UserSummary
 import be.sgl.backend.setting.SettingApi
 import be.sgl.backend.shared.util.Usecase
 import mu.KotlinLogging
@@ -11,22 +11,22 @@ import mu.KotlinLogging
 @Usecase
 class FilterIntoValidFormData(
     private val settingApi: SettingApi,
-    private val contactRepository: ContactRepository
+    private val userApi: UserApi
 ) {
     private val logger = KotlinLogging.logger {}
 
-    fun execute(user: User, registrations: List<ActivityRegistrationSummary>): List<DeclarationForm> {
+    fun execute(user: UserSummary, registrations: List<ActivityRegistrationSummary>): List<DeclarationForm> {
         val forms = mutableListOf<DeclarationForm>()
         if (user.nis == null) {
             logger.debug { "User has no nis configured, no forms can be made." }
             return forms
         }
-        val address = user.addresses.firstOrNull { it.postalAdress }
+        val address = user.homeAddress
         if (address == null) {
             logger.debug { "User has no linked postal address, no forms can be made." }
             return forms
         }
-        val parent = contactRepository.findContactsByUserAndNisNotNull(user).firstOrNull()
+        val parent = userApi.findContactsWithNis(user.id).firstOrNull()
         if (parent == null) {
             logger.debug { "User has no linked parent with a configured nis, no forms can be made." }
             return forms

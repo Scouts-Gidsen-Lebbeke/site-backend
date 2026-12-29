@@ -1,9 +1,9 @@
-package be.sgl.backend.service.belcotax
+package be.sgl.backend.belcotax.application
 
 import be.sgl.backend.activity.ActivityRegistrationSummaryTestMother.activityRegistrationSummary
 import be.sgl.backend.activity.ActivityApi
-import be.sgl.backend.people.domain.UserRepository
-import be.sgl.backend.people.domain.UserTestMother.user
+import be.sgl.backend.people.UserApi
+import be.sgl.backend.people.UserSummaryTestMother.userSummary
 import be.sgl.backend.shared.util.anyValue
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -21,7 +21,7 @@ class FindRelevantRegistrationsTest {
     @Mock
     lateinit var activityApi: ActivityApi
     @Mock
-    lateinit var userRepository: UserRepository
+    lateinit var userApi: UserApi
     @Mock
     lateinit var isRelevantActivityRegistration: IsRelevantActivityRegistration
     @InjectMocks
@@ -42,18 +42,18 @@ class FindRelevantRegistrationsTest {
         // then
         assertThat(result).isEmpty()
         then(isRelevantActivityRegistration).shouldHaveNoInteractions()
-        then(userRepository).shouldHaveNoInteractions()
+        then(userApi).shouldHaveNoInteractions()
     }
 
     @Test
     fun `should only keep relevant registrations when some registrations are not relevant`() {
         // given
-        val user = user().id(4).build()
-        val otherUser = user().id(5).build()
-        val relevant = activityRegistrationSummary().id(1).userId(user.id!!).build()
-        val irrelevant = activityRegistrationSummary().id(2).userId(otherUser.id!!).build()
+        val user = userSummary().id(4).build()
+        val otherUser = userSummary().id(5).build()
+        val relevant = activityRegistrationSummary().id(1).userId(user.id).build()
+        val irrelevant = activityRegistrationSummary().id(2).userId(otherUser.id).build()
         given(activityApi.findPaidRegistrations(beginOfYear, endOfYear)).willReturn(listOf(relevant, irrelevant))
-        given(userRepository.findAllById(listOf(user.id!!, otherUser.id!!))).willReturn(listOf(user, otherUser))
+        given(userApi.findSummaries(listOf(user.id, otherUser.id))).willReturn(mapOf(user.id to user, otherUser.id to otherUser))
         given(isRelevantActivityRegistration.forYear(year, relevant, user)).willReturn(true)
         given(isRelevantActivityRegistration.forYear(year, irrelevant, otherUser)).willReturn(false)
 

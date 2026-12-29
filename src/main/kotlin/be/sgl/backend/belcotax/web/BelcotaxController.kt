@@ -1,13 +1,14 @@
-package be.sgl.backend.controller
+package be.sgl.backend.belcotax.web
 
 import be.sgl.backend.shared.config.CustomUserDetails
 import be.sgl.backend.shared.security.OnlyAdmin
 import be.sgl.backend.shared.security.OnlyAuthenticated
 import be.sgl.backend.shared.sse.SseService
-import be.sgl.backend.service.belcotax.BelcotaxService
+import be.sgl.backend.belcotax.application.BelcotaxService
+import be.sgl.backend.belcotax.application.MailFormsToUser
 import be.sgl.backend.shared.util.I18nUtil.Companion.i18n
 import be.sgl.backend.shared.util.zipped
-import generated.Verzendingen
+import be.sgl.backend.belcotax.xml.Verzendingen
 import io.github.wimdeblauwe.errorhandlingspringbootstarter.ApiErrorResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController
 @Tag(name = "Belcotax", description = "Endpoints for creating Belcotax forms and dispatches.")
 class BelcotaxController(
     private val belcotaxService: BelcotaxService,
+    private val mailFormsToUser: MailFormsToUser,
     private val sseService: SseService
 ) {
 
@@ -86,7 +88,7 @@ class BelcotaxController(
         return sseService.schedule { emitter ->
             forms.onEachIndexed { i, (user, userForms) ->
                 emitter.send(i18n("belcotax.controller.send.mail", i + 1, forms.size))
-                belcotaxService.mailFormsToUser(user, userForms)
+                mailFormsToUser.execute(user, userForms)
             }
             emitter.send(i18n("belcotax.controller.mails.sent"))
             emitter.complete()

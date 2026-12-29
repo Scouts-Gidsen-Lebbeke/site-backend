@@ -1,25 +1,22 @@
-package be.sgl.backend.service.belcotax
+package be.sgl.backend.belcotax.application
 
-import be.sgl.backend.dto.DeclarationForm
-import be.sgl.backend.people.domain.User
-import be.sgl.backend.people.domain.UserRepository
-import be.sgl.backend.shared.mail.MailService
+import be.sgl.backend.belcotax.domain.DeclarationForm
+import be.sgl.backend.people.UserApi
+import be.sgl.backend.people.UserSummary
 import be.sgl.backend.shared.exception.LocalizedException
 import be.sgl.backend.shared.exception.UserNotFoundException
-import generated.Verzendingen
+import be.sgl.backend.belcotax.xml.Verzendingen
 import mu.KotlinLogging
 import org.springframework.stereotype.Service
-import java.time.LocalDateTime
 
 @Service
 class BelcotaxService(
     private val findRelevantRegistrations: FindRelevantRegistrations,
     private val filterIntoValidFormData: FilterIntoValidFormData,
-    private val userRepository: UserRepository,
+    private val userApi: UserApi,
     private val findRelevantUserRegistrations: FindRelevantUserRegistrations,
-    private val dispatchService: DispatchService,
-    private val formService: FormService,
-    private val mailService: MailService
+    private val createDispatch: CreateDispatch,
+    private val createForm: CreateForm
 ) {
 
     private val logger = KotlinLogging.logger {}
@@ -31,42 +28,28 @@ class BelcotaxService(
             throw LocalizedException("belcotax.service.dispatch.no.activities")
         }
         logger.info { "Mapped registrations to dispatch data, ${forms.size} forms left." }
-        return dispatchService.createDispatch(forms)
+        return createDispatch.execute(forms)
     }
 
     fun getFormsForUserAndPreviousYear(username: String): List<ByteArray> {
-        val user = userRepository.findByUsername(username) ?: throw UserNotFoundException(username)
+        val user = userApi.findSummaryByUsername(username) ?: throw UserNotFoundException(username)
         val registrations = findRelevantUserRegistrations.forPreviousYear(user)
         val forms = filterIntoValidFormData.execute(user, registrations)
         if (forms.isEmpty()) {
             throw LocalizedException("belcotax.service.forms.user.no.activities")
         }
-        return forms.map(formService::createForm)
+        return forms.map(createForm::execute)
     }
 
-    fun getFormsForPreviousYear(): Map<User, List<ByteArray>> {
+    fun getFormsForPreviousYear(): Map<UserSummary, List<ByteArray>> {
         logger.info { "Creating forms for latest fiscal year..." }
-        return findValidForms().groupBy(DeclarationForm::user, formService::createForm)
+        return findValidForms().groupBy(DeclarationForm::user, createForm::execute)
     }
 
     private fun findValidForms(): List<DeclarationForm> {
         val registrations = findRelevantRegistrations.forPreviousYear()
-        val users = userRepository.findAllById(registrations.map { it.userId }.distinct()).associateBy { it.id!! }
+        val users = userApi.findSummaries(registrations.map { it.userId }.distinct())
         return registrations.groupBy { it.userId }
             .flatMap { (userId, userRegistrations) -> filterIntoValidFormData.execute(users.getValue(userId), userRegistrations) }
-    }
-
-    fun mailFormsToUser(user: User, forms: List<ByteArray>) {
-        val fiscalYear = LocalDateTime.now().year - 1
-        val params = mapOf(
-            "member" to user.firstName,
-            "fiscalYear" to fiscalYear
-        )
-        val mailBuilder = mailService.builder()
-            .to(user.email)
-            .subject("Fiscaal attest kinderopvang $fiscalYear")
-            .template("declaration-form-confirmation.html", params)
-        forms.forEach { mailBuilder.addAttachment(it, "form.pdf", "application/pdf") }
-        mailBuilder.send()
     }
 }

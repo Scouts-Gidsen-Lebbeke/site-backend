@@ -1,26 +1,23 @@
-package be.sgl.backend.service.belcotax
+package be.sgl.backend.belcotax.application
 
-import be.sgl.backend.dto.DeclarationFormTestMother.declarationForm
+import be.sgl.backend.belcotax.domain.DeclarationFormTestMother.declarationForm
 import be.sgl.backend.activity.ActivityRegistrationSummary
 import be.sgl.backend.activity.ActivityRegistrationSummaryTestMother.activityRegistrationSummary
-import be.sgl.backend.people.domain.UserTestMother.user
+import be.sgl.backend.people.UserSummaryTestMother.userSummary
 import be.sgl.backend.shared.exception.LocalizedException
 import be.sgl.backend.shared.exception.UserNotFoundException
-import be.sgl.backend.people.domain.UserRepository
-import be.sgl.backend.shared.mail.MailService
-import generated.Verzendingen
+import be.sgl.backend.people.UserApi
+import be.sgl.backend.belcotax.xml.Verzendingen
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
-import org.mockito.Answers
 import org.mockito.BDDMockito.given
 import org.mockito.BDDMockito.then
 import org.mockito.InjectMocks
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
-import java.time.LocalDateTime
 
 @ExtendWith(MockitoExtension::class)
 class BelcotaxServiceTest {
@@ -30,23 +27,21 @@ class BelcotaxServiceTest {
     @Mock
     lateinit var filterIntoValidFormData: FilterIntoValidFormData
     @Mock
-    lateinit var userRepository: UserRepository
+    lateinit var userApi: UserApi
     @Mock
     lateinit var findRelevantUserRegistrations: FindRelevantUserRegistrations
     @Mock
-    lateinit var dispatchService: DispatchService
+    lateinit var createDispatch: CreateDispatch
     @Mock
-    lateinit var formService: FormService
-    @Mock
-    lateinit var mailService: MailService
+    lateinit var createForm: CreateForm
     @InjectMocks
     lateinit var testee: BelcotaxService
 
-    private val user1 = user().id(1).build()
-    private val user2 = user().id(2).build()
-    private val registration1 = activityRegistrationSummary().id(1).userId(user1.id!!).build()
-    private val registration2 = activityRegistrationSummary().id(2).userId(user2.id!!).build()
-    private val registration3 = activityRegistrationSummary().id(3).userId(user1.id!!).build()
+    private val user1 = userSummary().id(1).build()
+    private val user2 = userSummary().id(2).build()
+    private val registration1 = activityRegistrationSummary().id(1).userId(user1.id).build()
+    private val registration2 = activityRegistrationSummary().id(2).userId(user2.id).build()
+    private val registration3 = activityRegistrationSummary().id(3).userId(user1.id).build()
 
     @Nested
     inner class GetDispatchForPreviousYear {
@@ -61,7 +56,7 @@ class BelcotaxServiceTest {
             givenUsersOf(registration1, registration2, registration3)
             given(filterIntoValidFormData.execute(user1, listOf(registration1, registration3))).willReturn(listOf(form1))
             given(filterIntoValidFormData.execute(user2, listOf(registration2))).willReturn(listOf(form2))
-            given(dispatchService.createDispatch(listOf(form1, form2))).willReturn(dispatch)
+            given(createDispatch.execute(listOf(form1, form2))).willReturn(dispatch)
 
             // when
             val result = testee.getDispatchForPreviousYear()
@@ -81,7 +76,7 @@ class BelcotaxServiceTest {
             assertThatThrownBy { testee.getDispatchForPreviousYear() }
                 .isInstanceOf(LocalizedException::class.java)
                 .hasMessage("belcotax.service.dispatch.no.activities")
-            then(dispatchService).shouldHaveNoInteractions()
+            then(createDispatch).shouldHaveNoInteractions()
         }
 
         @Test
@@ -104,7 +99,7 @@ class BelcotaxServiceTest {
         @Test
         fun `should throw user not found when username is unknown`() {
             // given
-            given(userRepository.findByUsername(username)).willReturn(null)
+            given(userApi.findSummaryByUsername(username)).willReturn(null)
 
             // when / then
             assertThatThrownBy { testee.getFormsForUserAndPreviousYear(username) }
@@ -115,7 +110,7 @@ class BelcotaxServiceTest {
         @Test
         fun `should throw localized exception when user has no valid forms`() {
             // given
-            given(userRepository.findByUsername(username)).willReturn(user1)
+            given(userApi.findSummaryByUsername(username)).willReturn(user1)
             given(findRelevantUserRegistrations.forPreviousYear(user1)).willReturn(listOf(registration1))
             given(filterIntoValidFormData.execute(user1, listOf(registration1))).willReturn(emptyList())
 
@@ -132,11 +127,11 @@ class BelcotaxServiceTest {
             val form2 = declarationForm().user(user1).index(1).build()
             val pdf1 = byteArrayOf(1)
             val pdf2 = byteArrayOf(2)
-            given(userRepository.findByUsername(username)).willReturn(user1)
+            given(userApi.findSummaryByUsername(username)).willReturn(user1)
             given(findRelevantUserRegistrations.forPreviousYear(user1)).willReturn(listOf(registration1))
             given(filterIntoValidFormData.execute(user1, listOf(registration1))).willReturn(listOf(form1, form2))
-            given(formService.createForm(form1)).willReturn(pdf1)
-            given(formService.createForm(form2)).willReturn(pdf2)
+            given(createForm.execute(form1)).willReturn(pdf1)
+            given(createForm.execute(form2)).willReturn(pdf2)
 
             // when
             val result = testee.getFormsForUserAndPreviousYear(username)
@@ -162,9 +157,9 @@ class BelcotaxServiceTest {
             givenUsersOf(registration1, registration2)
             given(filterIntoValidFormData.execute(user1, listOf(registration1))).willReturn(listOf(form1, form2))
             given(filterIntoValidFormData.execute(user2, listOf(registration2))).willReturn(listOf(form3))
-            given(formService.createForm(form1)).willReturn(pdf1)
-            given(formService.createForm(form2)).willReturn(pdf2)
-            given(formService.createForm(form3)).willReturn(pdf3)
+            given(createForm.execute(form1)).willReturn(pdf1)
+            given(createForm.execute(form2)).willReturn(pdf2)
+            given(createForm.execute(form3)).willReturn(pdf3)
 
             // when
             val result = testee.getFormsForPreviousYear()
@@ -188,35 +183,9 @@ class BelcotaxServiceTest {
         }
     }
 
-    @Nested
-    inner class MailFormsToUser {
-
-        @Mock(answer = Answers.RETURNS_SELF)
-        lateinit var mailBuilder: MailService.MailBuilder
-
-        @Test
-        fun `should mail every form as pdf attachment to the user for the previous fiscal year`() {
-            // given
-            val fiscalYear = LocalDateTime.now().year - 1
-            val forms = listOf(byteArrayOf(1), byteArrayOf(2))
-            given(mailService.builder()).willReturn(mailBuilder)
-
-            // when
-            testee.mailFormsToUser(user1, forms)
-
-            // then
-            then(mailBuilder).should().to(user1.email)
-            then(mailBuilder).should().subject("Fiscaal attest kinderopvang $fiscalYear")
-            then(mailBuilder).should().template("declaration-form-confirmation.html", mapOf("member" to user1.firstName, "fiscalYear" to fiscalYear))
-            then(mailBuilder).should().addAttachment(forms[0], "form.pdf", "application/pdf")
-            then(mailBuilder).should().addAttachment(forms[1], "form.pdf", "application/pdf")
-            then(mailBuilder).should().send()
-        }
-    }
-
     private fun givenUsersOf(vararg registrations: ActivityRegistrationSummary) {
-        val users = listOf(user1, user2).associateBy { it.id!! }
+        val users = listOf(user1, user2).associateBy { it.id }
         val userIds = registrations.map { it.userId }.distinct()
-        given(userRepository.findAllById(userIds)).willReturn(userIds.map(users::getValue))
+        given(userApi.findSummaries(userIds)).willReturn(users.filterKeys(userIds::contains))
     }
 }

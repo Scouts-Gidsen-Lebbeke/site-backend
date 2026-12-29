@@ -1,26 +1,24 @@
-package be.sgl.backend.service.belcotax
+package be.sgl.backend.belcotax.application
 
 import be.sgl.backend.shared.config.LocaleConfig.Companion.BE_NL
-import be.sgl.backend.dto.DeclarationForm
+import be.sgl.backend.belcotax.domain.DeclarationForm
 import be.sgl.backend.activity.ActivityRegistrationSummary
 import be.sgl.backend.organization.OrganizationApi
-import be.sgl.backend.organization.application.OrganizationProvider
 import be.sgl.backend.shared.util.StampSpecs
+import be.sgl.backend.shared.util.Usecase
 import be.sgl.backend.shared.util.belgian
 import be.sgl.backend.shared.util.fillForm
-import org.springframework.stereotype.Service
 import java.time.LocalDate
 
-@Service
-class FormService(
-    private val organizationProvider: OrganizationProvider,
+@Usecase
+class CreateForm(
     private val organizationApi: OrganizationApi
 ) {
 
-    fun createForm(form: DeclarationForm): ByteArray {
-        val owner = organizationProvider.getOwner()
+    fun execute(form: DeclarationForm): ByteArray {
+        val owner = organizationApi.owner()
         val representative = organizationApi.representative()
-        val certifier = organizationProvider.getCertifier()
+        val certifier = organizationApi.certifier()
         val formData = mapOf(
             "organization_name" to owner.name,
             "organization_kbo" to owner.kbo,

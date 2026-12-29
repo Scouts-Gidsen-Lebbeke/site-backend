@@ -1,15 +1,15 @@
-package be.sgl.backend.dto
+package be.sgl.backend.belcotax.domain
 
 import be.sgl.backend.activity.ActivityRegistrationSummary
 import be.sgl.backend.shared.address.Address
-import be.sgl.backend.people.domain.Contact
-import be.sgl.backend.people.domain.User
+import be.sgl.backend.people.ContactSummary
+import be.sgl.backend.people.UserSummary
 import java.time.format.DateTimeFormatter
 
 data class DeclarationForm(
-    val user: User,
+    val user: UserSummary,
     val address: Address,
-    val parent: Contact,
+    val parent: ContactSummary,
     val activity1: ActivityRegistrationSummary,
     val activity2: ActivityRegistrationSummary?,
     val activity3: ActivityRegistrationSummary?,

@@ -1,8 +1,8 @@
-package be.sgl.backend.service.belcotax
+package be.sgl.backend.belcotax.application
 
 import be.sgl.backend.activity.ActivityApi
 import be.sgl.backend.activity.ActivityRegistrationSummary
-import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.people.UserApi
 import be.sgl.backend.shared.util.Usecase
 import mu.KotlinLogging
 import java.time.LocalDateTime
@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 @Usecase
 class FindRelevantRegistrations(
     private val activityApi: ActivityApi,
-    private val userRepository: UserRepository,
+    private val userApi: UserApi,
     private val isRelevantActivityRegistration: IsRelevantActivityRegistration
 ) {
     private val logger = KotlinLogging.logger {}
@@ -24,7 +24,7 @@ class FindRelevantRegistrations(
         val (beginOfYear, endOfYear) = getYearPeriod(year)
         val registrations = activityApi.findPaidRegistrations(beginOfYear, endOfYear)
         if (registrations.isEmpty()) return emptyList()
-        val users = userRepository.findAllById(registrations.map { it.userId }.distinct()).associateBy { it.id!! }
+        val users = userApi.findSummaries(registrations.map { it.userId }.distinct())
         val filteredRegistrations = registrations.filter { registration ->
             users[registration.userId]?.let { isRelevantActivityRegistration.forYear(year, registration, it) } ?: false
         }

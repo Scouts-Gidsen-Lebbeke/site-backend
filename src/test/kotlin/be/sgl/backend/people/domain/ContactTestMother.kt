@@ -19,7 +19,7 @@ object ContactTestMother {
         private var nis: String? = null
         private var address: Address? = null
 
-        fun id(id: Int) = apply { this.id = id }
+        fun id(id: Int?) = apply { this.id = id }
 
         fun user(user: User) = apply { this.user = user }
 

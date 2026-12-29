@@ -1,10 +1,10 @@
-package be.sgl.backend.service.belcotax
+package be.sgl.backend.belcotax.application
 
 import be.sgl.backend.shared.address.AddressTestMother.address
 import be.sgl.backend.activity.ActivityRegistrationSummaryTestMother.activityRegistrationSummary
-import be.sgl.backend.people.domain.ContactTestMother.contact
-import be.sgl.backend.people.domain.UserTestMother.user
-import be.sgl.backend.people.domain.ContactRepository
+import be.sgl.backend.people.ContactSummaryTestMother.contactSummary
+import be.sgl.backend.people.UserSummaryTestMother.userSummary
+import be.sgl.backend.people.UserApi
 import be.sgl.backend.setting.SettingApi
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Disabled
@@ -24,7 +24,7 @@ class FilterIntoValidFormDataTest {
     @Mock
     lateinit var settingApi: SettingApi
     @Mock
-    lateinit var contactRepository: ContactRepository
+    lateinit var userApi: UserApi
     @InjectMocks
     lateinit var testee: FilterIntoValidFormData
 
@@ -42,34 +42,34 @@ class FilterIntoValidFormDataTest {
         @Test
         fun `should return no forms when user has no nis`() {
             // given
-            val user = user().addresses(postalAddress).build()
+            val user = userSummary().homeAddress(postalAddress).build()
 
             // when
             val forms = testee.execute(user, registrations(1))
 
             // then
             assertThat(forms).isEmpty()
-            then(contactRepository).shouldHaveNoInteractions()
+            then(userApi).shouldHaveNoInteractions()
         }
 
         @Test
         fun `should return no forms when user has no postal address`() {
             // given
-            val user = user().nis("15031512383").addresses(address().build()).build()
+            val user = userSummary().nis("15031512383").build()
 
             // when
             val forms = testee.execute(user, registrations(1))
 
             // then
             assertThat(forms).isEmpty()
-            then(contactRepository).shouldHaveNoInteractions()
+            then(userApi).shouldHaveNoInteractions()
         }
 
         @Test
         fun `should return no forms when user has no parent with nis`() {
             // given
-            val user = user().nis("15031512383").addresses(postalAddress).build()
-            given(contactRepository.findContactsByUserAndNisNotNull(user)).willReturn(emptyList())
+            val user = userSummary().nis("15031512383").homeAddress(postalAddress).build()
+            given(userApi.findContactsWithNis(user.id)).willReturn(emptyList())
 
             // when
             val forms = testee.execute(user, registrations(1))
@@ -83,15 +83,15 @@ class FilterIntoValidFormDataTest {
     @Nested
     inner class WhenUserDataIsComplete {
 
-        private val user = user().nis("15031512383").addresses(address().build(), postalAddress).build()
-        private val parent = contact().user(user).build()
+        private val user = userSummary().nis("15031512383").homeAddress(postalAddress).build()
+        private val parent = contactSummary().build()
 
         @Test
         fun `should create one form linked to the postal address and first parent when there is one registration`() {
             // given
-            val otherParent = contact().id(2).user(user).build()
+            val otherParent = contactSummary().name("otherContactName").build()
             val registrations = registrations(1)
-            given(contactRepository.findContactsByUserAndNisNotNull(user)).willReturn(listOf(parent, otherParent))
+            given(userApi.findContactsWithNis(user.id)).willReturn(listOf(parent, otherParent))
             given(settingApi.getOrDefault("DISPATCH_RATE_$year", defaultRate)).willReturn(defaultRate)
 
             // when
@@ -114,7 +114,7 @@ class FilterIntoValidFormDataTest {
         fun `should group four registrations on a single form when there are exactly four registrations`() {
             // given
             val registrations = registrations(4)
-            given(contactRepository.findContactsByUserAndNisNotNull(user)).willReturn(listOf(parent))
+            given(userApi.findContactsWithNis(user.id)).willReturn(listOf(parent))
             given(settingApi.getOrDefault("DISPATCH_RATE_$year", defaultRate)).willReturn(defaultRate)
 
             // when
@@ -130,7 +130,7 @@ class FilterIntoValidFormDataTest {
         fun `should start a new form with a new sequence number when there are more than four registrations`() {
             // given
             val registrations = registrations(5)
-            given(contactRepository.findContactsByUserAndNisNotNull(user)).willReturn(listOf(parent))
+            given(userApi.findContactsWithNis(user.id)).willReturn(listOf(parent))
             given(settingApi.getOrDefault("DISPATCH_RATE_$year", defaultRate)).willReturn(defaultRate)
 
             // when
@@ -147,7 +147,7 @@ class FilterIntoValidFormDataTest {
         fun `should use the configured dispatch rate of the activity year when one is configured`() {
             // given
             val configuredRate = 16.1
-            given(contactRepository.findContactsByUserAndNisNotNull(user)).willReturn(listOf(parent))
+            given(userApi.findContactsWithNis(user.id)).willReturn(listOf(parent))
             given(settingApi.getOrDefault("DISPATCH_RATE_$year", defaultRate)).willReturn(configuredRate)
 
             // when
@@ -161,7 +161,7 @@ class FilterIntoValidFormDataTest {
         @Disabled("Possible bug: registrations.first() throws NoSuchElementException for an empty list instead of returning no forms")
         fun `should return no forms when there are no registrations`() {
             // given
-            given(contactRepository.findContactsByUserAndNisNotNull(user)).willReturn(listOf(parent))
+            given(userApi.findContactsWithNis(user.id)).willReturn(listOf(parent))
 
             // when
             val forms = testee.execute(user, emptyList())
