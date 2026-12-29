@@ -1,6 +1,8 @@
 package be.sgl.backend.membership.application
 
 import be.sgl.backend.membership.MembershipSummary
+import be.sgl.backend.membership.domain.MembershipPeriodRepository
+import be.sgl.backend.membership.domain.MembershipPeriodTestMother.membershipPeriod
 import be.sgl.backend.membership.domain.MembershipRepository
 import be.sgl.backend.membership.domain.MembershipTestMother.membership
 import org.assertj.core.api.Assertions.assertThat
@@ -16,6 +18,8 @@ class MembershipApiImplTest {
 
     @Mock
     lateinit var membershipRepository: MembershipRepository
+    @Mock
+    lateinit var membershipPeriodRepository: MembershipPeriodRepository
     @InjectMocks
     lateinit var testee: MembershipApiImpl
 
@@ -61,5 +65,29 @@ class MembershipApiImplTest {
             MembershipSummary(first.id!!, first.userId, first.branchId, first.period.id!!),
             MembershipSummary(second.id!!, second.userId, second.branchId, second.period.id!!)
         )
+    }
+
+    @Test
+    fun `should report a current period when today is inside one`() {
+        // given
+        given(membershipPeriodRepository.findActivePeriod()).willReturn(membershipPeriod().build())
+
+        // when
+        val result = testee.hasCurrentPeriod()
+
+        // then
+        assertThat(result).isTrue()
+    }
+
+    @Test
+    fun `should report no current period when today is between periods`() {
+        // given
+        given(membershipPeriodRepository.findActivePeriod()).willReturn(null)
+
+        // when
+        val result = testee.hasCurrentPeriod()
+
+        // then
+        assertThat(result).isFalse()
     }
 }

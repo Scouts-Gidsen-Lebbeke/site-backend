@@ -4,6 +4,7 @@ import be.sgl.backend.organization.RoleSummary
 import be.sgl.backend.organization.domain.BranchTestMother.branch
 import be.sgl.backend.organization.domain.BranchRepository
 import be.sgl.backend.organization.domain.RoleRepository
+import be.sgl.backend.organization.domain.RoleTestMother.adminRole
 import be.sgl.backend.organization.domain.RoleTestMother.memberRole
 import be.sgl.backend.organization.domain.RoleTestMother.staffRole
 import be.sgl.backend.shared.security.RoleLevel
@@ -85,5 +86,20 @@ class RoleApiImplTest {
 
         // then
         assertThat(result).isNull()
+    }
+
+    @Test
+    fun `should return only member roles when member roles are requested`() {
+        // given
+        val member = memberRole(branch).id(8).build()
+        val staff = staffRole(branch).id(9).build()
+        val admin = adminRole().id(10).build()
+        given(roleRepository.findAll()).willReturn(listOf(member, staff, admin))
+
+        // when
+        val result = testee.findMemberRoles()
+
+        // then
+        assertThat(result).extracting<Int> { it.id }.containsExactly(member.id)
     }
 }

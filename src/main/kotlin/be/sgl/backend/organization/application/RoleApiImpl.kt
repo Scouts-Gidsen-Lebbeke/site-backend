@@ -31,6 +31,11 @@ class RoleApiImpl(
         return roleRepository.getRoleToSyncByBranch(branch)?.toSummary()
     }
 
+    @Transactional(readOnly = true)
+    override fun findMemberRoles(): List<RoleSummary> {
+        return roleRepository.findAll().filter { it.memberRole }.map { it.toSummary() }
+    }
+
     private fun Role.toSummary(): RoleSummary {
         return RoleSummary(id!!, name, level, branch?.id, staffBranch?.id, externalId, backupExternalId)
     }
