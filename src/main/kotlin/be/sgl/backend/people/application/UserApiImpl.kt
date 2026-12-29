@@ -12,6 +12,8 @@ import be.sgl.backend.people.UserDTO
 import be.sgl.backend.people.UserDeleting
 import be.sgl.backend.people.UserProfile
 import be.sgl.backend.people.UserSummary
+import be.sgl.backend.people.application.usecase.ApplyExternalUserData
+import be.sgl.backend.people.application.usecase.CreateUserFromExternalData
 import be.sgl.backend.people.domain.entity.StaffData
 import be.sgl.backend.people.domain.entity.User
 import be.sgl.backend.people.domain.repository.ContactRepository

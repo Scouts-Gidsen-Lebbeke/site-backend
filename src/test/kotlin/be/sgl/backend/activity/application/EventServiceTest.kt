@@ -1,6 +1,5 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.entity.Event
 import be.sgl.backend.activity.domain.entity.RegistrableTestMother.event
 import be.sgl.backend.activity.domain.repository.EventRegistrationRepository
 import be.sgl.backend.activity.domain.repository.EventRepository

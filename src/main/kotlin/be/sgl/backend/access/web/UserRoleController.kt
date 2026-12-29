@@ -1,9 +1,9 @@
 package be.sgl.backend.access.web
 
-import be.sgl.backend.access.application.DeassignRoleFromUser
-import be.sgl.backend.access.application.MarkUserAsAdmin
-import be.sgl.backend.access.application.MarkUserAsStaff
 import be.sgl.backend.access.application.UserRoleService
+import be.sgl.backend.access.application.usecase.DeassignRoleFromUser
+import be.sgl.backend.access.application.usecase.MarkUserAsAdmin
+import be.sgl.backend.access.application.usecase.MarkUserAsStaff
 import be.sgl.backend.access.web.dto.StaffLinkRequest
 import be.sgl.backend.access.web.dto.UserRoleDTO
 import be.sgl.backend.organization.BranchDTO

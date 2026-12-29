@@ -1,5 +1,7 @@
 package be.sgl.backend.activity.application
 
+import be.sgl.backend.activity.application.usecase.CheckRegistrationStatusForUser
+import be.sgl.backend.activity.application.usecase.CreateCertificateForActivityRegistration
 import be.sgl.backend.activity.domain.entity.ActivityRegistration
 import be.sgl.backend.activity.domain.repository.ActivityRegistrationRepository
 import be.sgl.backend.activity.domain.repository.ActivityRepository

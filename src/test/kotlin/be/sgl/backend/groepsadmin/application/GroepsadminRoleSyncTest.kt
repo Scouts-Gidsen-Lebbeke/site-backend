@@ -1,5 +1,7 @@
 package be.sgl.backend.groepsadmin.application
 
+import be.sgl.backend.groepsadmin.application.usecase.CreateExternalFunctions
+import be.sgl.backend.groepsadmin.application.usecase.EndExternalFunctions
 import be.sgl.backend.organization.RoleSummaryTestMother.memberRoleSummary
 import be.sgl.backend.organization.RoleSummaryTestMother.staffRoleSummary
 import be.sgl.backend.people.UserApi

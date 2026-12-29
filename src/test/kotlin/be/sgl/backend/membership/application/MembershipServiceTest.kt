@@ -1,5 +1,7 @@
 package be.sgl.backend.membership.application
 
+import be.sgl.backend.membership.application.usecase.CreateCertificateForMembership
+import be.sgl.backend.membership.application.usecase.ValidateAndCreateMembership
 import be.sgl.backend.membership.domain.entity.Membership
 import be.sgl.backend.membership.domain.entity.MembershipPeriodTestMother.membershipPeriod
 import be.sgl.backend.membership.domain.entity.MembershipTestMother.membership

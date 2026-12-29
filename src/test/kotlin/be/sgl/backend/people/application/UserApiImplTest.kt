@@ -14,6 +14,8 @@ import be.sgl.backend.people.UserDeleting
 import be.sgl.backend.people.UserProfile
 import be.sgl.backend.people.UserSummary
 import be.sgl.backend.people.UserSummaryTestMother.userSummary
+import be.sgl.backend.people.application.usecase.ApplyExternalUserData
+import be.sgl.backend.people.application.usecase.CreateUserFromExternalData
 import be.sgl.backend.people.domain.entity.ContactTestMother.contact
 import be.sgl.backend.people.domain.entity.MedicalRecordTestMother.medicalRecord
 import be.sgl.backend.people.domain.entity.SiblingRelation

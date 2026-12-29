@@ -3,6 +3,7 @@ package be.sgl.backend.organization.application
 import be.sgl.backend.organization.OrganizationSummary
 import be.sgl.backend.organization.OwnerRegistration
 import be.sgl.backend.organization.RepresentativeTestMother.representative
+import be.sgl.backend.organization.application.usecase.GetRepresentativeForOwner
 import be.sgl.backend.organization.domain.ContactMethodType
 import be.sgl.backend.organization.domain.OrganizationType
 import be.sgl.backend.organization.domain.entity.Organization

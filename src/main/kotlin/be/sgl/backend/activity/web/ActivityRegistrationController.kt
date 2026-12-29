@@ -1,9 +1,9 @@
 package be.sgl.backend.activity.web
 
 import be.sgl.backend.activity.application.ActivityRegistrationService
-import be.sgl.backend.activity.application.CancelActivityRegistration
-import be.sgl.backend.activity.application.CompleteActivityRegistration
-import be.sgl.backend.activity.application.RegisterForActivity
+import be.sgl.backend.activity.application.usecase.CancelActivityRegistration
+import be.sgl.backend.activity.application.usecase.CompleteActivityRegistration
+import be.sgl.backend.activity.application.usecase.RegisterForActivity
 import be.sgl.backend.activity.web.dto.ActivityRegistrationDTO
 import be.sgl.backend.activity.web.dto.ActivityRegistrationStatusDTO
 import be.sgl.backend.payment.PaymentConfirmationDTO

@@ -1,6 +1,6 @@
 package be.sgl.backend.payment.web
 
-import be.sgl.backend.payment.application.UpdatePaymentStatus
+import be.sgl.backend.payment.application.usecase.UpdatePaymentStatus
 import be.sgl.backend.shared.security.Public
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.responses.ApiResponse

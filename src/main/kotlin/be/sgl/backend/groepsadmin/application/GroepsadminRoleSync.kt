@@ -1,6 +1,8 @@
 package be.sgl.backend.groepsadmin.application
 
 import be.sgl.backend.access.ExternalRoleSync
+import be.sgl.backend.groepsadmin.application.usecase.CreateExternalFunctions
+import be.sgl.backend.groepsadmin.application.usecase.EndExternalFunctions
 import be.sgl.backend.organization.RoleSummary
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.shared.util.ForExternalOrganization

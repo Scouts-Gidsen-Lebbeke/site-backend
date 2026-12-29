@@ -1,13 +1,13 @@
 package be.sgl.backend.groepsadmin.web
 
-import be.sgl.backend.groepsadmin.application.FindUnsyncedMembers
-import be.sgl.backend.groepsadmin.application.FixNewExternalMemberId
-import be.sgl.backend.groepsadmin.application.FixNoActiveMembership
-import be.sgl.backend.groepsadmin.application.FixOpenExternalRegistration
-import be.sgl.backend.groepsadmin.application.FixUnmatchedExternalFunctions
-import be.sgl.backend.groepsadmin.application.SyncMembers
-import be.sgl.backend.groepsadmin.application.SyncUser
-import be.sgl.backend.groepsadmin.application.SyncUsers
+import be.sgl.backend.groepsadmin.application.usecase.FindUnsyncedMembers
+import be.sgl.backend.groepsadmin.application.usecase.FixNewExternalMemberId
+import be.sgl.backend.groepsadmin.application.usecase.FixNoActiveMembership
+import be.sgl.backend.groepsadmin.application.usecase.FixOpenExternalRegistration
+import be.sgl.backend.groepsadmin.application.usecase.FixUnmatchedExternalFunctions
+import be.sgl.backend.groepsadmin.application.usecase.SyncMembers
+import be.sgl.backend.groepsadmin.application.usecase.SyncUser
+import be.sgl.backend.groepsadmin.application.usecase.SyncUsers
 import be.sgl.backend.groepsadmin.web.dto.ExternalMember
 import be.sgl.backend.shared.security.OnlyAdmin
 import be.sgl.backend.shared.security.Public

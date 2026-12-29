@@ -4,6 +4,7 @@ import be.sgl.backend.organization.OrganizationApi
 import be.sgl.backend.organization.OrganizationSummary
 import be.sgl.backend.organization.OwnerRegistration
 import be.sgl.backend.organization.Representative
+import be.sgl.backend.organization.application.usecase.GetRepresentativeForOwner
 import be.sgl.backend.organization.domain.ContactMethodType
 import be.sgl.backend.organization.domain.OrganizationType
 import be.sgl.backend.organization.domain.entity.ContactMethod

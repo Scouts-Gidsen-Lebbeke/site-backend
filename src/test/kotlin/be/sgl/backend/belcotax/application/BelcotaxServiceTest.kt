@@ -1,13 +1,18 @@
 package be.sgl.backend.belcotax.application
 
-import be.sgl.backend.belcotax.domain.DeclarationFormTestMother.declarationForm
 import be.sgl.backend.activity.ActivityRegistrationSummary
 import be.sgl.backend.activity.ActivityRegistrationSummaryTestMother.activityRegistrationSummary
+import be.sgl.backend.belcotax.application.usecase.CreateDispatch
+import be.sgl.backend.belcotax.application.usecase.CreateForm
+import be.sgl.backend.belcotax.application.usecase.FilterIntoValidFormData
+import be.sgl.backend.belcotax.application.usecase.FindRelevantRegistrations
+import be.sgl.backend.belcotax.application.usecase.FindRelevantUserRegistrations
+import be.sgl.backend.belcotax.domain.DeclarationFormTestMother.declarationForm
+import be.sgl.backend.belcotax.xml.Verzendingen
+import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserSummaryTestMother.userSummary
 import be.sgl.backend.shared.exception.LocalizedException
 import be.sgl.backend.shared.exception.UserNotFoundException
-import be.sgl.backend.people.UserApi
-import be.sgl.backend.belcotax.xml.Verzendingen
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Nested

@@ -1,9 +1,9 @@
 package be.sgl.backend.activity.web
 
-import be.sgl.backend.activity.application.CancelEvent
-import be.sgl.backend.activity.application.CreateEvent
 import be.sgl.backend.activity.application.EventService
-import be.sgl.backend.activity.application.UpdateEvent
+import be.sgl.backend.activity.application.usecase.CancelEvent
+import be.sgl.backend.activity.application.usecase.CreateEvent
+import be.sgl.backend.activity.application.usecase.UpdateEvent
 import be.sgl.backend.activity.web.dto.CreateOrUpdateEventRequest
 import be.sgl.backend.activity.web.dto.EventBaseDTO
 import be.sgl.backend.activity.web.dto.EventDTO

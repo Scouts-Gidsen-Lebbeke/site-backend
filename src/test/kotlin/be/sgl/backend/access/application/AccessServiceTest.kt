@@ -1,5 +1,8 @@
 package be.sgl.backend.access.application
 
+import be.sgl.backend.access.application.usecase.AssignRole
+import be.sgl.backend.access.application.usecase.FindStaffBranchForUser
+import be.sgl.backend.access.application.usecase.RevokeRole
 import be.sgl.backend.access.domain.entity.UserRoleTestMother.userRole
 import be.sgl.backend.access.domain.repository.UserRoleRepository
 import be.sgl.backend.organization.RoleApi
