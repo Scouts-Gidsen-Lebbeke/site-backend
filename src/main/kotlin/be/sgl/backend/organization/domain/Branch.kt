@@ -1,5 +1,6 @@
 package be.sgl.backend.organization.domain
 
+import be.sgl.backend.organization.BranchStatus
 import be.sgl.backend.shared.persistence.Auditable
 import be.sgl.backend.shared.Sex
 import jakarta.persistence.*

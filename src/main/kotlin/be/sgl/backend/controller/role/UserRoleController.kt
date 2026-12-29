@@ -3,7 +3,7 @@ package be.sgl.backend.controller.role
 import be.sgl.backend.shared.config.CustomUserDetails
 import be.sgl.backend.shared.security.OnlyAdmin
 import be.sgl.backend.shared.security.OnlyAuthenticated
-import be.sgl.backend.organization.web.BranchDTO
+import be.sgl.backend.organization.BranchDTO
 import be.sgl.backend.dto.role.UserRoleDTO
 import be.sgl.backend.dto.role.StaffLinkRequest
 import be.sgl.backend.service.role.UserRoleService

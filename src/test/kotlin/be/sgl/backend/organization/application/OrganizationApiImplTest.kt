@@ -1,6 +1,18 @@
 package be.sgl.backend.organization.application
 
 import be.sgl.backend.organization.OrganizationSummary
+import be.sgl.backend.organization.OwnerRegistration
+import be.sgl.backend.organization.domain.ContactMethodType
+import be.sgl.backend.organization.domain.Organization
+import be.sgl.backend.organization.domain.OrganizationRepository
+import be.sgl.backend.organization.domain.OrganizationType
+import be.sgl.backend.shared.address.Address
+import be.sgl.backend.shared.address.AddressDTO
+import be.sgl.backend.shared.address.AddressRepository
+import be.sgl.backend.shared.util.anyValue
+import be.sgl.backend.shared.util.argumentCaptor
+import be.sgl.backend.shared.util.captureValue
+import org.mockito.BDDMockito.then
 import be.sgl.backend.organization.RepresentativeTestMother.representative
 import be.sgl.backend.organization.domain.OrganizationTestMother.organization
 import be.sgl.backend.shared.address.AddressTestMother.address
@@ -22,6 +34,10 @@ class OrganizationApiImplTest {
     lateinit var organizationProvider: OrganizationProvider
     @Mock
     lateinit var getRepresentativeForOwner: GetRepresentativeForOwner
+    @Mock
+    lateinit var organizationRepository: OrganizationRepository
+    @Mock
+    lateinit var addressRepository: AddressRepository
     @InjectMocks
     lateinit var testee: OrganizationApiImpl
 
@@ -76,5 +92,65 @@ class OrganizationApiImplTest {
         assertThatThrownBy { testee.representative() }
             .isInstanceOf(IncompleteConfigurationException::class.java)
             .hasMessage("No representative configured for organization!")
+    }
+
+    @Test
+    fun `should create owner with address and contact methods when registered`() {
+        // given
+        val registration = OwnerRegistration("Scouts Lebbeke", "info", AddressDTO.of(address().street("Kerkstraat").build()),
+            "a-1", "info@sgl.be", "052")
+        val captor = argumentCaptor<Organization>()
+        given(addressRepository.save(anyValue<Address>())).willAnswer { it.arguments[0] }
+
+        // when
+        testee.createOwner(registration)
+
+        // then
+        then(organizationRepository).should().save(captureValue(captor))
+        val owner = captor.value
+        assertThat(owner).extracting("name", "type", "description").containsExactly("Scouts Lebbeke", OrganizationType.OWNER, "info")
+        assertThat(owner.address).extracting("externalId", "street").containsExactly("a-1", "Kerkstraat")
+        assertThat(owner.contactMethods).extracting("type", "value").containsExactly(
+            org.assertj.core.groups.Tuple.tuple(ContactMethodType.EMAIL, "info@sgl.be"),
+            org.assertj.core.groups.Tuple.tuple(ContactMethodType.MOBILE, "052"))
+    }
+
+    @Test
+    fun `should create owner without contact methods when registration has none`() {
+        // given
+        val registration = OwnerRegistration("Scouts Lebbeke", null, AddressDTO.of(address().build()), null, null, null)
+        val captor = argumentCaptor<Organization>()
+        given(addressRepository.save(anyValue<Address>())).willAnswer { it.arguments[0] }
+
+        // when
+        testee.createOwner(registration)
+
+        // then
+        then(organizationRepository).should().save(captureValue(captor))
+        assertThat(captor.value.contactMethods).isEmpty()
+    }
+
+    @Test
+    fun `should report owner exists when owner is saved`() {
+        // given
+        given(organizationRepository.getByType(OrganizationType.OWNER)).willReturn(organization().owner().build())
+
+        // when
+        val result = testee.ownerExists()
+
+        // then
+        assertThat(result).isTrue()
+    }
+
+    @Test
+    fun `should report owner missing when no owner is saved`() {
+        // given
+        given(organizationRepository.getByType(OrganizationType.OWNER)).willReturn(null)
+
+        // when
+        val result = testee.ownerExists()
+
+        // then
+        assertThat(result).isFalse()
     }
 }

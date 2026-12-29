@@ -6,7 +6,7 @@ import be.sgl.backend.organization.application.BranchService
 import be.sgl.backend.organization.application.RoleService
 import be.sgl.backend.organization.domain.Role
 import be.sgl.backend.organization.domain.RoleRepository
-import be.sgl.backend.organization.web.BranchDTO
+import be.sgl.backend.organization.BranchDTO
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.exception.UserNotFoundException
 import be.sgl.backend.shared.security.RoleLevel

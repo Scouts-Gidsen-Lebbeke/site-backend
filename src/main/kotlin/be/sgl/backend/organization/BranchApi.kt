@@ -9,4 +9,5 @@ interface BranchApi {
     fun findPossibleBranchId(sex: Sex, age: Int): Int?
     fun findPassiveBranchIds(): Set<Int>
     fun findMatchingPassiveBranchIds(sex: Sex, age: Int): List<Int>
+    fun findBranchDto(id: Int): BranchDTO?
 }

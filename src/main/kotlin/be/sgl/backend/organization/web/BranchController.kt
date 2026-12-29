@@ -1,5 +1,6 @@
 package be.sgl.backend.organization.web
 
+import be.sgl.backend.organization.BranchDTO
 import be.sgl.backend.shared.security.OnlyAdmin
 import be.sgl.backend.shared.security.OnlyStaff
 import be.sgl.backend.shared.security.Public

@@ -2,15 +2,13 @@ package be.sgl.backend.service.user.inital
 
 import be.sgl.backend.access.AccessApi
 import be.sgl.backend.shared.config.CustomUserDetailsTestMother.userDetails
-import be.sgl.backend.organization.domain.Role
-import be.sgl.backend.organization.domain.RoleTestMother.adminRole
-import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.organization.RoleApi
+import be.sgl.backend.organization.RoleSummaryTestMother.adminRoleSummary
 import be.sgl.backend.people.domain.User
-import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.util.anyValue
-import be.sgl.backend.shared.util.argThatValue
 import be.sgl.backend.shared.util.argumentCaptor
+import be.sgl.backend.shared.util.argThatValue
 import be.sgl.backend.shared.util.captureValue
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -29,7 +27,7 @@ class CheckForInitialRunInternalTest {
     @Mock
     lateinit var userRepository: UserRepository
     @Mock
-    lateinit var roleRepository: RoleRepository
+    lateinit var roleApi: RoleApi
     @Mock
     lateinit var accessApi: AccessApi
     @Mock
@@ -50,7 +48,7 @@ class CheckForInitialRunInternalTest {
         assertThat(result).isNull()
         then(userRepository).should().count()
         then(userRepository).shouldHaveNoMoreInteractions()
-        then(roleRepository).shouldHaveNoInteractions()
+        then(roleApi).shouldHaveNoInteractions()
         then(accessApi).shouldHaveNoInteractions()
     }
 
@@ -59,7 +57,6 @@ class CheckForInitialRunInternalTest {
         // given
         val details = userDetails().username("jdoe").firstName("John").lastName("Doe").email("john@doe.com").build()
         given(userRepository.count()).willReturn(0L)
-        given(roleRepository.count()).willReturn(1L)
         given(userRepository.save(anyValue<User>())).willAnswer { (it.arguments[0] as User).apply { id = USER_ID } }
         val captor = argumentCaptor<User>()
         testee.checkInitialRun()
@@ -78,7 +75,6 @@ class CheckForInitialRunInternalTest {
     fun `should only create a user once when executed twice during the initial run`() {
         // given
         given(userRepository.count()).willReturn(0L)
-        given(roleRepository.count()).willReturn(1L)
         given(userRepository.save(anyValue<User>())).willAnswer { it.arguments[0] }
         testee.checkInitialRun()
         testee.execute(userDetails().build())
@@ -92,23 +88,10 @@ class CheckForInitialRunInternalTest {
     }
 
     @Test
-    fun `should save an admin role when no roles exist`() {
-        // given
-        given(roleRepository.count()).willReturn(0L)
-
-        // when
-        testee.createAdminRoleIfNeeded()
-
-        // then
-        then(roleRepository).should().save(argThatValue<Role> { it.adminRole && it.externalId == null })
-    }
-
-    @Test
-    fun `should assign the new admin role and then refresh the user when no roles exist`() {
+    fun `should assign the admin role and then refresh the user when an admin role is ensured`() {
         // given
         given(userRepository.count()).willReturn(0L)
-        given(roleRepository.count()).willReturn(0L)
-        given(roleRepository.save(anyValue<Role>())).willAnswer { (it.arguments[0] as Role).apply { id = ADMIN_ROLE_ID } }
+        given(roleApi.ensureAdminRole(null, null)).willReturn(adminRoleSummary().id(ADMIN_ROLE_ID).build())
         given(userRepository.save(anyValue<User>())).willAnswer { (it.arguments[0] as User).apply { id = USER_ID } }
         testee.checkInitialRun()
 
@@ -123,28 +106,10 @@ class CheckForInitialRunInternalTest {
     }
 
     @Test
-    fun `should assign the existing admin role to the initial user when roles already exist`() {
-        // given
-        val existingAdminRole = adminRole().id(ADMIN_ROLE_ID).build()
-        given(userRepository.count()).willReturn(0L)
-        given(roleRepository.count()).willReturn(1L)
-        given(roleRepository.findByLevel(RoleLevel.ADMIN)).willReturn(mutableListOf(existingAdminRole))
-        given(userRepository.save(anyValue<User>())).willAnswer { (it.arguments[0] as User).apply { id = USER_ID } }
-        testee.checkInitialRun()
-
-        // when
-        testee.execute(userDetails().build())
-
-        // then
-        then(accessApi).should().assign(USER_ID, ADMIN_ROLE_ID)
-    }
-
-    @Test
-    fun `should not assign a role when roles exist but none is an admin role`() {
+    fun `should not assign a role when no admin role is available`() {
         // given
         given(userRepository.count()).willReturn(0L)
-        given(roleRepository.count()).willReturn(1L)
-        given(roleRepository.findByLevel(RoleLevel.ADMIN)).willReturn(mutableListOf())
+        given(roleApi.ensureAdminRole(null, null)).willReturn(null)
         given(userRepository.save(anyValue<User>())).willAnswer { it.arguments[0] }
         testee.checkInitialRun()
 

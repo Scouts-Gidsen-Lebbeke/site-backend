@@ -1,5 +1,6 @@
 package be.sgl.backend.organization.domain
 
+import be.sgl.backend.organization.BranchStatus
 import be.sgl.backend.shared.Sex
 
 object BranchTestMother {

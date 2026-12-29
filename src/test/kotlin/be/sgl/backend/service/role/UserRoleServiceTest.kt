@@ -8,7 +8,7 @@ import be.sgl.backend.organization.domain.BranchTestMother.branch
 import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.organization.domain.RoleTestMother.adminRole
 import be.sgl.backend.organization.domain.RoleTestMother.staffRole
-import be.sgl.backend.organization.web.BranchDTO
+import be.sgl.backend.organization.BranchDTO
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.security.RoleLevel
 import be.sgl.backend.shared.security.UserLevelProvider

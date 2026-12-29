@@ -8,7 +8,7 @@ import be.sgl.backend.organization.domain.Role.Companion.memberRole
 import be.sgl.backend.organization.domain.Role.Companion.staffRole
 import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.organization.web.MemberRoleChangeRequest
-import be.sgl.backend.organization.web.RoleDTO
+import be.sgl.backend.organization.RoleDTO
 import be.sgl.backend.organization.web.StaffRoleChangeRequest
 import be.sgl.backend.shared.exception.BranchNotFoundException
 import be.sgl.backend.shared.exception.RoleNotFoundException

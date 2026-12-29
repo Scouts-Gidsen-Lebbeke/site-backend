@@ -18,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
 @IntegrationTest
@@ -76,6 +78,23 @@ class RoleControllerTest {
         // then
         result.andExpect(status().isForbidden)
         assertThat(roleRepository.existsById(role.id!!)).isTrue()
+    }
+
+    @Test
+    fun `should return branch with id name and image when an admin lists roles`() {
+        // given
+        users.admin(ADMIN)
+        val role = persistedStaffRole()
+        val branch = role.staffBranch!!
+
+        // when
+        val result = mockMvc.perform(get("/roles").with(jwt().jwt { it.subject(ADMIN) }))
+
+        // then
+        result.andExpect(status().isOk)
+            .andExpect(jsonPath("$[?(@.id == ${role.id})].staffBranch.id").value(branch.id))
+            .andExpect(jsonPath("$[?(@.id == ${role.id})].staffBranch.name").value(branch.name))
+            .andExpect(jsonPath("$[?(@.id == ${role.id})].staffBranch.image").value(branch.image))
     }
 
     companion object {

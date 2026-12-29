@@ -7,11 +7,18 @@ import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.organization.domain.RoleTestMother.adminRole
 import be.sgl.backend.organization.domain.RoleTestMother.memberRole
 import be.sgl.backend.organization.domain.RoleTestMother.staffRole
+import be.sgl.backend.organization.RoleDTO
+import be.sgl.backend.shared.exception.BranchNotFoundException
+import be.sgl.backend.shared.exception.RoleNotFoundException
+import be.sgl.backend.shared.util.anyValue
+import be.sgl.backend.organization.domain.Role
 import be.sgl.backend.shared.security.RoleLevel
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.BDDMockito.given
+import org.mockito.BDDMockito.then
 import org.mockito.InjectMocks
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
@@ -101,5 +108,162 @@ class RoleApiImplTest {
 
         // then
         assertThat(result).extracting<Int> { it.id }.containsExactly(member.id)
+    }
+
+    @Test
+    fun `should create admin role when no role exists`() {
+        // given
+        given(roleRepository.count()).willReturn(0L)
+        given(roleRepository.save(anyValue<Role>())).willAnswer { (it.arguments[0] as Role).apply { id = 4 } }
+
+        // when
+        val result = testee.ensureAdminRole("vga", "avga")
+
+        // then
+        assertThat(result).isEqualTo(RoleSummary(4, "Admin", RoleLevel.ADMIN, null, null, "vga", "avga"))
+    }
+
+    @Test
+    fun `should return existing admin role when roles exist`() {
+        // given
+        given(roleRepository.count()).willReturn(2L)
+        given(roleRepository.findByLevel(RoleLevel.ADMIN)).willReturn(mutableListOf(adminRole().id(10).build()))
+
+        // when
+        val result = testee.ensureAdminRole("vga", "avga")
+
+        // then
+        assertThat(result?.id).isEqualTo(10)
+        then(roleRepository).should(org.mockito.Mockito.never()).save(anyValue<Role>())
+    }
+
+    @Test
+    fun `should return null when roles exist but none is admin`() {
+        // given
+        given(roleRepository.count()).willReturn(2L)
+        given(roleRepository.findByLevel(RoleLevel.ADMIN)).willReturn(mutableListOf())
+
+        // when
+        val result = testee.ensureAdminRole(null, null)
+
+        // then
+        assertThat(result).isNull()
+    }
+
+    @Test
+    fun `should find role by external id`() {
+        // given
+        val role = staffRole(branch).id(6).externalId("ext").build()
+        given(roleRepository.getRoleByExternalIdEquals("ext")).willReturn(role)
+
+        // when
+        val result = testee.findByExternalId("ext")
+
+        // then
+        assertThat(result?.id).isEqualTo(6)
+    }
+
+    @Test
+    fun `should return null when external id is unknown`() {
+        // given
+        given(roleRepository.getRoleByExternalIdEquals("unknown")).willReturn(null)
+
+        // when
+        val result = testee.findByExternalId("unknown")
+
+        // then
+        assertThat(result).isNull()
+    }
+
+    @Test
+    fun `should return admin role when one is configured`() {
+        // given
+        given(roleRepository.findByLevel(RoleLevel.ADMIN)).willReturn(mutableListOf(adminRole().id(10).build()))
+
+        // when
+        val result = testee.findAdminRole()
+
+        // then
+        assertThat(result.id).isEqualTo(10)
+    }
+
+    @Test
+    fun `should throw when admin role is missing`() {
+        // given
+        given(roleRepository.findByLevel(RoleLevel.ADMIN)).willReturn(mutableListOf())
+
+        // when / then
+        assertThatThrownBy { testee.findAdminRole() }
+            .isInstanceOf(IllegalStateException::class.java)
+            .hasMessage("No admin role configured!")
+    }
+
+    @Test
+    fun `should return role summary when role id is known`() {
+        // given
+        given(roleRepository.findById(2)).willReturn(Optional.of(staffRole(branch).id(2).build()))
+
+        // when
+        val result = testee.getRole(2)
+
+        // then
+        assertThat(result.id).isEqualTo(2)
+    }
+
+    @Test
+    fun `should throw not found when role id is unknown`() {
+        // given
+        given(roleRepository.findById(99)).willReturn(Optional.empty())
+
+        // when / then
+        assertThatThrownBy { testee.getRole(99) }.isInstanceOf(RoleNotFoundException::class.java)
+    }
+
+    @Test
+    fun `should return staff role to sync when branch is known`() {
+        // given
+        given(branchRepository.findById(branch.id!!)).willReturn(Optional.of(branch))
+        given(roleRepository.getStaffRoleToSyncByBranch(branch)).willReturn(staffRole(branch).id(7).build())
+
+        // when
+        val result = testee.findStaffRoleToSync(branch.id!!)
+
+        // then
+        assertThat(result?.id).isEqualTo(7)
+    }
+
+    @Test
+    fun `should return null when branch has no staff role to sync`() {
+        // given
+        given(branchRepository.findById(branch.id!!)).willReturn(Optional.of(branch))
+        given(roleRepository.getStaffRoleToSyncByBranch(branch)).willReturn(null)
+
+        // when
+        val result = testee.findStaffRoleToSync(branch.id!!)
+
+        // then
+        assertThat(result).isNull()
+    }
+
+    @Test
+    fun `should throw when finding staff role to sync for unknown branch`() {
+        // given
+        given(branchRepository.findById(99)).willReturn(Optional.empty())
+
+        // when / then
+        assertThatThrownBy { testee.findStaffRoleToSync(99) }.isInstanceOf(BranchNotFoundException::class.java)
+    }
+
+    @Test
+    fun `should map roles to dtos by id when finding role dtos`() {
+        // given
+        val role = staffRole(branch).id(2).build()
+        given(roleRepository.findAllById(listOf(2))).willReturn(listOf(role))
+
+        // when
+        val result = testee.findRoleDtos(listOf(2))
+
+        // then
+        assertThat(result).containsOnly(org.assertj.core.api.Assertions.entry(2, RoleDTO.of(role)))
     }
 }

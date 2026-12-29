@@ -2,7 +2,7 @@ package be.sgl.backend.organization.application
 
 import be.sgl.backend.organization.domain.Branch
 import be.sgl.backend.organization.domain.BranchRepository
-import be.sgl.backend.organization.web.BranchDTO
+import be.sgl.backend.organization.BranchDTO
 import be.sgl.backend.organization.web.CreateOrUpdateBranchRequest
 import be.sgl.backend.shared.exception.BranchNotFoundException
 import be.sgl.backend.shared.image.ImageService

@@ -1,9 +1,9 @@
 package be.sgl.backend.organization.application
 
-import be.sgl.backend.organization.web.BranchDTO
+import be.sgl.backend.organization.BranchDTO
 import be.sgl.backend.organization.web.CreateOrUpdateBranchRequestTestMother.branchRequest
 import be.sgl.backend.organization.domain.Branch
-import be.sgl.backend.organization.domain.BranchStatus
+import be.sgl.backend.organization.BranchStatus
 import be.sgl.backend.organization.domain.BranchTestMother.branch
 import be.sgl.backend.shared.Sex
 import be.sgl.backend.shared.exception.BranchNotFoundException
