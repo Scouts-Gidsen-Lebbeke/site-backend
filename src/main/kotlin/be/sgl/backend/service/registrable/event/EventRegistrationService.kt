@@ -13,6 +13,8 @@ import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.payment.CheckoutRequest
 import be.sgl.backend.payment.Customer
 import be.sgl.backend.payment.PaymentApi
+import be.sgl.backend.shared.alert.AlertCode
+import be.sgl.backend.shared.alert.AlertLogger
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.exception.EventNotFoundException
 import be.sgl.backend.shared.exception.EventRegistrationNotFoundException
@@ -31,7 +33,8 @@ class EventRegistrationService(
     private val markEventRegistrationPaid: MarkEventRegistrationPaid,
     private val removeRefundedEventRegistration: RemoveRefundedEventRegistration,
     private val paymentApi: PaymentApi,
-    private val mailService: MailService
+    private val mailService: MailService,
+    private val alertLogger: AlertLogger
 ) {
 
     private val logger = KotlinLogging.logger {}
@@ -137,7 +140,7 @@ class EventRegistrationService(
                 registrationRepository.save(registration)
                 return
             }
-            logger.warn { "No refund possible for paid event registration #${registration.id}, removing it without refund" }
+            alertLogger.alert(AlertCode.REFUND_NOT_ISSUED) { "No refund possible for paid event registration #${registration.id}, removed it without refund" }
         }
         removeRefundedEventRegistration.execute(registration, 0.0)
     }

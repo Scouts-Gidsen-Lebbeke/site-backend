@@ -15,6 +15,8 @@ import be.sgl.backend.repository.activity.ActivityRestrictionRepository
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.payment.CheckoutRequest
 import be.sgl.backend.payment.PaymentApi
+import be.sgl.backend.shared.alert.AlertCode
+import be.sgl.backend.shared.alert.AlertLogger
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.exception.ActivityNotFoundException
 import be.sgl.backend.shared.exception.ActivityRegistrationNotFoundException
@@ -37,7 +39,8 @@ class ActivityRegistrationService(
     private val markActivityRegistrationPaid: MarkActivityRegistrationPaid,
     private val removeRefundedActivityRegistration: RemoveRefundedActivityRegistration,
     private val paymentApi: PaymentApi,
-    private val mailService: MailService
+    private val mailService: MailService,
+    private val alertLogger: AlertLogger
 ) {
 
     private val logger = KotlinLogging.logger {}
@@ -150,7 +153,7 @@ class ActivityRegistrationService(
                 registrationRepository.save(registration)
                 return
             }
-            logger.warn { "No refund possible for paid activity registration #${registration.id}, removing it without refund" }
+            alertLogger.alert(AlertCode.REFUND_NOT_ISSUED) { "No refund possible for paid activity registration #${registration.id}, removed it without refund" }
         }
         removeRefundedActivityRegistration.execute(registration, 0.0)
     }

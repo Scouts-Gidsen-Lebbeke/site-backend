@@ -10,6 +10,8 @@ import be.sgl.backend.payment.PaymentCompleted
 import be.sgl.backend.people.application.UserDataProvider
 import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.repository.membership.MembershipRepository
+import be.sgl.backend.shared.alert.AlertCode
+import be.sgl.backend.shared.alert.AlertLogger
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.eqValue
@@ -21,6 +23,7 @@ import org.mockito.Answers
 import org.mockito.BDDMockito.given
 import org.mockito.BDDMockito.then
 import org.mockito.BDDMockito.willAnswer
+import org.mockito.BDDMockito.willThrow
 import org.mockito.InjectMocks
 import org.mockito.Mock
 import org.mockito.Mockito.inOrder
@@ -41,6 +44,8 @@ class MarkMembershipPaidTest {
     lateinit var userDataProvider: UserDataProvider
     @Mock
     lateinit var mailService: MailService
+    @Mock
+    lateinit var alertLogger: AlertLogger
     @Mock(answer = Answers.RETURNS_SELF)
     lateinit var mailBuilder: MailService.MailBuilder
     @InjectMocks
@@ -163,6 +168,23 @@ class MarkMembershipPaidTest {
             // then
             then(userDataProvider).should().acceptRegistration(membership.user)
             then(mailBuilder).should().template(eqValue("membership-new-user-confirmation.html"), anyValue())
+            then(mailBuilder).should().send()
+        }
+
+        @Test
+        fun `should still confirm the membership and alert when the registration request fails`() {
+            // given
+            val membership = membership().user(user().build()).build()
+            given(mailService.builder()).willReturn(mailBuilder)
+            willThrow(IllegalStateException("groepsadmin down")).given(userDataProvider).acceptRegistration(membership.user)
+
+            // when
+            testee.execute(membership)
+
+            // then
+            assertThat(membership.paid).isTrue()
+            then(membershipRepository).should().save(membership)
+            then(alertLogger).should().alert(eqValue(AlertCode.MEMBERSHIP_REGISTRATION_REQUEST_FAILED), anyValue<() -> String>())
             then(mailBuilder).should().send()
         }
 

@@ -15,6 +15,8 @@ import be.sgl.backend.shared.exception.LocalizedException
 import be.sgl.backend.repository.event.EventRegistrationRepository
 import be.sgl.backend.repository.event.EventRepository
 import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.shared.alert.AlertCode
+import be.sgl.backend.shared.alert.AlertLogger
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.service.registrable.CalculatePriceFromAdditionalData
 import be.sgl.backend.shared.util.anyValue
@@ -56,6 +58,8 @@ class EventRegistrationServiceTest {
     lateinit var removeRefundedEventRegistration: RemoveRefundedEventRegistration
     @Mock
     lateinit var mailService: MailService
+    @Mock
+    lateinit var alertLogger: AlertLogger
     @Mock(answer = Answers.RETURNS_SELF)
     lateinit var mailBuilder: MailService.MailBuilder
     @InjectMocks
@@ -357,6 +361,20 @@ class EventRegistrationServiceTest {
             then(removeRefundedEventRegistration).should().execute(registration, 0.0)
             then(registrationRepository).should(never()).save(anyValue())
             assertThat(registration.paid).isTrue()
+        }
+
+        @Test
+        fun `should alert when provider refuses refund for a priced registration`() {
+            // given
+            val registration = eventRegistration().paid().price(1.0).event(openedEvent().build()).build()
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
+            given(paymentApi.refund(EventRegistration.PAYMENT_OWNER, registration.id!!)).willReturn(false)
+
+            // when
+            testee.cancelRegistration(1)
+
+            // then
+            then(alertLogger).should().alert(eqValue(AlertCode.REFUND_NOT_ISSUED), anyValue<() -> String>())
         }
 
         @Test

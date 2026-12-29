@@ -6,6 +6,8 @@ import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.payment.PaymentCompleted
 import be.sgl.backend.people.application.UserDataProvider
 import be.sgl.backend.repository.membership.MembershipRepository
+import be.sgl.backend.shared.alert.AlertCode
+import be.sgl.backend.shared.alert.AlertLogger
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.util.Usecase
 import mu.KotlinLogging
@@ -17,7 +19,8 @@ class MarkMembershipPaid(
     private val roleRepository: RoleRepository,
     private val accessApi: AccessApi,
     private val userDataProvider: UserDataProvider,
-    private val mailService: MailService
+    private val mailService: MailService,
+    private val alertLogger: AlertLogger
 ) {
 
     private val logger = KotlinLogging.logger {}
@@ -58,7 +61,13 @@ class MarkMembershipPaid(
         if (membership.user.username == null) {
             logger.debug { "Membership for new user, also accepting linked registration..." }
             mailBuilder.template("membership-new-user-confirmation.html", params)
-            userDataProvider.acceptRegistration(membership.user)
+            try {
+                userDataProvider.acceptRegistration(membership.user)
+            } catch (e: Exception) {
+                alertLogger.alert(AlertCode.MEMBERSHIP_REGISTRATION_REQUEST_FAILED) {
+                    "Registration request for membership #${membership.id} of user #${membership.user.id} failed: ${e.message}"
+                }
+            }
         } else {
             mailBuilder.template("membership-confirmation.html", params)
         }
