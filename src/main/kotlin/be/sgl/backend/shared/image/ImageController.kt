@@ -1,8 +1,6 @@
-package be.sgl.backend.controller
+package be.sgl.backend.shared.image
 
 import be.sgl.backend.shared.security.OnlyAuthenticated
-import be.sgl.backend.shared.image.RemoteFile
-import be.sgl.backend.shared.image.ImageService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema

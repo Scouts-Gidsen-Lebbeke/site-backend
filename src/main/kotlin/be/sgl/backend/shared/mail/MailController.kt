@@ -1,8 +1,6 @@
-package be.sgl.backend.controller
+package be.sgl.backend.shared.mail
 
 import be.sgl.backend.shared.security.OnlyStaff
-import be.sgl.backend.dto.MailDTO
-import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.sse.SseService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content

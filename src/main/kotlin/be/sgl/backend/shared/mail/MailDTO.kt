@@ -1,4 +1,4 @@
-package be.sgl.backend.dto
+package be.sgl.backend.shared.mail
 
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank

@@ -1,9 +1,7 @@
-package be.sgl.backend.controller
+package be.sgl.backend.shared.image
 
 import be.sgl.backend.shared.security.OnlyAdmin
 import be.sgl.backend.shared.security.Public
-import be.sgl.backend.shared.image.RemoteFile
-import be.sgl.backend.shared.image.ImageService
 import be.sgl.backend.shared.image.ImageService.Companion.IMAGE_BASE_PATH
 import be.sgl.backend.shared.image.ImageService.ImageDirectory.BACKGROUND
 import io.github.wimdeblauwe.errorhandlingspringbootstarter.ApiErrorResponse
