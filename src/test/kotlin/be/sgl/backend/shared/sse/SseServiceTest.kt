@@ -1,8 +1,10 @@
 package be.sgl.backend.shared.sse
 
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -36,6 +38,31 @@ class SseServiceTest {
         assertThat(started.await(5, TimeUnit.SECONDS)).isTrue()
         assertThat(testee.getEmitter(emitterId)).isSameAs(received.get())
         release.countDown()
+    }
+
+    @Test
+    fun `should keep the stream open for an hour when a job runs long`() {
+        // given
+        val received = CompletableFuture<SseEmitter>()
+
+        // when
+        testee.schedule { received.complete(it) }
+
+        // then
+        assertThat(received.get(5, TimeUnit.SECONDS).timeout).isEqualTo(TimeUnit.HOURS.toMillis(1))
+    }
+
+    @Test
+    fun `should close the stream when the task does not close it itself`() {
+        // given
+        val received = CompletableFuture<SseEmitter>()
+
+        // when
+        val emitterId = testee.schedule { received.complete(it) }
+
+        // then
+        awaitRemoved(emitterId)
+        assertThatThrownBy { received.get(5, TimeUnit.SECONDS).send("late") }.isInstanceOf(IllegalStateException::class.java)
     }
 
     @Test

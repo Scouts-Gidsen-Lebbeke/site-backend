@@ -33,6 +33,7 @@ _Others_
 * `b.s.b.s.config.SpringSecurityAuditorAware`
 * `b.s.b.s.config.WebConfig`
 * `b.s.b.s.event.ResubmitIncompletePublications`
+* `b.s.b.s.mail.SendBulkMail`
 * `b.s.b.s.security.BearerTokenFilter`
 * `b.s.b.s.security.LevelSecurityService`
 * `b.s.b.s.security.SecurityConfig`

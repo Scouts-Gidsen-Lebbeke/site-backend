@@ -4,6 +4,7 @@ import be.sgl.backend.shared.config.CustomUserDetails
 import be.sgl.backend.shared.security.OnlyAdmin
 import be.sgl.backend.shared.security.OnlyAuthenticated
 import be.sgl.backend.shared.sse.SseService
+import be.sgl.backend.shared.sse.sendProgress
 import be.sgl.backend.belcotax.application.BelcotaxService
 import be.sgl.backend.belcotax.application.MailFormsToUser
 import be.sgl.backend.shared.util.I18nUtil.Companion.i18n
@@ -87,11 +88,10 @@ class BelcotaxController(
         val forms = belcotaxService.getFormsForPreviousYear()
         return sseService.schedule { emitter ->
             forms.onEachIndexed { i, (user, userForms) ->
-                emitter.send(i18n("belcotax.controller.send.mail", i + 1, forms.size))
+                emitter.sendProgress(i18n("belcotax.controller.send.mail", i + 1, forms.size))
                 mailFormsToUser.execute(user, userForms)
             }
-            emitter.send(i18n("belcotax.controller.mails.sent"))
-            emitter.complete()
+            emitter.sendProgress(i18n("belcotax.controller.mails.sent"))
         }
     }
 }
