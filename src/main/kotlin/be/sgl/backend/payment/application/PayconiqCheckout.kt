@@ -1,8 +1,7 @@
-package be.sgl.backend.service.payment
+package be.sgl.backend.payment.application
 
-import be.sgl.backend.dto.Customer
-import be.sgl.backend.entity.Payment
-import be.sgl.backend.entity.SimplifiedPaymentStatus
+import be.sgl.backend.payment.Customer
+import be.sgl.backend.payment.domain.Payment
 import be.sgl.backend.shared.util.WhenNotBlank
 import org.springframework.stereotype.Service
 
@@ -10,7 +9,7 @@ import org.springframework.stereotype.Service
 @WhenNotBlank("payconiq.api.key")
 class PayconiqCheckout : CheckoutProvider {
 
-    override fun createRedirectUrl(payment: Payment, domain: String, payableId: Int?): String {
+    override fun createRedirectUrl(domain: String, payableId: Int?, ownerId: Int): String {
         TODO("Not yet implemented")
     }
 
@@ -22,7 +21,7 @@ class PayconiqCheckout : CheckoutProvider {
         TODO("Not yet implemented")
     }
 
-    override fun getPaymentStatusById(paymentId: String): SimplifiedPaymentStatus {
+    override fun getPaymentStatusById(providerPaymentId: String): SimplifiedPaymentStatus {
         TODO("Not yet implemented")
     }
 

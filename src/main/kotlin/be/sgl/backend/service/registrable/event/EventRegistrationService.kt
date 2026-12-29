@@ -1,6 +1,6 @@
 package be.sgl.backend.service.registrable.event
 
-import be.sgl.backend.dto.Customer
+import be.sgl.backend.dto.customerOf
 import be.sgl.backend.dto.registrable.event.CreateEventRegistrationRequest
 import be.sgl.backend.dto.registrable.event.EventRegistrationDTO
 import be.sgl.backend.entity.registrable.RegistrableStatus
@@ -10,7 +10,10 @@ import be.sgl.backend.entity.registrable.event.EventRegistration
 import be.sgl.backend.repository.event.EventRegistrationRepository
 import be.sgl.backend.repository.event.EventRepository
 import be.sgl.backend.people.domain.UserRepository
-import be.sgl.backend.service.payment.PaymentService
+import be.sgl.backend.payment.CheckoutRequest
+import be.sgl.backend.payment.Customer
+import be.sgl.backend.payment.PaymentApi
+import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.exception.EventNotFoundException
 import be.sgl.backend.shared.exception.EventRegistrationNotFoundException
 import be.sgl.backend.shared.exception.LocalizedException
@@ -21,21 +24,25 @@ import java.time.LocalDateTime
 
 @Service
 class EventRegistrationService(
-    override var paymentRepository: EventRegistrationRepository,
+    private val registrationRepository: EventRegistrationRepository,
     private val eventRepository: EventRepository,
     private val userRepository: UserRepository,
-    private val calculatePriceFromAdditionalData: CalculatePriceFromAdditionalData
-) : PaymentService<EventRegistration, EventRegistrationRepository>() {
+    private val calculatePriceFromAdditionalData: CalculatePriceFromAdditionalData,
+    private val markEventRegistrationPaid: MarkEventRegistrationPaid,
+    private val removeRefundedEventRegistration: RemoveRefundedEventRegistration,
+    private val paymentApi: PaymentApi,
+    private val mailService: MailService
+) {
 
     private val logger = KotlinLogging.logger {}
 
     fun getAllRegistrationsForEvent(id: Int): List<EventRegistrationDTO> {
         val event = getEventById(id)
-        return paymentRepository.getPaidRegistrationsByEvent(event).map(EventRegistrationDTO::of)
+        return registrationRepository.getPaidRegistrationsByEvent(event).map(EventRegistrationDTO::of)
     }
 
     fun getEventRegistrationDTOById(id: Int) : EventRegistrationDTO? {
-        return paymentRepository.findById(id).map(EventRegistrationDTO::of).orElse(null)
+        return registrationRepository.findById(id).map(EventRegistrationDTO::of).orElse(null)
     }
 
     fun createPaymentForEvent(id: Int, request: CreateEventRegistrationRequest, username: String?): String {
@@ -51,61 +58,28 @@ class EventRegistrationService(
         registration.price = finalPrice
         registration.subscribable = event
         registration.user = user
-        registration = paymentRepository.save(registration)
+        registration = registrationRepository.save(registration)
         logger.info { "Created registration #${registration.id}" }
         if (registration.price == 0.0) {
             logger.info { "Registration was free, marking it paid and returning redirect url immediately" }
-            registration.markPaid()
-            registration = paymentRepository.save(registration)
-            handlePaymentPaid(registration)
-            return checkoutProvider.createRedirectUrl(registration, "events", event.id)
+            markEventRegistrationPaid.execute(registration)
+            return paymentApi.confirmationUrl("events", event.id, registration.id!!)
         }
         logger.info { "Registration is not free, linking payment via payment provider" }
-        val customer = user?.let { Customer(it) } ?: Customer("${registration.firstName} ${registration.name}", registration.email)
-        val checkoutUrl = checkoutProvider.createCheckoutUrl(customer, registration, "events", event.id)
-        logger.info { "Registration linked to payment ${registration.paymentId}, saving reference" }
-        paymentRepository.save(registration)
+        val customer = user?.let { customerOf(it) } ?: Customer("${registration.firstName} ${registration.name}", registration.email)
+        val checkoutUrl = paymentApi.startCheckout(CheckoutRequest(EventRegistration.PAYMENT_OWNER, registration.id!!,
+            registration.price, registration.getDescription(), customer, "events", event.id))
         logger.info { "Redirecting user to payment url $checkoutUrl" }
         return checkoutUrl
     }
 
     private fun isGlobalLimitReached(event: Event): Boolean {
         val globalLimit = event.registrationLimit ?: return false
-        return paymentRepository.countPaidRegistrationsByEvent(event) >= globalLimit
+        return registrationRepository.countPaidRegistrationsByEvent(event) >= globalLimit
     }
 
     private fun calculatePriceForEvent(event: Event, additionalData: String?): Double {
         return event.price + calculatePriceFromAdditionalData.execute(event, additionalData)
-    }
-
-    override fun handlePaymentPaid(payment: EventRegistration) {
-        if (!payment.subscribable.sendConfirmation) return
-        val params = mapOf(
-            "customer" to "${payment.firstName} ${payment.name}",
-            "price" to payment.price,
-            "eventName" to payment.subscribable.name,
-            "additionalData" to payment.getAdditionalDataMap()
-        )
-        val mailBuilder = mailService.builder()
-            .to(payment.email)
-            .subject("Bevestiging registratie")
-            .template("event-confirmation.html", params)
-        payment.subscribable.communicationCC?.let { mailBuilder.cc(it) }
-        mailBuilder.send()
-    }
-
-    override fun handlePaymentRefunded(payment: EventRegistration) {
-        val params = mapOf(
-            "customer" to "${payment.firstName} ${payment.name}",
-            "price" to (payment.price - checkoutProvider.getRefundCost(payment)).coerceAtLeast(0.0),
-            "eventName" to payment.subscribable.name,
-        )
-        val mailBuilder = mailService.builder()
-            .to(payment.email)
-            .subject("Annulatie registratie")
-            .template("cancel-event-confirmation.html", params)
-        payment.subscribable.communicationCC?.let { mailBuilder.cc(it) }
-        mailBuilder.send()
     }
 
     fun markRegistrationAsCompleted(id: Int) {
@@ -118,7 +92,7 @@ class EventRegistrationService(
         }
         check(registration.subscribable.start.minusHours(1).isBefore(LocalDateTime.now())) { "Registrations can only be completed starting one hour before the event!" }
         registration.completed = true
-        paymentRepository.save(registration)
+        registrationRepository.save(registration)
         if (registration.subscribable.sendCompleteConfirmation) {
             logger.info { "Linked event requires completion confirmation, sending mail..." }
             val params = mapOf(
@@ -140,7 +114,7 @@ class EventRegistrationService(
     }
 
     fun cancelRegistrationByToken(cancelToken: String) {
-        val registration = paymentRepository.findByCancelToken(cancelToken) ?: throw EventRegistrationNotFoundException()
+        val registration = registrationRepository.findByCancelToken(cancelToken) ?: throw EventRegistrationNotFoundException()
         if (!registration.subscribable.cancellable) {
             throw LocalizedException("registrable.registration.not.cancellable", registration.subscribable.name)
         }
@@ -157,17 +131,16 @@ class EventRegistrationService(
     }
 
     fun refundOrRemove(registration: EventRegistration) {
-        if (registration.price > 0 && checkoutProvider.refundPayment(registration)) {
+        if (registration.price > 0 && paymentApi.refund(EventRegistration.PAYMENT_OWNER, registration.id!!)) {
             registration.markRefunded()
-            paymentRepository.save(registration)
+            registrationRepository.save(registration)
         } else {
-            paymentRepository.delete(registration)
-            handlePaymentRefunded(registration)
+            removeRefundedEventRegistration.execute(registration, 0.0)
         }
     }
 
     private fun getRegistrationById(id: Int): EventRegistration {
-        return paymentRepository.findById(id).orElseThrow { EventRegistrationNotFoundException() }
+        return registrationRepository.findById(id).orElseThrow { EventRegistrationNotFoundException() }
     }
 
     private fun getEventById(id: Int): Event {

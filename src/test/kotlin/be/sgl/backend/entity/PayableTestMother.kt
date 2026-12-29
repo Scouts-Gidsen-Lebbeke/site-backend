@@ -20,7 +20,7 @@ object PayableTestMother {
         private var open = LocalDateTime.now()
         private var closed = LocalDateTime.now()
 
-        fun id(id: Int): T {
+        fun id(id: Int?): T {
             this.id = id
             return self()
         }

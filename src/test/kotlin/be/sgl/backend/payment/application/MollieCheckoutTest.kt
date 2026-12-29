@@ -1,9 +1,8 @@
-package be.sgl.backend.service.payment
+package be.sgl.backend.payment.application
 
-import be.sgl.backend.dto.Customer
-import be.sgl.backend.entity.PayableTestMother.activity
-import be.sgl.backend.entity.PaymentTestMother.activityRegistration
-import be.sgl.backend.entity.SimplifiedPaymentStatus
+import be.sgl.backend.payment.Customer
+import be.sgl.backend.payment.domain.PaymentStatus as OwnPaymentStatus
+import be.sgl.backend.payment.domain.PaymentTestMother.payment
 import be.sgl.backend.shared.util.argumentCaptor
 import be.sgl.backend.shared.util.captureValue
 import be.sgl.backend.shared.util.eqValue
@@ -35,6 +34,7 @@ import org.mockito.BDDMockito.given
 import org.mockito.BDDMockito.then
 import org.mockito.InjectMocks
 import org.mockito.Mock
+import org.mockito.Mockito.never
 import org.mockito.junit.jupiter.MockitoExtension
 import org.springframework.test.util.ReflectionTestUtils
 import java.math.BigDecimal
@@ -76,12 +76,12 @@ class MollieCheckoutTest {
     private fun eur(value: String) = Amount.builder().currency("EUR").value(BigDecimal(value)).build()
 
     @Test
-    fun `should build the confirmation url with payable and order id`() {
+    fun `should build the confirmation url with payable and owner id`() {
         // given
-        val payment = activityRegistration().id(7).build()
+        val ownerId = 7
 
         // when
-        val url = testee.createRedirectUrl(payment, "activities", 3)
+        val url = testee.createRedirectUrl("activities", 3, ownerId)
 
         // then
         assertThat(url).isEqualTo("$baseUrl/activities/confirmation.html?id=3&order_id=7")
@@ -91,19 +91,9 @@ class MollieCheckoutTest {
     inner class CreateCheckoutUrl {
 
         @Test
-        fun `should fail when the payment is not saved yet`() {
-            // given
-            val payment = activityRegistration().id(null).build()
-
-            // when / then
-            assertThatThrownBy { testee.createCheckoutUrl(Customer("Jan Peeters", "jan@corp.com", "cst_1"), payment, "activities", 3) }
-                .isInstanceOf(IllegalStateException::class.java)
-        }
-
-        @Test
         fun `should create a bancontact payment for an existing customer and store the payment id`() {
             // given
-            val payment = activityRegistration().id(7).price(12.5).paymentId(null).activity(activity().name("Kamp").build()).build()
+            val payment = payment().ownerId(7).amount(12.5).description("Kamp").providerPaymentId(null).build()
             val captor = argumentCaptor<PaymentRequest>()
             given(mollieApiClient.payments()).willReturn(paymentHandler)
             given(paymentHandler.createPayment(captureValue(captor))).willReturn(paymentResponse())
@@ -113,7 +103,7 @@ class MollieCheckoutTest {
 
             // then
             assertThat(url).isEqualTo("https://mollie/checkout")
-            assertThat(payment.paymentId).isEqualTo("tr_123")
+            assertThat(payment.providerPaymentId).isEqualTo("tr_123")
             val request = captor.value
             assertThat(request.customerId).contains("cst_1")
             assertThat(request.amount.currency).isEqualTo("EUR")
@@ -121,15 +111,15 @@ class MollieCheckoutTest {
             assertThat(request.method).contains(listOf(PaymentMethod.BANCONTACT))
             assertThat(request.description).isEqualTo("Kamp")
             assertThat(request.redirectUrl).isEqualTo("$baseUrl/activities/confirmation.html?id=3&order_id=7")
-            assertThat(request.webhookUrl).contains("$publicBaseUrl/api/activities/updatePayment")
+            assertThat(request.webhookUrl).contains("$publicBaseUrl/api/payments/updatePayment")
             assertThat(request.metadata).isEqualTo(mapOf("order_id" to 7))
-            then(mollieApiClient).should(org.mockito.Mockito.never()).customers()
+            then(mollieApiClient).should(never()).customers()
         }
 
         @Test
         fun `should create a mollie customer first when the customer has no id yet`() {
             // given
-            val payment = activityRegistration().id(7).price(12.5).build()
+            val payment = payment().ownerId(7).amount(12.5).build()
             val customerCaptor = argumentCaptor<CustomerRequest>()
             val paymentCaptor = argumentCaptor<PaymentRequest>()
             given(mollieApiClient.customers()).willReturn(customerHandler)
@@ -151,9 +141,9 @@ class MollieCheckoutTest {
     inner class GetCheckoutUrl {
 
         @Test
-        fun `should fail when the payment has no payment id`() {
+        fun `should fail when the payment has no provider payment id`() {
             // given
-            val payment = activityRegistration().paymentId(null).build()
+            val payment = payment().providerPaymentId(null).build()
 
             // when / then
             assertThatThrownBy { testee.getCheckoutUrl(payment) }
@@ -163,7 +153,7 @@ class MollieCheckoutTest {
         @Test
         fun `should return the checkout link of the existing payment`() {
             // given
-            val payment = activityRegistration().paymentId("tr_123").build()
+            val payment = payment().providerPaymentId("tr_123").build()
             given(mollieApiClient.payments()).willReturn(paymentHandler)
             given(paymentHandler.getPayment("tr_123")).willReturn(paymentResponse())
 
@@ -271,7 +261,7 @@ class MollieCheckoutTest {
         @Test
         fun `should fail when the payment is not paid`() {
             // given
-            val payment = activityRegistration().paid(false).price(10.0).build()
+            val payment = payment().status(OwnPaymentStatus.OPEN).amount(10.0).build()
 
             // when / then
             assertThatThrownBy { testee.refundPayment(payment) }
@@ -282,7 +272,7 @@ class MollieCheckoutTest {
         @Test
         fun `should not refund when the price does not exceed the refund cost`() {
             // given
-            val payment = activityRegistration().paid().price(testee.getRefundCost(activityRegistration().build())).build()
+            val payment = payment().status(OwnPaymentStatus.PAID).amount(testee.getRefundCost(payment().build())).build()
 
             // when
             val refunded = testee.refundPayment(payment)
@@ -295,8 +285,7 @@ class MollieCheckoutTest {
         @Test
         fun `should refund the price minus the refund cost`() {
             // given
-            val payment = activityRegistration().paid().price(10.0).paymentId("tr_123")
-                .activity(activity().name("Kamp").build()).build()
+            val payment = payment().status(OwnPaymentStatus.PAID).amount(10.0).providerPaymentId("tr_123").description("Kamp").build()
             val captor = argumentCaptor<RefundRequest>()
             given(mollieApiClient.refunds()).willReturn(refundHandler)
 
@@ -306,7 +295,7 @@ class MollieCheckoutTest {
             // then
             assertThat(refunded).isTrue()
             then(refundHandler).should().createRefund(eqValue("tr_123"), captureValue(captor))
-            assertThat(captor.value.amount.value).isEqualByComparingTo(BigDecimal.valueOf(payment.price - testee.getRefundCost(payment)))
+            assertThat(captor.value.amount.value).isEqualByComparingTo(BigDecimal.valueOf(payment.amount - testee.getRefundCost(payment)))
             assertThat(captor.value.amount.currency).isEqualTo("EUR")
             assertThat(captor.value.description).contains("Kamp")
         }

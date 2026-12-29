@@ -1,10 +1,13 @@
 package be.sgl.backend.service.registrable.event
 
-import be.sgl.backend.dto.Customer
+import be.sgl.backend.dto.customerOf
 import be.sgl.backend.dto.registrable.event.CreateEventRegistrationRequestTestMother.eventRegistrationRequest
 import be.sgl.backend.entity.PayableTestMother.event
 import be.sgl.backend.entity.PaymentTestMother.eventRegistration
 import be.sgl.backend.entity.registrable.event.EventRegistration
+import be.sgl.backend.payment.CheckoutRequest
+import be.sgl.backend.payment.Customer
+import be.sgl.backend.payment.PaymentApi
 import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.shared.exception.EventNotFoundException
 import be.sgl.backend.shared.exception.EventRegistrationNotFoundException
@@ -13,7 +16,6 @@ import be.sgl.backend.repository.event.EventRegistrationRepository
 import be.sgl.backend.repository.event.EventRepository
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.mail.MailService
-import be.sgl.backend.service.payment.CheckoutProvider
 import be.sgl.backend.service.registrable.CalculatePriceFromAdditionalData
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.argumentCaptor
@@ -21,7 +23,6 @@ import be.sgl.backend.shared.util.captureValue
 import be.sgl.backend.shared.util.eqValue
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -32,7 +33,6 @@ import org.mockito.InjectMocks
 import org.mockito.Mock
 import org.mockito.Mockito.never
 import org.mockito.junit.jupiter.MockitoExtension
-import org.springframework.test.util.ReflectionTestUtils
 import java.time.LocalDateTime
 import java.util.Optional
 import java.util.UUID
@@ -41,7 +41,7 @@ import java.util.UUID
 class EventRegistrationServiceTest {
 
     @Mock
-    lateinit var paymentRepository: EventRegistrationRepository
+    lateinit var registrationRepository: EventRegistrationRepository
     @Mock
     lateinit var eventRepository: EventRepository
     @Mock
@@ -49,7 +49,11 @@ class EventRegistrationServiceTest {
     @Mock
     lateinit var calculatePriceFromAdditionalData: CalculatePriceFromAdditionalData
     @Mock
-    lateinit var checkoutProvider: CheckoutProvider
+    lateinit var paymentApi: PaymentApi
+    @Mock
+    lateinit var markEventRegistrationPaid: MarkEventRegistrationPaid
+    @Mock
+    lateinit var removeRefundedEventRegistration: RemoveRefundedEventRegistration
     @Mock
     lateinit var mailService: MailService
     @Mock(answer = Answers.RETURNS_SELF)
@@ -59,17 +63,15 @@ class EventRegistrationServiceTest {
 
     private val now = LocalDateTime.now()
 
-    @BeforeEach
-    fun injectInheritedCollaborators() {
-        ReflectionTestUtils.setField(testee, "checkoutProvider", checkoutProvider)
-        ReflectionTestUtils.setField(testee, "mailService", mailService)
-    }
-
     private fun openedEvent() = event().id(4).open(now.minusDays(1)).closed(now.plusDays(5))
         .start(now.plusDays(10)).end(now.plusDays(11))
 
+    private val registrationId = 7
+
+    private fun withId(registration: EventRegistration) = registration.also { it.id = it.id ?: registrationId }
+
     private fun givenSaveReturnsArgument() {
-        given(paymentRepository.save(anyValue<EventRegistration>())).willAnswer { it.getArgument<EventRegistration>(0) }
+        given(registrationRepository.save(anyValue<EventRegistration>())).willAnswer { withId(it.getArgument(0)) }
     }
 
     @Nested
@@ -112,7 +114,7 @@ class EventRegistrationServiceTest {
             // given
             val event = openedEvent().registrationLimit(20).build()
             given(eventRepository.findById(4)).willReturn(Optional.of(event))
-            given(paymentRepository.countPaidRegistrationsByEvent(event)).willReturn(event.registrationLimit)
+            given(registrationRepository.countPaidRegistrationsByEvent(event)).willReturn(event.registrationLimit)
 
             // when / then
             assertThatThrownBy { testee.createPaymentForEvent(4, eventRegistrationRequest().build(), null) }
@@ -125,9 +127,9 @@ class EventRegistrationServiceTest {
             // given
             val event = openedEvent().registrationLimit(20).price(0.0).build()
             given(eventRepository.findById(4)).willReturn(Optional.of(event))
-            given(paymentRepository.countPaidRegistrationsByEvent(event)).willReturn(event.registrationLimit!! - 1)
+            given(registrationRepository.countPaidRegistrationsByEvent(event)).willReturn(event.registrationLimit!! - 1)
             givenSaveReturnsArgument()
-            given(checkoutProvider.createRedirectUrl(anyValue(), eqValue("events"), eqValue(event.id))).willReturn("redirect")
+            given(paymentApi.confirmationUrl(eqValue("events"), eqValue(event.id), eqValue(registrationId))).willReturn("redirect")
 
             // when
             val url = testee.createPaymentForEvent(4, eventRegistrationRequest().build(), null)
@@ -143,7 +145,7 @@ class EventRegistrationServiceTest {
             val request = eventRegistrationRequest().mobile("+32470123456").build()
             given(eventRepository.findById(4)).willReturn(Optional.of(event))
             givenSaveReturnsArgument()
-            given(checkoutProvider.createRedirectUrl(anyValue(), eqValue("events"), eqValue(event.id))).willReturn("redirect")
+            given(paymentApi.confirmationUrl(eqValue("events"), eqValue(event.id), eqValue(registrationId))).willReturn("redirect")
             val captor = argumentCaptor<EventRegistration>()
 
             // when
@@ -151,10 +153,9 @@ class EventRegistrationServiceTest {
 
             // then
             assertThat(url).isEqualTo("redirect")
-            then(checkoutProvider).should().createRedirectUrl(captureValue(captor), eqValue("events"), eqValue(event.id))
-            assertThat(captor.value.paid).isTrue()
+            then(markEventRegistrationPaid).should().execute(captureValue(captor))
             assertThat(captor.value.mobile).isEqualTo(request.mobile)
-            then(checkoutProvider).should(never()).createCheckoutUrl(anyValue(), anyValue(), anyValue(), anyValue())
+            then(paymentApi).should(never()).startCheckout(anyValue())
         }
 
         @Test
@@ -166,10 +167,10 @@ class EventRegistrationServiceTest {
             val additionalPrice = 5.0
             given(eventRepository.findById(4)).willReturn(Optional.of(event))
             given(calculatePriceFromAdditionalData.execute(event, request.additionalData)).willReturn(additionalPrice)
-            givenSaveReturnsArgument()
             val captor = argumentCaptor<EventRegistration>()
-            given(checkoutProvider.createCheckoutUrl(eqValue(Customer("Jan Peeters", "jan@corp.com")), captureValue(captor), eqValue("events"), eqValue(event.id)))
-                .willReturn("checkout")
+            given(registrationRepository.save(captureValue(captor))).willAnswer { withId(it.getArgument(0)) }
+            val checkoutRequest = argumentCaptor<CheckoutRequest>()
+            given(paymentApi.startCheckout(captureValue(checkoutRequest))).willReturn("checkout")
 
             // when
             val url = testee.createPaymentForEvent(4, request, null)
@@ -181,6 +182,8 @@ class EventRegistrationServiceTest {
             assertThat(registration.subscribable).isSameAs(event)
             assertThat(registration.user).isNull()
             assertThat(registration.paid).isFalse()
+            assertThat(checkoutRequest.value).isEqualTo(CheckoutRequest(EventRegistration.PAYMENT_OWNER, registrationId,
+                registration.price, registration.getDescription(), Customer("Jan Peeters", "jan@corp.com"), "events", event.id))
         }
 
         @Test
@@ -190,16 +193,17 @@ class EventRegistrationServiceTest {
             val user = user().username("member").customerId("cst_1").build()
             given(eventRepository.findById(4)).willReturn(Optional.of(event))
             given(userRepository.findByUsername("member")).willReturn(user)
-            givenSaveReturnsArgument()
             val captor = argumentCaptor<EventRegistration>()
-            given(checkoutProvider.createCheckoutUrl(eqValue(Customer(user)), captureValue(captor), eqValue("events"), eqValue(event.id)))
-                .willReturn("checkout")
+            given(registrationRepository.save(captureValue(captor))).willAnswer { withId(it.getArgument(0)) }
+            val checkoutRequest = argumentCaptor<CheckoutRequest>()
+            given(paymentApi.startCheckout(captureValue(checkoutRequest))).willReturn("checkout")
 
             // when
             testee.createPaymentForEvent(4, eventRegistrationRequest().build(), "member")
 
             // then
             assertThat(captor.value.user).isSameAs(user)
+            assertThat(checkoutRequest.value.customer).isEqualTo(customerOf(user))
         }
 
         @Test
@@ -216,89 +220,12 @@ class EventRegistrationServiceTest {
     }
 
     @Nested
-    inner class PaymentHooks {
-
-        @Test
-        fun `should not send a confirmation when the event does not require it`() {
-            // given
-            val registration = eventRegistration().event(event().sendConfirmation(false).build()).build()
-
-            // when
-            testee.handlePaymentPaid(registration)
-
-            // then
-            then(mailService).shouldHaveNoInteractions()
-        }
-
-        @Test
-        fun `should send a confirmation to the registration email when the event requires it`() {
-            // given
-            val event = event().name("Quiz").sendConfirmation(true).communicationCC("cc@corp.com").build()
-            val registration = eventRegistration().event(event).firstName("Jan").name("Peeters").email("jan@corp.com").price(10.0).build()
-            given(mailService.builder()).willReturn(mailBuilder)
-
-            // when
-            testee.handlePaymentPaid(registration)
-
-            // then
-            then(mailBuilder).should().to("jan@corp.com")
-            then(mailBuilder).should().template("event-confirmation.html", mapOf(
-                "customer" to "Jan Peeters",
-                "price" to registration.price,
-                "eventName" to event.name,
-                "additionalData" to null
-            ))
-            then(mailBuilder).should().cc("cc@corp.com")
-            then(mailBuilder).should().send()
-        }
-
-        @Test
-        fun `should send a cancellation mail with the refunded amount`() {
-            // given
-            val event = event().name("Quiz").build()
-            val registration = eventRegistration().event(event).firstName("Jan").name("Peeters").price(10.0).build()
-            given(mailService.builder()).willReturn(mailBuilder)
-            given(checkoutProvider.getRefundCost(registration)).willReturn(1.0)
-
-            // when
-            testee.handlePaymentRefunded(registration)
-
-            // then
-            then(mailBuilder).should().template("cancel-event-confirmation.html", mapOf(
-                "customer" to "Jan Peeters",
-                "price" to registration.price - 1.0,
-                "eventName" to event.name
-            ))
-            then(mailBuilder).should().send()
-        }
-
-        @Test
-        fun `should not mention a negative refund when cancelling a free registration`() {
-            // given
-            val event = event().name("Quiz").build()
-            val registration = eventRegistration().event(event).firstName("Jan").name("Peeters").price(0.0).build()
-            given(mailService.builder()).willReturn(mailBuilder)
-            given(checkoutProvider.getRefundCost(registration)).willReturn(1.0)
-
-            // when
-            testee.handlePaymentRefunded(registration)
-
-            // then
-            then(mailBuilder).should().template("cancel-event-confirmation.html", mapOf(
-                "customer" to "Jan Peeters",
-                "price" to 0.0,
-                "eventName" to event.name
-            ))
-        }
-    }
-
-    @Nested
     inner class MarkRegistrationAsCompleted {
 
         @Test
         fun `should fail when the registration is not found`() {
             // given
-            given(paymentRepository.findById(1)).willReturn(Optional.empty())
+            given(registrationRepository.findById(1)).willReturn(Optional.empty())
 
             // when / then
             assertThatThrownBy { testee.markRegistrationAsCompleted(1) }
@@ -309,7 +236,7 @@ class EventRegistrationServiceTest {
         @Test
         fun `should fail when the registration is not paid`() {
             // given
-            given(paymentRepository.findById(1)).willReturn(Optional.of(eventRegistration().paid(false).build()))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(eventRegistration().paid(false).build()))
 
             // when / then
             assertThatThrownBy { testee.markRegistrationAsCompleted(1) }
@@ -320,20 +247,20 @@ class EventRegistrationServiceTest {
         @Test
         fun `should do nothing when the registration is already completed`() {
             // given
-            given(paymentRepository.findById(1)).willReturn(Optional.of(eventRegistration().paid().completed(true).build()))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(eventRegistration().paid().completed(true).build()))
 
             // when
             testee.markRegistrationAsCompleted(1)
 
             // then
-            then(paymentRepository).should(never()).save(anyValue())
+            then(registrationRepository).should(never()).save(anyValue())
         }
 
         @Test
         fun `should fail when the event starts more than one hour from now`() {
             // given
             val event = event().start(now.plusHours(2)).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(eventRegistration().paid().completed(false).event(event).build()))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(eventRegistration().paid().completed(false).event(event).build()))
 
             // when / then
             assertThatThrownBy { testee.markRegistrationAsCompleted(1) }
@@ -345,14 +272,14 @@ class EventRegistrationServiceTest {
         fun `should mark the registration completed without mail when no completion confirmation is required`() {
             // given
             val registration = eventRegistration().paid().completed(false).event(event().start(now.plusMinutes(30)).build()).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
 
             // when
             testee.markRegistrationAsCompleted(1)
 
             // then
             assertThat(registration.completed).isTrue()
-            then(paymentRepository).should().save(registration)
+            then(registrationRepository).should().save(registration)
             then(mailService).shouldHaveNoInteractions()
         }
 
@@ -361,7 +288,7 @@ class EventRegistrationServiceTest {
             // given
             val event = event().name("Quiz").start(now.minusHours(1)).sendCompleteConfirmation(true).build()
             val registration = eventRegistration().paid().completed(false).event(event).firstName("Jan").name("Peeters").build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
             given(mailService.builder()).willReturn(mailBuilder)
 
             // when
@@ -379,7 +306,7 @@ class EventRegistrationServiceTest {
         @Test
         fun `should fail when the registration is not paid`() {
             // given
-            given(paymentRepository.findById(1)).willReturn(Optional.of(eventRegistration().paid(false).build()))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(eventRegistration().paid(false).build()))
 
             // when / then
             assertThatThrownBy { testee.cancelRegistration(1) }
@@ -391,7 +318,7 @@ class EventRegistrationServiceTest {
         fun `should fail when registrations are no longer open`() {
             // given
             val closedEvent = event().open(now.minusDays(10)).closed(now.minusDays(1)).start(now.plusDays(5)).end(now.plusDays(6)).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(eventRegistration().paid().event(closedEvent).build()))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(eventRegistration().paid().event(closedEvent).build()))
 
             // when / then
             assertThatThrownBy { testee.cancelRegistration(1) }
@@ -400,53 +327,50 @@ class EventRegistrationServiceTest {
         }
 
         @Test
-        fun `should refund a paid registration and mark it refunded`() {
+        fun `should mark refunded when provider accepts refund`() {
             // given
             val registration = eventRegistration().paid().price(10.0).event(openedEvent().build()).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
-            given(paymentRepository.save(registration)).willReturn(registration)
-            given(checkoutProvider.refundPayment(registration)).willReturn(true)
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
+            given(registrationRepository.save(registration)).willReturn(registration)
+            given(paymentApi.refund(EventRegistration.PAYMENT_OWNER, registration.id!!)).willReturn(true)
 
             // when
             testee.cancelRegistration(1)
 
             // then
-            then(checkoutProvider).should().refundPayment(registration)
-            then(paymentRepository).should().save(registration)
+            then(registrationRepository).should().save(registration)
             assertThat(registration.paid).isFalse()
+            then(removeRefundedEventRegistration).shouldHaveNoInteractions()
         }
 
         @Test
-        fun `should delete the registration and send the cancellation mail when nothing is refunded`() {
+        fun `should remove and mail zero refund when provider refuses refund`() {
             // given
             val registration = eventRegistration().paid().price(1.0).event(openedEvent().build()).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
-            given(checkoutProvider.refundPayment(registration)).willReturn(false)
-            given(mailService.builder()).willReturn(mailBuilder)
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
+            given(paymentApi.refund(EventRegistration.PAYMENT_OWNER, registration.id!!)).willReturn(false)
 
             // when
             testee.cancelRegistration(1)
 
             // then
-            then(paymentRepository).should().delete(registration)
-            then(paymentRepository).should(never()).save(anyValue())
-            then(mailBuilder).should().send()
+            then(removeRefundedEventRegistration).should().execute(registration, 0.0)
+            then(registrationRepository).should(never()).save(anyValue())
+            assertThat(registration.paid).isTrue()
         }
 
         @Test
-        fun `should delete a free registration and send the cancellation mail`() {
+        fun `should remove and mail zero refund without asking a refund when the registration is free`() {
             // given
             val registration = eventRegistration().paid().price(0.0).event(openedEvent().build()).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
-            given(mailService.builder()).willReturn(mailBuilder)
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
 
             // when
             testee.cancelRegistration(1)
 
             // then
-            then(paymentRepository).should().delete(registration)
-            then(checkoutProvider).should(never()).refundPayment(anyValue())
-            then(mailBuilder).should().send()
+            then(removeRefundedEventRegistration).should().execute(registration, 0.0)
+            then(paymentApi).shouldHaveNoInteractions()
         }
 
         @Test
@@ -454,27 +378,27 @@ class EventRegistrationServiceTest {
             // given
             val registration = eventRegistration().paid().price(10.0).event(openedEvent().build()).build()
             val token = registration.cancelToken!!
-            given(paymentRepository.findByCancelToken(token)).willReturn(registration)
-            given(paymentRepository.save(registration)).willReturn(registration)
-            given(checkoutProvider.refundPayment(registration)).willReturn(true)
+            given(registrationRepository.findByCancelToken(token)).willReturn(registration)
+            given(registrationRepository.save(registration)).willReturn(registration)
+            given(paymentApi.refund(EventRegistration.PAYMENT_OWNER, registration.id!!)).willReturn(true)
 
             // when
             testee.cancelRegistrationByToken(token)
 
             // then
-            then(checkoutProvider).should().refundPayment(registration)
+            then(paymentApi).should().refund(EventRegistration.PAYMENT_OWNER, registration.id!!)
             assertThat(registration.paid).isFalse()
         }
 
         @Test
         fun `should fail when the cancel token is unknown`() {
             // given
-            given(paymentRepository.findByCancelToken("unknown")).willReturn(null)
+            given(registrationRepository.findByCancelToken("unknown")).willReturn(null)
 
             // when / then
             assertThatThrownBy { testee.cancelRegistrationByToken("unknown") }
                 .isInstanceOf(EventRegistrationNotFoundException::class.java)
-            then(checkoutProvider).should(never()).refundPayment(anyValue())
+            then(paymentApi).shouldHaveNoInteractions()
         }
 
         @Test
@@ -493,28 +417,28 @@ class EventRegistrationServiceTest {
             // given
             val registration = eventRegistration().paid().price(10.0).event(openedEvent().cancellable(false).build()).build()
             val token = registration.cancelToken!!
-            given(paymentRepository.findByCancelToken(token)).willReturn(registration)
+            given(registrationRepository.findByCancelToken(token)).willReturn(registration)
 
             // when / then
             assertThatThrownBy { testee.cancelRegistrationByToken(token) }
                 .isInstanceOf(LocalizedException::class.java)
                 .hasMessage("registrable.registration.not.cancellable")
-            then(checkoutProvider).should(never()).refundPayment(anyValue())
+            then(paymentApi).shouldHaveNoInteractions()
         }
 
         @Test
         fun `should let staff refund a registration of a non cancellable event`() {
             // given
             val registration = eventRegistration().paid().price(10.0).event(openedEvent().cancellable(false).build()).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
-            given(paymentRepository.save(registration)).willReturn(registration)
-            given(checkoutProvider.refundPayment(registration)).willReturn(true)
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
+            given(registrationRepository.save(registration)).willReturn(registration)
+            given(paymentApi.refund(EventRegistration.PAYMENT_OWNER, registration.id!!)).willReturn(true)
 
             // when
             testee.cancelRegistration(1)
 
             // then
-            then(checkoutProvider).should().refundPayment(registration)
+            then(paymentApi).should().refund(EventRegistration.PAYMENT_OWNER, registration.id!!)
         }
     }
 }

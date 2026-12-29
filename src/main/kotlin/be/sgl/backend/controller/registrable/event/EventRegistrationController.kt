@@ -3,7 +3,7 @@ package be.sgl.backend.controller.registrable.event
 import be.sgl.backend.shared.config.CustomUserDetails
 import be.sgl.backend.shared.security.OnlyStaff
 import be.sgl.backend.shared.security.Public
-import be.sgl.backend.dto.PaymentUrl
+import be.sgl.backend.payment.PaymentUrl
 import be.sgl.backend.dto.registrable.event.CreateEventRegistrationRequest
 import be.sgl.backend.dto.registrable.event.EventRegistrationDTO
 import be.sgl.backend.service.registrable.event.EventRegistrationService
@@ -15,7 +15,6 @@ import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
-import org.springframework.http.MediaType
 import org.springframework.http.MediaType.APPLICATION_JSON_VALUE
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -74,20 +73,6 @@ class EventRegistrationController(
     fun register(@PathVariable id: Int, @AuthenticationPrincipal userDetails: CustomUserDetails?, @Valid @RequestBody request: CreateEventRegistrationRequest): PaymentUrl {
         val url = registrationService.createPaymentForEvent(id, request, userDetails?.username)
         return PaymentUrl(url)
-    }
-
-    @PostMapping("/updatePayment", consumes = [MediaType.APPLICATION_FORM_URLENCODED_VALUE])
-    @Public
-    @CrossOrigin(origins = ["*"])
-    @Operation(
-        summary = "Trigger a payment update request",
-        description = "Retrieves the payment based on the provided id and updates the payment status of the linked event. This call never fails (except on server errors), to avoid exposing payment data.",
-        responses = [
-            ApiResponse(responseCode = "200", description = "Ok")
-        ]
-    )
-    fun updatePayment(@RequestParam id: String) {
-        registrationService.updatePayment(id)
     }
 
     @PatchMapping("/registrations/{registrationId}/complete", produces = [APPLICATION_JSON_VALUE])

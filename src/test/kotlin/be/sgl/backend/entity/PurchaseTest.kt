@@ -4,7 +4,7 @@ import be.sgl.backend.entity.PaymentTestMother.activityRegistration
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-class PaymentTest {
+class PurchaseTest {
 
     @Test
     fun `should be paid when marked paid`() {

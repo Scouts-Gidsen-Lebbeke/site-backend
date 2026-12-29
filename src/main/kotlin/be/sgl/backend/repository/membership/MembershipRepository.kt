@@ -4,13 +4,12 @@ import be.sgl.backend.organization.domain.Branch
 import be.sgl.backend.entity.membership.Membership
 import be.sgl.backend.entity.membership.MembershipPeriod
 import be.sgl.backend.people.domain.User
-import be.sgl.backend.repository.PaymentRepository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 
 @Repository
-interface MembershipRepository : JpaRepository<Membership, Int>, PaymentRepository<Membership> {
+interface MembershipRepository : JpaRepository<Membership, Int> {
     @Query(value = "from Membership where user = :user and now() between period.start and period.end")
     fun getCurrentPossiblyUnpaidByUser(user: User): Membership?
     @Query(value = "from Membership where paid and user = :user and now() between period.start and period.end")

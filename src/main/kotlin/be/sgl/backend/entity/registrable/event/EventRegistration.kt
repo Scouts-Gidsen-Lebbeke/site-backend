@@ -17,4 +17,8 @@ class EventRegistration : Registration<Event>() {
     var mobile: String? = null
     @Column(unique = true, updatable = false, length = 36)
     var cancelToken: String? = UUID.randomUUID().toString()
+
+    companion object {
+        const val PAYMENT_OWNER = "EVENT_REGISTRATION"
+    }
 }

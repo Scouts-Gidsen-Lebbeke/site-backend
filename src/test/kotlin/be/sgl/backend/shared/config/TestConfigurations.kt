@@ -1,6 +1,6 @@
 package be.sgl.backend.shared.config
 
-import be.sgl.backend.service.payment.CheckoutProvider
+import be.sgl.backend.payment.application.CheckoutProvider
 import org.mockito.Mockito.mock
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean

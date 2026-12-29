@@ -25,11 +25,10 @@ object PaymentTestMother {
 
     fun membership() = MembershipBuilder()
 
-    abstract class PaymentBuilder<T : PaymentBuilder<T, R>, R : Payment> {
+    abstract class PaymentBuilder<T : PaymentBuilder<T, R>, R : Purchase> {
         private var id: Int? = 1
         private var paid = false
         private var price: Double = 0.0
-        private var paymentId: String? = "paymentId"
         private var createdDate: LocalDateTime? = LocalDateTime.of(2024, 1, 1, 10, 0)
 
         fun id(id: Int?): T {
@@ -44,11 +43,6 @@ object PaymentTestMother {
 
         fun price(price: Double): T {
             this.price = price
-            return self()
-        }
-
-        fun paymentId(paymentId: String?): T {
-            this.paymentId = paymentId
             return self()
         }
 
@@ -68,7 +62,6 @@ object PaymentTestMother {
             payment.id = id
             payment.paid = paid
             payment.price = price
-            payment.paymentId = paymentId
             payment.createdDate = createdDate
             return payment
         }

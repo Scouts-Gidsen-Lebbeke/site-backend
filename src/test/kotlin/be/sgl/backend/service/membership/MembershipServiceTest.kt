@@ -2,14 +2,13 @@ package be.sgl.backend.service.membership
 
 import be.sgl.backend.shared.alert.AlertCode
 import be.sgl.backend.shared.alert.AlertLogger
-import be.sgl.backend.dto.Customer
+import be.sgl.backend.dto.customerOf
 import be.sgl.backend.dto.membership.MembershipDTO
 import be.sgl.backend.dto.membership.UserRegistrationDTOTestMother.userRegistration
 import be.sgl.backend.entity.PaymentTestMother.membership
 import be.sgl.backend.organization.domain.BranchTestMother.branch
 import be.sgl.backend.entity.membership.Membership
 import be.sgl.backend.entity.membership.MembershipPeriodTestMother.membershipPeriod
-import be.sgl.backend.organization.domain.RoleTestMother.memberRole
 import be.sgl.backend.people.domain.User
 import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.shared.exception.BranchNotFoundException
@@ -18,50 +17,38 @@ import be.sgl.backend.shared.exception.UserNotFoundException
 import be.sgl.backend.organization.domain.BranchRepository
 import be.sgl.backend.repository.membership.MembershipPeriodRepository
 import be.sgl.backend.repository.membership.MembershipRepository
-import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.people.domain.UserRepository
-import be.sgl.backend.shared.mail.MailService
-import be.sgl.backend.service.payment.CheckoutProvider
-import be.sgl.backend.people.application.UserDataProvider
-import be.sgl.backend.service.role.RoleAssigner
+import be.sgl.backend.payment.CheckoutRequest
+import be.sgl.backend.payment.PaymentApi
 import be.sgl.backend.shared.util.anyValue
+import be.sgl.backend.shared.util.argThatValue
 import be.sgl.backend.shared.util.argumentCaptor
 import be.sgl.backend.shared.util.captureValue
 import be.sgl.backend.shared.util.eqValue
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
-import org.mockito.Answers
 import org.mockito.BDDMockito.given
 import org.mockito.BDDMockito.then
 import org.mockito.InjectMocks
 import org.mockito.Mock
 import org.mockito.Mockito.never
-import org.mockito.Mockito.times
 import org.mockito.junit.jupiter.MockitoExtension
-import org.springframework.test.util.ReflectionTestUtils
 import java.util.Optional
 
 @ExtendWith(MockitoExtension::class)
 class MembershipServiceTest {
 
     @Mock
-    lateinit var paymentRepository: MembershipRepository
+    lateinit var membershipRepository: MembershipRepository
     @Mock
     lateinit var membershipPeriodRepository: MembershipPeriodRepository
     @Mock
     lateinit var branchRepository: BranchRepository
     @Mock
-    lateinit var roleRepository: RoleRepository
-    @Mock
     lateinit var userRepository: UserRepository
-    @Mock
-    lateinit var userDataProvider: UserDataProvider
-    @Mock
-    lateinit var roleAssigner: RoleAssigner
     @Mock
     lateinit var alertLogger: AlertLogger
     @Mock
@@ -69,23 +56,12 @@ class MembershipServiceTest {
     @Mock
     lateinit var createCertificateForMembership: CreateCertificateForMembership
     @Mock
-    lateinit var checkoutProvider: CheckoutProvider
-    @Mock
-    lateinit var mailService: MailService
-    @Mock(answer = Answers.RETURNS_SELF)
-    lateinit var mailBuilder: MailService.MailBuilder
+    lateinit var paymentApi: PaymentApi
     @InjectMocks
     lateinit var testee: MembershipService
 
     private val username = "username"
     private val checkoutUrl = "https://checkout/url"
-
-    @BeforeEach
-    fun injectPaymentServiceFields() {
-        // the abstract PaymentService autowires these through fields, which @InjectMocks skips after constructor injection
-        ReflectionTestUtils.setField(testee, "checkoutProvider", checkoutProvider)
-        ReflectionTestUtils.setField(testee, "mailService", mailService)
-    }
 
     @Nested
     inner class Queries {
@@ -107,7 +83,7 @@ class MembershipServiceTest {
             val user = user().username(username).build()
             val membership = membership().user(user).build()
             given(userRepository.findByUsername(username)).willReturn(user)
-            given(paymentRepository.getMembershipsByUser(user)).willReturn(mutableListOf(membership))
+            given(membershipRepository.getMembershipsByUser(user)).willReturn(mutableListOf(membership))
 
             // when
             val result = testee.getAllMembershipsForUser(username)
@@ -121,7 +97,7 @@ class MembershipServiceTest {
             // given
             val user = user().username(username).build()
             given(userRepository.findByUsername(username)).willReturn(user)
-            given(paymentRepository.getCurrentByUser(user)).willReturn(null)
+            given(membershipRepository.getCurrentByUser(user)).willReturn(null)
 
             // when
             val result = testee.getCurrentMembershipForUser(username)
@@ -144,7 +120,7 @@ class MembershipServiceTest {
         fun `should return all current memberships when no branch is given`() {
             // given
             val membership = membership().build()
-            given(paymentRepository.getCurrent()).willReturn(mutableListOf(membership))
+            given(membershipRepository.getCurrent()).willReturn(mutableListOf(membership))
 
             // when
             val result = testee.getCurrentMembershipsForBranch(null)
@@ -160,7 +136,7 @@ class MembershipServiceTest {
             val branch = branch().build()
             val membership = membership().branch(branch).build()
             given(branchRepository.findById(1)).willReturn(Optional.of(branch))
-            given(paymentRepository.getCurrentByBranch(branch)).willReturn(mutableListOf(membership))
+            given(membershipRepository.getCurrentByBranch(branch)).willReturn(mutableListOf(membership))
 
             // when
             val result = testee.getCurrentMembershipsForBranch(1)
@@ -182,7 +158,7 @@ class MembershipServiceTest {
         @Test
         fun `should return null when the membership does not exist`() {
             // given
-            given(paymentRepository.findById(1)).willReturn(Optional.empty())
+            given(membershipRepository.findById(1)).willReturn(Optional.empty())
 
             // when
             val result = testee.getMembershipDTOById(1)
@@ -210,7 +186,7 @@ class MembershipServiceTest {
             // given
             val user = user().username(username).build()
             given(userRepository.findByUsername(username)).willReturn(user)
-            given(paymentRepository.getCurrentByUser(user)).willReturn(membership().user(user).build())
+            given(membershipRepository.getCurrentByUser(user)).willReturn(membership().user(user).build())
 
             // when / then
             assertThatThrownBy { testee.createMembershipForExistingUser(username) }
@@ -226,18 +202,20 @@ class MembershipServiceTest {
             val period = membershipPeriod().build()
             val membership = membership().user(user).period(period).build()
             given(userRepository.findByUsername(username)).willReturn(user)
-            given(paymentRepository.getCurrentByUser(user)).willReturn(null)
+            given(membershipRepository.getCurrentByUser(user)).willReturn(null)
             given(membershipPeriodRepository.getActivePeriod()).willReturn(period)
             given(validateAndCreateMembership.execute(eqValue(period), eqValue(user), anyValue())).willReturn(membership)
-            given(paymentRepository.save(membership)).willReturn(membership)
-            given(checkoutProvider.createCheckoutUrl(Customer(user), membership, "memberships", period.id)).willReturn(checkoutUrl)
+            given(membershipRepository.save(membership)).willReturn(membership)
+            val request = CheckoutRequest(Membership.PAYMENT_OWNER, membership.id!!, membership.price, membership.getDescription(),
+                customerOf(user), "memberships", period.id)
+            given(paymentApi.startCheckout(request)).willReturn(checkoutUrl)
 
             // when
             val result = testee.createMembershipForExistingUser(username)
 
             // then
             assertThat(result).isEqualTo(checkoutUrl)
-            then(paymentRepository).should(times(2)).save(membership)
+            then(membershipRepository).should().save(membership)
         }
     }
 
@@ -266,7 +244,7 @@ class MembershipServiceTest {
             val existing = user().build()
             given(userRepository.findByNameAndFirstNameAndBirthdate(registration.name!!, registration.firstName!!, registration.birthdate!!))
                 .willReturn(existing)
-            given(paymentRepository.getCurrentPossiblyUnpaidByUser(existing)).willReturn(null)
+            given(membershipRepository.getCurrentPossiblyUnpaidByUser(existing)).willReturn(null)
 
             // when / then
             assertThatThrownBy { testee.createMembershipForNewUser(registration) }
@@ -281,7 +259,7 @@ class MembershipServiceTest {
             val existing = user().build()
             given(userRepository.findByNameAndFirstNameAndBirthdate(registration.name!!, registration.firstName!!, registration.birthdate!!))
                 .willReturn(existing)
-            given(paymentRepository.getCurrentPossiblyUnpaidByUser(existing)).willReturn(membership().user(existing).paid(true).build())
+            given(membershipRepository.getCurrentPossiblyUnpaidByUser(existing)).willReturn(membership().user(existing).paid(true).build())
 
             // when / then
             assertThatThrownBy { testee.createMembershipForNewUser(registration) }
@@ -297,8 +275,8 @@ class MembershipServiceTest {
             val unpaid = membership().user(existing).paid(false).build()
             given(userRepository.findByNameAndFirstNameAndBirthdate(registration.name!!, registration.firstName!!, registration.birthdate!!))
                 .willReturn(existing)
-            given(paymentRepository.getCurrentPossiblyUnpaidByUser(existing)).willReturn(unpaid)
-            given(checkoutProvider.getCheckoutUrl(unpaid)).willReturn(checkoutUrl)
+            given(membershipRepository.getCurrentPossiblyUnpaidByUser(existing)).willReturn(unpaid)
+            given(paymentApi.checkoutUrlOf(Membership.PAYMENT_OWNER, unpaid.id!!)).willReturn(checkoutUrl)
 
             // when
             val result = testee.createMembershipForNewUser(registration)
@@ -320,8 +298,8 @@ class MembershipServiceTest {
                 .willReturn(null)
             given(membershipPeriodRepository.getActivePeriod()).willReturn(period)
             given(validateAndCreateMembership.execute(eqValue(period), anyValue(), anyValue())).willReturn(membership)
-            given(paymentRepository.save(membership)).willReturn(membership)
-            given(checkoutProvider.createCheckoutUrl(anyValue(), eqValue(membership), eqValue("memberships"), eqValue(period.id)))
+            given(membershipRepository.save(membership)).willReturn(membership)
+            given(paymentApi.startCheckout(argThatValue { it.ownerId == membership.id && it.domain == "memberships" && it.payableId == period.id }))
                 .willReturn(checkoutUrl)
 
             // when
@@ -353,8 +331,8 @@ class MembershipServiceTest {
                 .willReturn(null)
             given(membershipPeriodRepository.getActivePeriod()).willReturn(period)
             given(validateAndCreateMembership.execute(eqValue(period), anyValue(), anyValue())).willReturn(membership)
-            given(paymentRepository.save(membership)).willReturn(membership)
-            given(checkoutProvider.createCheckoutUrl(anyValue(), eqValue(membership), eqValue("memberships"), eqValue(period.id)))
+            given(membershipRepository.save(membership)).willReturn(membership)
+            given(paymentApi.startCheckout(argThatValue { it.ownerId == membership.id && it.domain == "memberships" && it.payableId == period.id }))
                 .willReturn(checkoutUrl)
 
             // when
@@ -367,111 +345,12 @@ class MembershipServiceTest {
     }
 
     @Nested
-    inner class HandlePaymentPaid {
-
-        @Test
-        fun `should start the synced role of the branch when there is one`() {
-            // given
-            val membership = membership().user(user().username(username).build()).build()
-            val role = memberRole(membership.branch).build()
-            given(roleRepository.getRoleToSyncByBranch(membership.branch)).willReturn(role)
-            given(mailService.builder()).willReturn(mailBuilder)
-
-            // when
-            testee.handlePaymentPaid(membership)
-
-            // then
-            then(roleAssigner).should().startRole(membership.user, role)
-        }
-
-        @Test
-        fun `should not start a role when the branch has no synced role`() {
-            // given
-            val membership = membership().user(user().username(username).build()).build()
-            given(roleRepository.getRoleToSyncByBranch(membership.branch)).willReturn(null)
-            given(mailService.builder()).willReturn(mailBuilder)
-
-            // when
-            testee.handlePaymentPaid(membership)
-
-            // then
-            then(roleAssigner).shouldHaveNoInteractions()
-        }
-
-        @Test
-        fun `should send the confirmation mail when the user has a login`() {
-            // given
-            val membership = membership().user(user().username(username).build()).price(80.0).build()
-            given(mailService.builder()).willReturn(mailBuilder)
-
-            // when
-            testee.handlePaymentPaid(membership)
-
-            // then
-            val params = mapOf(
-                "member" to membership.user.firstName,
-                "price" to membership.price,
-                "periodName" to membership.period.toString(),
-                "branchName" to membership.branch.name
-            )
-            then(mailBuilder).should().to(membership.user.email)
-            then(mailBuilder).should().subject("Bevestiging inschrijving")
-            then(mailBuilder).should().template("membership-confirmation.html", params)
-            then(mailBuilder).should().send()
-            then(userDataProvider).should(never()).acceptRegistration(anyValue())
-        }
-
-        @Test
-        fun `should accept the registration and send the new user mail when the user has no login`() {
-            // given
-            val membership = membership().user(user().build()).build()
-            given(mailService.builder()).willReturn(mailBuilder)
-
-            // when
-            testee.handlePaymentPaid(membership)
-
-            // then
-            then(userDataProvider).should().acceptRegistration(membership.user)
-            then(mailBuilder).should().template(eqValue("membership-new-user-confirmation.html"), anyValue())
-            then(mailBuilder).should().send()
-        }
-    }
-
-    @Nested
-    inner class HandlePaymentCanceled {
-
-        @Test
-        fun `should delete the user when the user has no login`() {
-            // given
-            val membership = membership().user(user().build()).build()
-
-            // when
-            testee.handlePaymentCanceled(membership)
-
-            // then
-            then(userRepository).should().delete(membership.user)
-        }
-
-        @Test
-        fun `should keep the user when the user has a login`() {
-            // given
-            val membership = membership().user(user().username(username).build()).build()
-
-            // when
-            testee.handlePaymentCanceled(membership)
-
-            // then
-            then(userRepository).shouldHaveNoInteractions()
-        }
-    }
-
-    @Nested
     inner class Certificate {
 
         @Test
         fun `should throw when the membership does not exist`() {
             // given
-            given(paymentRepository.findById(1)).willReturn(Optional.empty())
+            given(membershipRepository.findById(1)).willReturn(Optional.empty())
 
             // when / then
             assertThatThrownBy { testee.getCertificateForMembership(1) }
@@ -484,7 +363,7 @@ class MembershipServiceTest {
             // given
             val membership = membership().paid(true).build()
             val certificate = byteArrayOf(1, 2, 3)
-            given(paymentRepository.findById(1)).willReturn(Optional.of<Membership>(membership))
+            given(membershipRepository.findById(1)).willReturn(Optional.of<Membership>(membership))
             given(createCertificateForMembership.execute(membership)).willReturn(certificate)
 
             // when

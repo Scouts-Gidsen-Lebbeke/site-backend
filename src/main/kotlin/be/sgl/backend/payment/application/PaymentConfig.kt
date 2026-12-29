@@ -1,4 +1,4 @@
-package be.sgl.backend.config
+package be.sgl.backend.payment.application
 
 import be.sgl.backend.shared.util.WhenNotBlank
 import be.woutschoovaerts.mollie.Client

@@ -4,7 +4,7 @@ import be.sgl.backend.shared.config.CustomUserDetails
 import be.sgl.backend.shared.security.OnlyAuthenticated
 import be.sgl.backend.shared.security.OnlyStaff
 import be.sgl.backend.shared.security.Public
-import be.sgl.backend.dto.PaymentUrl
+import be.sgl.backend.payment.PaymentUrl
 import be.sgl.backend.dto.registrable.activity.ActivityRegistrationDTO
 import be.sgl.backend.dto.registrable.activity.ActivityRegistrationStatusDTO
 import be.sgl.backend.service.registrable.activity.ActivityRegistrationService
@@ -132,21 +132,6 @@ class ActivityRegistrationController(
     fun registerUser(@PathVariable id: Int, @PathVariable username: String, @PathVariable restrictionId: Int, @RequestBody(required = false) data: String?): ResponseEntity<PaymentUrl> {
         val url = registrationService.createPaymentForActivity(id, restrictionId, username, data)
         return ResponseEntity.ok(PaymentUrl(url))
-    }
-
-    @PostMapping("/updatePayment", consumes = [MediaType.APPLICATION_FORM_URLENCODED_VALUE])
-    @Public
-    @CrossOrigin(origins = ["*"])
-    @Operation(
-        summary = "Trigger a payment update request",
-        description = "Retrieves the payment based on the provided id and updates the payment status of the linked activity. This call never fails (except on server errors), to avoid exposing payment data.",
-        responses = [
-            ApiResponse(responseCode = "200", description = "Ok")
-        ]
-    )
-    fun updatePayment(@RequestParam id: String): ResponseEntity<Unit> {
-        registrationService.updatePayment(id)
-        return ResponseEntity.ok().build()
     }
 
     @PatchMapping("/registrations/{registrationId}/complete")

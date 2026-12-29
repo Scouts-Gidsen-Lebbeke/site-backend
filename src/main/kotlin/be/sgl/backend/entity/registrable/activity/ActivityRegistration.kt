@@ -28,4 +28,8 @@ class ActivityRegistration() : Registration<Activity>() {
     fun calculateDays(): Int {
         return (end.toLocalDate().toEpochDay() - start.toLocalDate().toEpochDay()).toInt() + 1
     }
+
+    companion object {
+        const val PAYMENT_OWNER = "ACTIVITY_REGISTRATION"
+    }
 }

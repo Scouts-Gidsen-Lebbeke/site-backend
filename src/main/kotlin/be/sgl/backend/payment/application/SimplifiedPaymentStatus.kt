@@ -1,4 +1,4 @@
-package be.sgl.backend.entity
+package be.sgl.backend.payment.application
 
 enum class SimplifiedPaymentStatus {
     PAID, CANCELLED, REFUNDED, ONGOING

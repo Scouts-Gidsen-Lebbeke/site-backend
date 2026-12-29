@@ -1,11 +1,13 @@
 package be.sgl.backend.service.registrable.activity
 
-import be.sgl.backend.dto.Customer
+import be.sgl.backend.dto.customerOf
 import be.sgl.backend.dto.registrable.activity.ActivityRegistrationStatus
 import be.sgl.backend.entity.PayableTestMother.activity
 import be.sgl.backend.entity.PaymentTestMother.activityRegistration
-import be.sgl.backend.organization.domain.BranchTestMother.branch
+import be.sgl.backend.entity.registrable.activity.ActivityRegistration
 import be.sgl.backend.entity.registrable.activity.ActivityRestrictionTestMother.activityRestriction
+import be.sgl.backend.payment.CheckoutRequest
+import be.sgl.backend.payment.PaymentApi
 import be.sgl.backend.shared.security.RoleLevel
 import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.shared.exception.ActivityNotFoundException
@@ -18,11 +20,9 @@ import be.sgl.backend.repository.activity.ActivityRepository
 import be.sgl.backend.repository.activity.ActivityRestrictionRepository
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.mail.MailService
-import be.sgl.backend.service.payment.CheckoutProvider
 import be.sgl.backend.shared.util.anyValue
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -32,9 +32,7 @@ import org.mockito.BDDMockito.then
 import org.mockito.InjectMocks
 import org.mockito.Mock
 import org.mockito.Mockito.never
-import org.mockito.Mockito.times
 import org.mockito.junit.jupiter.MockitoExtension
-import org.springframework.test.util.ReflectionTestUtils
 import java.time.LocalDateTime
 import java.util.Optional
 
@@ -42,7 +40,7 @@ import java.util.Optional
 class ActivityRegistrationServiceTest {
 
     @Mock
-    lateinit var paymentRepository: ActivityRegistrationRepository
+    lateinit var registrationRepository: ActivityRegistrationRepository
     @Mock
     lateinit var userRepository: UserRepository
     @Mock
@@ -56,7 +54,11 @@ class ActivityRegistrationServiceTest {
     @Mock
     lateinit var createCertificateForActivityRegistration: CreateCertificateForActivityRegistration
     @Mock
-    lateinit var checkoutProvider: CheckoutProvider
+    lateinit var paymentApi: PaymentApi
+    @Mock
+    lateinit var markActivityRegistrationPaid: MarkActivityRegistrationPaid
+    @Mock
+    lateinit var removeRefundedActivityRegistration: RemoveRefundedActivityRegistration
     @Mock
     lateinit var mailService: MailService
     @Mock(answer = Answers.RETURNS_SELF)
@@ -66,12 +68,6 @@ class ActivityRegistrationServiceTest {
 
     private val now = LocalDateTime.now()
     private val user = user().username("member").email("member@corp.com").build()
-
-    @BeforeEach
-    fun injectInheritedCollaborators() {
-        ReflectionTestUtils.setField(testee, "checkoutProvider", checkoutProvider)
-        ReflectionTestUtils.setField(testee, "mailService", mailService)
-    }
 
     private fun openedActivity() = activity().open(now.minusDays(1)).closed(now.plusDays(5))
         .start(now.plusDays(10)).end(now.plusDays(12))
@@ -103,7 +99,7 @@ class ActivityRegistrationServiceTest {
         @Test
         fun `should return null when the registration is not found`() {
             // given
-            given(paymentRepository.findById(1)).willReturn(Optional.empty())
+            given(registrationRepository.findById(1)).willReturn(Optional.empty())
 
             // when
             val result = testee.getActivityRegistrationDTOById(1)
@@ -147,7 +143,7 @@ class ActivityRegistrationServiceTest {
             // given
             val registration = activityRegistration().build()
             val certificate = byteArrayOf(1, 2, 3)
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
             given(createCertificateForActivityRegistration.execute(registration)).willReturn(certificate)
 
             // when
@@ -160,7 +156,7 @@ class ActivityRegistrationServiceTest {
         @Test
         fun `should fail to create a certificate when the registration is not found`() {
             // given
-            given(paymentRepository.findById(1)).willReturn(Optional.empty())
+            given(registrationRepository.findById(1)).willReturn(Optional.empty())
 
             // when / then
             assertThatThrownBy { testee.getCertificateForRegistration(1) }
@@ -204,17 +200,16 @@ class ActivityRegistrationServiceTest {
             given(userRepository.findByUsername("member")).willReturn(user)
             given(restrictionRepository.findById(1)).willReturn(Optional.of(restriction))
             given(validateAndCreateActivityRegistration.execute(restriction, user, null)).willReturn(registration)
-            given(paymentRepository.save(registration)).willReturn(registration)
-            given(checkoutProvider.createRedirectUrl(registration, "activities", activity.id)).willReturn(redirectUrl)
+            given(registrationRepository.save(registration)).willReturn(registration)
+            given(paymentApi.confirmationUrl("activities", activity.id, registration.id!!)).willReturn(redirectUrl)
 
             // when
             val url = testee.createPaymentForActivity(activity.id!!, 1, "member", null)
 
             // then
             assertThat(url).isEqualTo(redirectUrl)
-            assertThat(registration.paid).isTrue()
-            then(paymentRepository).should(times(2)).save(registration)
-            then(checkoutProvider).should(never()).createCheckoutUrl(anyValue(), anyValue(), anyValue(), anyValue())
+            then(markActivityRegistrationPaid).should().execute(registration)
+            then(paymentApi).should(never()).startCheckout(anyValue())
         }
 
         @Test
@@ -227,8 +222,10 @@ class ActivityRegistrationServiceTest {
             given(userRepository.findByUsername("member")).willReturn(user)
             given(restrictionRepository.findById(1)).willReturn(Optional.of(restriction))
             given(validateAndCreateActivityRegistration.execute(restriction, user, null)).willReturn(registration)
-            given(paymentRepository.save(registration)).willReturn(registration)
-            given(checkoutProvider.createCheckoutUrl(Customer(user), registration, "activities", activity.id)).willReturn(checkoutUrl)
+            given(registrationRepository.save(registration)).willReturn(registration)
+            val request = CheckoutRequest(ActivityRegistration.PAYMENT_OWNER, registration.id!!, registration.price,
+                registration.getDescription(), customerOf(user), "activities", activity.id)
+            given(paymentApi.startCheckout(request)).willReturn(checkoutUrl)
 
             // when
             val url = testee.createPaymentForActivity(activity.id!!, 1, "member", null)
@@ -236,7 +233,7 @@ class ActivityRegistrationServiceTest {
             // then
             assertThat(url).isEqualTo(checkoutUrl)
             assertThat(registration.paid).isFalse()
-            then(paymentRepository).should(times(2)).save(registration)
+            then(markActivityRegistrationPaid).shouldHaveNoInteractions()
         }
 
         @Test
@@ -251,88 +248,7 @@ class ActivityRegistrationServiceTest {
             assertThatThrownBy { testee.createPaymentForActivity(1, 1, "member", null) }
                 .isInstanceOf(LocalizedException::class.java)
                 .hasMessage("registrable.registrations.not.open")
-            then(paymentRepository).shouldHaveNoInteractions()
-        }
-    }
-
-    @Nested
-    inner class PaymentHooks {
-
-        @Test
-        fun `should not send a confirmation when the activity does not require it`() {
-            // given
-            val registration = activityRegistration().activity(activity().sendConfirmation(false).build()).build()
-
-            // when
-            testee.handlePaymentPaid(registration)
-
-            // then
-            then(mailService).shouldHaveNoInteractions()
-        }
-
-        @Test
-        fun `should send a confirmation with registration details when the activity requires it`() {
-            // given
-            val activity = activity().name("Kamp").sendConfirmation(true).build()
-            val restriction = activityRestriction().activity(activity).branch(branch().name("Welpen").build()).name("weekend").build()
-            val registration = activityRegistration().activity(activity).user(user).restriction(restriction)
-                .price(100.0).additionalData("""{"size":"M"}""").build()
-            given(mailService.builder()).willReturn(mailBuilder)
-
-            // when
-            testee.handlePaymentPaid(registration)
-
-            // then
-            then(mailBuilder).should().to(user.email)
-            then(mailBuilder).should().subject("Bevestiging inschrijving")
-            then(mailBuilder).should().template("activity-confirmation.html", mapOf(
-                "member" to user.firstName,
-                "price" to registration.price,
-                "activityName" to activity.name,
-                "branchName" to "Welpen",
-                "restrictionName" to "weekend",
-                "additionalData" to mapOf("size" to "M")
-            ))
-            then(mailBuilder).should(never()).cc(anyValue())
-            then(mailBuilder).should().send()
-        }
-
-        @Test
-        fun `should put the communication address in cc when the activity has one`() {
-            // given
-            val activity = activity().sendConfirmation(true).communicationCC("cc@corp.com").build()
-            val registration = activityRegistration().activity(activity).user(user).build()
-            given(mailService.builder()).willReturn(mailBuilder)
-
-            // when
-            testee.handlePaymentPaid(registration)
-
-            // then
-            then(mailBuilder).should().cc("cc@corp.com")
-            then(mailBuilder).should().send()
-        }
-
-        @Test
-        fun `should send a cancellation mail with the refunded amount`() {
-            // given
-            val activity = activity().name("Kamp").communicationCC("cc@corp.com").build()
-            val registration = activityRegistration().activity(activity).user(user).price(100.0).build()
-            val refundCost = 1.0
-            given(mailService.builder()).willReturn(mailBuilder)
-            given(checkoutProvider.getRefundCost(registration)).willReturn(refundCost)
-
-            // when
-            testee.handlePaymentRefunded(registration)
-
-            // then
-            then(mailBuilder).should().subject("Annulatie inschrijving")
-            then(mailBuilder).should().template("cancel-activity-confirmation.html", mapOf(
-                "member" to user.firstName,
-                "price" to registration.price - refundCost,
-                "activityName" to activity.name
-            ))
-            then(mailBuilder).should().cc("cc@corp.com")
-            then(mailBuilder).should().send()
+            then(registrationRepository).shouldHaveNoInteractions()
         }
     }
 
@@ -342,7 +258,7 @@ class ActivityRegistrationServiceTest {
         @Test
         fun `should fail when the registration is not paid`() {
             // given
-            given(paymentRepository.findById(1)).willReturn(Optional.of(activityRegistration().paid(false).build()))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(activityRegistration().paid(false).build()))
 
             // when / then
             assertThatThrownBy { testee.markRegistrationAsCompleted(1) }
@@ -353,20 +269,20 @@ class ActivityRegistrationServiceTest {
         @Test
         fun `should do nothing when the registration is already completed`() {
             // given
-            given(paymentRepository.findById(1)).willReturn(Optional.of(activityRegistration().paid().completed(true).build()))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(activityRegistration().paid().completed(true).build()))
 
             // when
             testee.markRegistrationAsCompleted(1)
 
             // then
-            then(paymentRepository).should(never()).save(anyValue())
+            then(registrationRepository).should(never()).save(anyValue())
         }
 
         @Test
         fun `should fail when the activity starts more than one hour from now`() {
             // given
             val registration = activityRegistration().paid().completed(false).start(now.plusHours(2)).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
 
             // when / then
             assertThatThrownBy { testee.markRegistrationAsCompleted(1) }
@@ -379,14 +295,14 @@ class ActivityRegistrationServiceTest {
             // given
             val registration = activityRegistration().paid().completed(false).start(now.plusMinutes(30))
                 .activity(activity().sendCompleteConfirmation(false).build()).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
 
             // when
             testee.markRegistrationAsCompleted(1)
 
             // then
             assertThat(registration.completed).isTrue()
-            then(paymentRepository).should().save(registration)
+            then(registrationRepository).should().save(registration)
             then(mailService).shouldHaveNoInteractions()
         }
 
@@ -395,7 +311,7 @@ class ActivityRegistrationServiceTest {
             // given
             val activity = activity().name("Kamp").sendCompleteConfirmation(true).communicationCC("cc@corp.com").build()
             val registration = activityRegistration().paid().completed(false).start(now.minusDays(1)).activity(activity).user(user).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
             given(mailService.builder()).willReturn(mailBuilder)
 
             // when
@@ -415,7 +331,7 @@ class ActivityRegistrationServiceTest {
         @Test
         fun `should fail when the registration is not paid`() {
             // given
-            given(paymentRepository.findById(1)).willReturn(Optional.of(activityRegistration().paid(false).build()))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(activityRegistration().paid(false).build()))
 
             // when / then
             assertThatThrownBy { testee.cancelRegistration(1) }
@@ -427,7 +343,7 @@ class ActivityRegistrationServiceTest {
         fun `should fail when registrations are no longer open`() {
             // given
             val closedActivity = activity().open(now.minusDays(10)).closed(now.minusDays(1)).start(now.plusDays(5)).end(now.plusDays(6)).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(activityRegistration().paid().activity(closedActivity).build()))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(activityRegistration().paid().activity(closedActivity).build()))
 
             // when / then
             assertThatThrownBy { testee.cancelRegistration(1) }
@@ -436,89 +352,65 @@ class ActivityRegistrationServiceTest {
         }
 
         @Test
-        fun `should refund a paid registration and mark it refunded`() {
+        fun `should mark refunded when provider accepts refund`() {
             // given
             val registration = activityRegistration().paid().price(100.0).activity(openedActivity().build()).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
-            given(paymentRepository.save(registration)).willReturn(registration)
-            given(checkoutProvider.refundPayment(registration)).willReturn(true)
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
+            given(registrationRepository.save(registration)).willReturn(registration)
+            given(paymentApi.refund(ActivityRegistration.PAYMENT_OWNER, registration.id!!)).willReturn(true)
 
             // when
             testee.cancelRegistration(1)
 
             // then
-            then(checkoutProvider).should().refundPayment(registration)
-            then(paymentRepository).should().save(registration)
+            then(registrationRepository).should().save(registration)
             assertThat(registration.paid).isFalse()
-            then(mailService).shouldHaveNoInteractions()
+            then(removeRefundedActivityRegistration).shouldHaveNoInteractions()
         }
 
         @Test
-        fun `should delete the registration and send the cancellation mail when nothing is refunded`() {
+        fun `should remove and mail zero refund when provider refuses refund`() {
             // given
             val registration = activityRegistration().paid().price(1.0).activity(openedActivity().build()).user(user).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
-            given(checkoutProvider.refundPayment(registration)).willReturn(false)
-            given(mailService.builder()).willReturn(mailBuilder)
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
+            given(paymentApi.refund(ActivityRegistration.PAYMENT_OWNER, registration.id!!)).willReturn(false)
 
             // when
             testee.cancelRegistration(1)
 
             // then
-            then(paymentRepository).should().delete(registration)
-            then(paymentRepository).should(never()).save(anyValue())
-            then(mailBuilder).should().send()
+            then(removeRefundedActivityRegistration).should().execute(registration, 0.0)
+            then(registrationRepository).should(never()).save(anyValue())
+            assertThat(registration.paid).isTrue()
         }
 
         @Test
-        fun `should delete a free registration and send the cancellation mail`() {
+        fun `should remove and mail zero refund without asking a refund when the registration is free`() {
             // given
             val registration = activityRegistration().paid().price(0.0).activity(openedActivity().build()).user(user).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
-            given(mailService.builder()).willReturn(mailBuilder)
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
 
             // when
             testee.cancelRegistration(1)
 
             // then
-            then(paymentRepository).should().delete(registration)
-            then(checkoutProvider).should(never()).refundPayment(anyValue())
-            then(mailBuilder).should().send()
-        }
-
-        @Test
-        fun `should not mention a negative refund when cancelling a free registration`() {
-            // given
-            val activity = activity().name("Kamp").open(now.minusDays(1)).closed(now.plusDays(5)).start(now.plusDays(10)).end(now.plusDays(12)).build()
-            val registration = activityRegistration().paid().price(0.0).activity(activity).user(user).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
-            given(mailService.builder()).willReturn(mailBuilder)
-            given(checkoutProvider.getRefundCost(registration)).willReturn(1.0)
-
-            // when
-            testee.cancelRegistration(1)
-
-            // then
-            then(mailBuilder).should().template("cancel-activity-confirmation.html", mapOf(
-                "member" to user.firstName,
-                "price" to 0.0,
-                "activityName" to activity.name
-            ))
+            then(removeRefundedActivityRegistration).should().execute(registration, 0.0)
+            then(paymentApi).shouldHaveNoInteractions()
         }
 
         @Test
         fun `should refund a registration of a non cancellable activity when staff cancels it by id`() {
             // given
             val registration = activityRegistration().paid().price(100.0).activity(openedActivity().cancellable(false).build()).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
-            given(paymentRepository.save(registration)).willReturn(registration)
-            given(checkoutProvider.refundPayment(registration)).willReturn(true)
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
+            given(registrationRepository.save(registration)).willReturn(registration)
+            given(paymentApi.refund(ActivityRegistration.PAYMENT_OWNER, registration.id!!)).willReturn(true)
 
             // when
             testee.cancelRegistration(1)
 
             // then
-            then(checkoutProvider).should().refundPayment(registration)
+            then(paymentApi).should().refund(ActivityRegistration.PAYMENT_OWNER, registration.id!!)
         }
     }
 
@@ -530,15 +422,15 @@ class ActivityRegistrationServiceTest {
             // given
             val registration = activityRegistration().paid().price(100.0).activity(openedActivity().build()).user(user).build()
             given(userRepository.findByUsername("member")).willReturn(user)
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
-            given(paymentRepository.save(registration)).willReturn(registration)
-            given(checkoutProvider.refundPayment(registration)).willReturn(true)
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
+            given(registrationRepository.save(registration)).willReturn(registration)
+            given(paymentApi.refund(ActivityRegistration.PAYMENT_OWNER, registration.id!!)).willReturn(true)
 
             // when
             testee.cancelRegistrationForUser(1, "member")
 
             // then
-            then(checkoutProvider).should().refundPayment(registration)
+            then(paymentApi).should().refund(ActivityRegistration.PAYMENT_OWNER, registration.id!!)
         }
 
         @Test
@@ -547,12 +439,12 @@ class ActivityRegistrationServiceTest {
             val owner = user().id(2).username("owner").build()
             val registration = activityRegistration().paid().price(100.0).activity(openedActivity().build()).user(owner).build()
             given(userRepository.findByUsername("member")).willReturn(user)
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
 
             // when / then
             assertThatThrownBy { testee.cancelRegistrationForUser(1, "member") }
                 .isInstanceOf(ActivityRegistrationNotFoundException::class.java)
-            then(checkoutProvider).should(never()).refundPayment(anyValue())
+            then(paymentApi).shouldHaveNoInteractions()
         }
 
         @Test
@@ -561,15 +453,15 @@ class ActivityRegistrationServiceTest {
             val staff = user().id(3).username("staff").level(RoleLevel.STAFF).build()
             val registration = activityRegistration().paid().price(100.0).activity(openedActivity().build()).user(user).build()
             given(userRepository.findByUsername("staff")).willReturn(staff)
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
-            given(paymentRepository.save(registration)).willReturn(registration)
-            given(checkoutProvider.refundPayment(registration)).willReturn(true)
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
+            given(registrationRepository.save(registration)).willReturn(registration)
+            given(paymentApi.refund(ActivityRegistration.PAYMENT_OWNER, registration.id!!)).willReturn(true)
 
             // when
             testee.cancelRegistrationForUser(1, "staff")
 
             // then
-            then(checkoutProvider).should().refundPayment(registration)
+            then(paymentApi).should().refund(ActivityRegistration.PAYMENT_OWNER, registration.id!!)
         }
 
         @Test
@@ -577,13 +469,13 @@ class ActivityRegistrationServiceTest {
             // given
             val registration = activityRegistration().paid().price(100.0).activity(openedActivity().cancellable(false).build()).user(user).build()
             given(userRepository.findByUsername("member")).willReturn(user)
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
 
             // when / then
             assertThatThrownBy { testee.cancelRegistrationForUser(1, "member") }
                 .isInstanceOf(LocalizedException::class.java)
                 .hasMessage("registrable.registration.not.cancellable")
-            then(checkoutProvider).should(never()).refundPayment(anyValue())
+            then(paymentApi).shouldHaveNoInteractions()
         }
 
         @Test
@@ -592,15 +484,15 @@ class ActivityRegistrationServiceTest {
             val staff = user().id(3).username("staff").level(RoleLevel.STAFF).build()
             val registration = activityRegistration().paid().price(100.0).activity(openedActivity().cancellable(false).build()).user(user).build()
             given(userRepository.findByUsername("staff")).willReturn(staff)
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
-            given(paymentRepository.save(registration)).willReturn(registration)
-            given(checkoutProvider.refundPayment(registration)).willReturn(true)
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
+            given(registrationRepository.save(registration)).willReturn(registration)
+            given(paymentApi.refund(ActivityRegistration.PAYMENT_OWNER, registration.id!!)).willReturn(true)
 
             // when
             testee.cancelRegistrationForUser(1, "staff")
 
             // then
-            then(checkoutProvider).should().refundPayment(registration)
+            then(paymentApi).should().refund(ActivityRegistration.PAYMENT_OWNER, registration.id!!)
         }
 
         @Test
@@ -620,7 +512,7 @@ class ActivityRegistrationServiceTest {
         @Test
         fun `should fail when the registration is already paid`() {
             // given
-            given(paymentRepository.findById(1)).willReturn(Optional.of(activityRegistration().paid().build()))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(activityRegistration().paid().build()))
 
             // when / then
             assertThatThrownBy { testee.getPaymentForRegistration(1) }
@@ -632,8 +524,8 @@ class ActivityRegistrationServiceTest {
         fun `should return the existing checkout url when the registration is not paid`() {
             // given
             val registration = activityRegistration().paid(false).build()
-            given(paymentRepository.findById(1)).willReturn(Optional.of(registration))
-            given(checkoutProvider.getCheckoutUrl(registration)).willReturn("https://mollie/checkout")
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
+            given(paymentApi.checkoutUrlOf(ActivityRegistration.PAYMENT_OWNER, registration.id!!)).willReturn("https://mollie/checkout")
 
             // when
             val url = testee.getPaymentForRegistration(1)

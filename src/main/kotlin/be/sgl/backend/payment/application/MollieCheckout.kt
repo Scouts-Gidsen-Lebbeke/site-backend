@@ -1,8 +1,8 @@
-package be.sgl.backend.service.payment
+package be.sgl.backend.payment.application
 
-import be.sgl.backend.dto.Customer
-import be.sgl.backend.entity.Payment
-import be.sgl.backend.entity.SimplifiedPaymentStatus
+import be.sgl.backend.payment.Customer
+import be.sgl.backend.payment.domain.Payment
+import be.sgl.backend.payment.domain.PaymentStatus as OwnPaymentStatus
 import be.sgl.backend.shared.util.appendRequestParameters
 import be.woutschoovaerts.mollie.Client
 import be.woutschoovaerts.mollie.data.common.Amount
@@ -30,27 +30,26 @@ class MollieCheckout : CheckoutProvider {
     @Value("\${spring.application.public-base-url}")
     private lateinit var publicBaseUrl: String
 
-    override fun createRedirectUrl(payment: Payment, domain: String, payableId: Int?): String {
-        return appendRequestParameters("$baseUrl/$domain/confirmation.html", "id" to payableId, "order_id" to payment.id)
+    override fun createRedirectUrl(domain: String, payableId: Int?, ownerId: Int): String {
+        return appendRequestParameters("$baseUrl/$domain/confirmation.html", "id" to payableId, "order_id" to ownerId)
     }
 
     override fun createCheckoutUrl(customer: Customer, payment: Payment, domain: String, payableId: Int?): String {
-        checkNotNull(payment.id)
         val customerId = customer.id ?: createCustomer(customer).id
         val request = PaymentRequest.builder()
             .customerId(Optional.ofNullable(customerId))
             .amount(Amount.builder()
-                .value(BigDecimal(payment.price))
+                .value(BigDecimal(payment.amount))
                 .currency("EUR")
                 .build())
             .method(Optional.of(listOf(PaymentMethod.BANCONTACT)))
-            .description(payment.getDescription())
-            .redirectUrl(createRedirectUrl(payment, domain, payableId))
-            .webhookUrl(Optional.of("$publicBaseUrl/api/$domain/updatePayment"))
-            .metadata(mapOf("order_id" to payment.id))
+            .description(payment.description)
+            .redirectUrl(createRedirectUrl(domain, payableId, payment.ownerId))
+            .webhookUrl(Optional.of("$publicBaseUrl/api/payments/updatePayment"))
+            .metadata(mapOf("order_id" to payment.ownerId))
             .build()
         val paymentResponse = mollieApiClient.payments().createPayment(request)
-        payment.paymentId = paymentResponse.id
+        payment.providerPaymentId = paymentResponse.id
         return paymentResponse.links.checkout.href
     }
 
@@ -63,13 +62,13 @@ class MollieCheckout : CheckoutProvider {
     }
 
     override fun getCheckoutUrl(payment: Payment): String {
-        checkNotNull(payment.paymentId)
-        return mollieApiClient.payments().getPayment(payment.paymentId).links.checkout.href
+        val providerPaymentId = checkNotNull(payment.providerPaymentId)
+        return mollieApiClient.payments().getPayment(providerPaymentId).links.checkout.href
     }
 
-    override fun getPaymentStatusById(paymentId: String): SimplifiedPaymentStatus {
-        val payment =  mollieApiClient.payments().getPayment(paymentId)
-        if (hasRefunds(paymentId)) {
+    override fun getPaymentStatusById(providerPaymentId: String): SimplifiedPaymentStatus {
+        val payment = mollieApiClient.payments().getPayment(providerPaymentId)
+        if (hasRefunds(providerPaymentId)) {
             if (payment.amountRefunded.isPresent && payment.amountRefunded.get().value > BigDecimal.ZERO) {
                 return SimplifiedPaymentStatus.REFUNDED
             }
@@ -82,22 +81,22 @@ class MollieCheckout : CheckoutProvider {
         }
     }
 
-    private fun hasRefunds(paymentId: String): Boolean {
-        return mollieApiClient.refunds().listRefunds(paymentId).count > 0
+    private fun hasRefunds(providerPaymentId: String): Boolean {
+        return mollieApiClient.refunds().listRefunds(providerPaymentId).count > 0
     }
 
     override fun refundPayment(payment: Payment): Boolean {
-        check(payment.paid)
-        val refundPrice = (payment.price - getRefundCost(payment))
+        check(payment.status == OwnPaymentStatus.PAID)
+        val refundPrice = (payment.amount - getRefundCost(payment))
         if (refundPrice <= 0.0) return false
         val request = RefundRequest.builder()
-            .description(Optional.of(payment.getDescription()))
+            .description(Optional.of(payment.description))
             .amount(Amount.builder()
                 .value(BigDecimal(refundPrice))
                 .currency("EUR")
                 .build()
             ).build()
-        mollieApiClient.refunds().createRefund(payment.paymentId, request)
+        mollieApiClient.refunds().createRefund(payment.providerPaymentId, request)
         return true
     }
 }

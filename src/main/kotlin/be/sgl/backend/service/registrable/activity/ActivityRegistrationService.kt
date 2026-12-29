@@ -2,7 +2,7 @@ package be.sgl.backend.service.registrable.activity
 
 import be.sgl.backend.dto.registrable.activity.ActivityRegistrationDTO
 import be.sgl.backend.dto.registrable.activity.ActivityRegistrationStatusDTO
-import be.sgl.backend.dto.Customer
+import be.sgl.backend.dto.customerOf
 import be.sgl.backend.entity.registrable.RegistrableStatus
 import be.sgl.backend.entity.registrable.RegistrableStatus.Companion.getStatus
 import be.sgl.backend.entity.registrable.activity.Activity
@@ -13,7 +13,9 @@ import be.sgl.backend.repository.activity.ActivityRegistrationRepository
 import be.sgl.backend.repository.activity.ActivityRepository
 import be.sgl.backend.repository.activity.ActivityRestrictionRepository
 import be.sgl.backend.people.domain.UserRepository
-import be.sgl.backend.service.payment.PaymentService
+import be.sgl.backend.payment.CheckoutRequest
+import be.sgl.backend.payment.PaymentApi
+import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.exception.ActivityNotFoundException
 import be.sgl.backend.shared.exception.ActivityRegistrationNotFoundException
 import be.sgl.backend.shared.exception.LocalizedException
@@ -25,32 +27,36 @@ import java.time.LocalDateTime
 
 @Service
 class ActivityRegistrationService(
-    override var paymentRepository: ActivityRegistrationRepository,
+    private val registrationRepository: ActivityRegistrationRepository,
     private val userRepository: UserRepository,
     private val activityRepository: ActivityRepository,
     private val restrictionRepository: ActivityRestrictionRepository,
     private val checkRegistrationStatusForUser: CheckRegistrationStatusForUser,
     private val validateAndCreateActivityRegistration: ValidateAndCreateActivityRegistration,
-    private val createCertificateForActivityRegistration: CreateCertificateForActivityRegistration
-) : PaymentService<ActivityRegistration, ActivityRegistrationRepository>() {
+    private val createCertificateForActivityRegistration: CreateCertificateForActivityRegistration,
+    private val markActivityRegistrationPaid: MarkActivityRegistrationPaid,
+    private val removeRefundedActivityRegistration: RemoveRefundedActivityRegistration,
+    private val paymentApi: PaymentApi,
+    private val mailService: MailService
+) {
 
     private val logger = KotlinLogging.logger {}
 
     fun getAllRegistrationsForActivity(id: Int): List<ActivityRegistrationDTO> {
         logger.info { "Fetching all registrations for activity #$id" }
         val activity = getActivityById(id)
-        return paymentRepository.getPaidRegistrationsByActivity(activity).map(ActivityRegistrationDTO::of)
+        return registrationRepository.getPaidRegistrationsByActivity(activity).map(ActivityRegistrationDTO::of)
     }
 
     fun getAllRegistrationsForUser(username: String): List<ActivityRegistrationDTO> {
         logger.info { "Fetching all registrations for user $username" }
         val user = userRepository.findByUsername(username) ?: throw UserNotFoundException(username)
-        return paymentRepository.getByUser(user).map(ActivityRegistrationDTO::of)
+        return registrationRepository.getByUser(user).map(ActivityRegistrationDTO::of)
     }
 
     fun getActivityRegistrationDTOById(id: Int) : ActivityRegistrationDTO? {
         logger.info { "Fetching registration #$id" }
-        return paymentRepository.findById(id).map(ActivityRegistrationDTO::of).orElse(null)
+        return registrationRepository.findById(id).map(ActivityRegistrationDTO::of).orElse(null)
     }
 
     fun getStatusForActivityAndUser(activityId: Int, username: String): ActivityRegistrationStatusDTO {
@@ -66,54 +72,18 @@ class ActivityRegistrationService(
         if (restriction.activity.getStatus() != RegistrableStatus.REGISTRATIONS_OPENED) {
             throw LocalizedException("registrable.registrations.not.open", restriction.activity.name)
         }
-        var registration = validateAndCreateActivityRegistration.execute(restriction, user, additionalData)
-        registration = paymentRepository.save(registration)
+        val registration = registrationRepository.save(validateAndCreateActivityRegistration.execute(restriction, user, additionalData))
         logger.info { "Created registration #${registration.id}" }
         if (registration.price == 0.0) {
             logger.info { "Registration was free, marking it paid and returning redirect url immediately" }
-            registration.markPaid()
-            registration = paymentRepository.save(registration)
-            handlePaymentPaid(registration)
-            return checkoutProvider.createRedirectUrl(registration, "activities", restriction.activity.id)
+            markActivityRegistrationPaid.execute(registration)
+            return paymentApi.confirmationUrl("activities", restriction.activity.id, registration.id!!)
         }
         logger.info { "Registration is not free, linking payment via payment provider" }
-        val checkoutUrl = checkoutProvider.createCheckoutUrl(Customer(user), registration, "activities", restriction.activity.id)
-        logger.info { "Registration linked to payment ${registration.paymentId}, saving reference" }
-        paymentRepository.save(registration)
+        val checkoutUrl = paymentApi.startCheckout(CheckoutRequest(ActivityRegistration.PAYMENT_OWNER, registration.id!!,
+            registration.price, registration.getDescription(), customerOf(user), "activities", restriction.activity.id))
         logger.info { "Redirecting user to payment url $checkoutUrl" }
         return checkoutUrl
-    }
-
-    override fun handlePaymentPaid(payment: ActivityRegistration) {
-        if (!payment.subscribable.sendConfirmation) return
-        val params = mapOf(
-            "member" to payment.user.firstName,
-            "price" to payment.price,
-            "activityName" to payment.subscribable.name,
-            "branchName" to payment.restriction.branch.name,
-            "restrictionName" to payment.restriction.name,
-            "additionalData" to payment.getAdditionalDataMap()
-        )
-        val mailBuilder = mailService.builder()
-            .to(payment.user.email)
-            .subject("Bevestiging inschrijving")
-            .template("activity-confirmation.html", params)
-        payment.subscribable.communicationCC?.let { mailBuilder.cc(it) }
-        mailBuilder.send()
-    }
-
-    override fun handlePaymentRefunded(payment: ActivityRegistration) {
-        val params = mapOf(
-            "member" to payment.user.firstName,
-            "price" to (payment.price - checkoutProvider.getRefundCost(payment)).coerceAtLeast(0.0),
-            "activityName" to payment.subscribable.name,
-        )
-        val mailBuilder = mailService.builder()
-            .to(payment.user.email)
-            .subject("Annulatie inschrijving")
-            .template("cancel-activity-confirmation.html", params)
-        payment.subscribable.communicationCC?.let { mailBuilder.cc(it) }
-        mailBuilder.send()
     }
 
     fun markRegistrationAsCompleted(id: Int) {
@@ -126,7 +96,7 @@ class ActivityRegistrationService(
         }
         check(registration.start.minusHours(1).isBefore(LocalDateTime.now())) { "Registrations can only be completed starting one hour before the activity!" }
         registration.completed = true
-        paymentRepository.save(registration)
+        registrationRepository.save(registration)
         if (registration.subscribable.sendCompleteConfirmation) {
             logger.info { "Linked activity requires completion confirmation, sending mail..." }
             val params = mapOf(
@@ -174,12 +144,11 @@ class ActivityRegistrationService(
     }
 
     fun refundOrRemove(registration: ActivityRegistration) {
-        if (registration.price > 0 && checkoutProvider.refundPayment(registration)) {
+        if (registration.price > 0 && paymentApi.refund(ActivityRegistration.PAYMENT_OWNER, registration.id!!)) {
             registration.markRefunded()
-            paymentRepository.save(registration)
+            registrationRepository.save(registration)
         } else {
-            paymentRepository.delete(registration)
-            handlePaymentRefunded(registration)
+            removeRefundedActivityRegistration.execute(registration, 0.0)
         }
     }
 
@@ -191,11 +160,11 @@ class ActivityRegistrationService(
     fun getPaymentForRegistration(id: Int): String {
         val registration = getRegistrationById(id)
         check(!registration.paid) { "This activity is already paid!" }
-        return checkoutProvider.getCheckoutUrl(registration)
+        return paymentApi.checkoutUrlOf(ActivityRegistration.PAYMENT_OWNER, registration.id!!)
     }
 
     private fun getRegistrationById(id: Int): ActivityRegistration {
-        return paymentRepository.findById(id).orElseThrow { ActivityRegistrationNotFoundException() }
+        return registrationRepository.findById(id).orElseThrow { ActivityRegistrationNotFoundException() }
     }
 
     private fun getActivityById(id: Int): Activity {

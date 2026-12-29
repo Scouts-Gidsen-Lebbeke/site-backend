@@ -4,14 +4,13 @@ import be.sgl.backend.organization.domain.Branch
 import be.sgl.backend.entity.registrable.activity.Activity
 import be.sgl.backend.entity.registrable.activity.ActivityRegistration
 import be.sgl.backend.people.domain.User
-import be.sgl.backend.repository.PaymentRepository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import java.time.LocalDateTime
 
 @Repository
-interface ActivityRegistrationRepository : JpaRepository<ActivityRegistration, Int>, PaymentRepository<ActivityRegistration> {
+interface ActivityRegistrationRepository : JpaRepository<ActivityRegistration, Int> {
     @Query("from ActivityRegistration where start between :begin and :end and paid order by start")
     fun getPaidRegistrationsBetween(begin: LocalDateTime, end: LocalDateTime): List<ActivityRegistration>
     @Query("from ActivityRegistration where user = :user and start between :begin and :end and paid order by start")

@@ -4,7 +4,7 @@ import be.sgl.backend.shared.config.CustomUserDetails
 import be.sgl.backend.shared.security.OnlyAuthenticated
 import be.sgl.backend.shared.security.OnlyStaff
 import be.sgl.backend.shared.security.Public
-import be.sgl.backend.dto.PaymentUrl
+import be.sgl.backend.payment.PaymentUrl
 import be.sgl.backend.dto.membership.MembershipDTO
 import be.sgl.backend.dto.membership.UserRegistrationDTO
 import be.sgl.backend.service.membership.MembershipService
@@ -152,20 +152,6 @@ class MembershipController(
     fun createMembershipForNewUser(@Valid @RequestBody userRegistrationDTO: UserRegistrationDTO): PaymentUrl {
         val url = membershipService.createMembershipForNewUser(userRegistrationDTO)
         return PaymentUrl(url)
-    }
-
-    @PostMapping("/updatePayment", consumes = [MediaType.APPLICATION_FORM_URLENCODED_VALUE])
-    @CrossOrigin(origins = ["*"])
-    @Public
-    @Operation(
-        summary = "Trigger a payment update request",
-        description = "Retrieves the payment based on the provided id and updates the payment status of the linked membership. This call never fails (except on server errors), to avoid exposing payment data.",
-        responses = [
-            ApiResponse(responseCode = "200", description = "Ok")
-        ]
-    )
-    fun updatePayment(@RequestParam id: String) {
-        membershipService.updatePayment(id)
     }
 
     @GetMapping("/{id}/certificate", produces = [APPLICATION_PDF_VALUE, APPLICATION_JSON_VALUE])

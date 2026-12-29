@@ -1,13 +1,13 @@
 package be.sgl.backend.entity.registrable
 
-import be.sgl.backend.entity.Payment
+import be.sgl.backend.entity.Purchase
 import jakarta.persistence.Lob
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.MappedSuperclass
 import tools.jackson.databind.json.JsonMapper
 
 @MappedSuperclass
-abstract class Registration<T : Registrable> : Payment() {
+abstract class Registration<T : Registrable> : Purchase() {
     @ManyToOne
     lateinit var subscribable: T
     var completed = false
