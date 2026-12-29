@@ -1,4 +1,4 @@
-package be.sgl.backend.controller.role
+package be.sgl.backend.access.web
 
 import be.sgl.backend.access.domain.UserRoleRepository
 import be.sgl.backend.access.domain.UserRoleTestMother.userRole

@@ -1,4 +1,4 @@
-package be.sgl.backend.dto.role
+package be.sgl.backend.access.web
 
 import jakarta.validation.constraints.NotNull
 

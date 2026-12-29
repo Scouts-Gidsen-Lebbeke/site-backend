@@ -91,6 +91,18 @@ class UserApiImplTest {
     }
 
     @Test
+    fun `should return the number of users when counting users`() {
+        // given
+        given(userRepository.count()).willReturn(3L)
+
+        // when
+        val result = testee.countUsers()
+
+        // then
+        assertThat(result).isEqualTo(3L)
+    }
+
+    @Test
     fun `should map staff with branch nickname when finding staff`() {
         // given
         val nickname = "Akela"

@@ -5,6 +5,7 @@ import java.time.LocalDate
 
 interface UserApi {
     fun findIdByUsername(username: String): Int?
+    fun countUsers(): Long
     fun findStaff(userIds: Collection<Int>, branchId: Int): List<StaffMember>
     fun findSummary(userId: Int): UserSummary?
     fun findSummaries(userIds: Collection<Int>): Map<Int, UserSummary>

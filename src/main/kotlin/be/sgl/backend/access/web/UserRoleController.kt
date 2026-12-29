@@ -1,12 +1,13 @@
-package be.sgl.backend.controller.role
+package be.sgl.backend.access.web
 
 import be.sgl.backend.shared.config.CustomUserDetails
 import be.sgl.backend.shared.security.OnlyAdmin
 import be.sgl.backend.shared.security.OnlyAuthenticated
 import be.sgl.backend.organization.BranchDTO
-import be.sgl.backend.dto.role.UserRoleDTO
-import be.sgl.backend.dto.role.StaffLinkRequest
-import be.sgl.backend.service.role.UserRoleService
+import be.sgl.backend.access.application.DeassignRoleFromUser
+import be.sgl.backend.access.application.MarkUserAsAdmin
+import be.sgl.backend.access.application.MarkUserAsStaff
+import be.sgl.backend.access.application.UserRoleService
 import io.github.wimdeblauwe.errorhandlingspringbootstarter.ApiErrorResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.ArraySchema
@@ -27,7 +28,10 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/user-roles")
 @Tag(name = "User roles", description = "Endpoints for managing user roles.")
 class UserRoleController(
-    private val userRoleService: UserRoleService
+    private val userRoleService: UserRoleService,
+    private val markUserAsStaff: MarkUserAsStaff,
+    private val markUserAsAdmin: MarkUserAsAdmin,
+    private val deassignRoleFromUser: DeassignRoleFromUser
 ) {
 
     @GetMapping("/role/{roleId}", produces = [APPLICATION_JSON_VALUE])
@@ -55,7 +59,7 @@ class UserRoleController(
         ]
     )
     fun markUserAsStaff(@Valid @RequestBody link: StaffLinkRequest): ResponseEntity<UserRoleDTO> {
-        return ResponseEntity(userRoleService.markUserAsStaff(link.branchId!!, link.username!!), HttpStatus.CREATED)
+        return ResponseEntity(markUserAsStaff.execute(link.branchId!!, link.username!!), HttpStatus.CREATED)
     }
 
     @GetMapping("/staff-branch", produces = [APPLICATION_JSON_VALUE])
@@ -86,7 +90,7 @@ class UserRoleController(
         ]
     )
     fun markUserAsAdmin(@Valid @RequestBody username: String): ResponseEntity<UserRoleDTO> {
-        return ResponseEntity(userRoleService.markUserAsAdmin(username), HttpStatus.CREATED)
+        return ResponseEntity(markUserAsAdmin.execute(username), HttpStatus.CREATED)
     }
 
     @DeleteMapping("/role/{roleId}/user/{username}")
@@ -101,6 +105,6 @@ class UserRoleController(
         ]
     )
     fun deassignRoleFromUser(@PathVariable roleId: Int, @PathVariable username: String) {
-        userRoleService.deassignRoleFromUser(roleId, username)
+        deassignRoleFromUser.execute(roleId, username)
     }
 }

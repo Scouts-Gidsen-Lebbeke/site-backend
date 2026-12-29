@@ -41,6 +41,10 @@ class UserApiImpl(
         return userRepository.findByUsername(username)?.id
     }
 
+    override fun countUsers(): Long {
+        return userRepository.count()
+    }
+
     override fun findStaff(userIds: Collection<Int>, branchId: Int): List<StaffMember> {
         return userRepository.findAllById(userIds).mapNotNull { toStaffMember(it, branchId) }
     }
