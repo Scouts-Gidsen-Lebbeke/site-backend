@@ -54,7 +54,7 @@ Each distinct context configuration starts a new Spring context and new containe
 - Security: authorization goes through `LevelSecurityService`, which looks up the JWT's username in the DB. Authenticate with spring-security-test's `jwt()` request post-processor, and make sure a user with that username and the right role exists. Test each `@OnlyStaff`/`@OnlyAdmin` endpoint for both the allowed and the denied case.
 
 ## 4. BDD style: names and structure
-- Test class: `<ClassUnderTest>Test`, in the **same package as the production class**. For example, `ValidateAndCreateActivityRegistration` lives in `be.sgl.backend.activity.application`, so its test belongs there too.
+- Test class: `<ClassUnderTest>Test`, in the **same package as the production class**. For example, `ValidateAndCreateActivityRegistration` lives in `be.sgl.backend.activity.application.usecase`, so its test belongs there too.
 - The object under test is always called `testee`.
 - Name test methods with Kotlin backtick names in the form `should <expected outcome> when <condition>`:
   ```kotlin
@@ -73,12 +73,12 @@ Each distinct context configuration starts a new Spring context and new containe
 - Derive expected values from the inputs (`activity.price - activity.siblingReduction`) instead of hard-coding unexplained numbers. If a literal has to stay, give it a name.
 
 ## 5. Test data: always use test mothers
-- **Never create entities with their constructors or `apply { }` blocks in tests.** Use the test mothers in `src/test/kotlin/be/sgl/backend/entity/**` (or `<module>/domain` for migrated modules), for example `user().build()`, `activity().price(500.0).build()` and `membership().user(user).build()`. The same goes for non-trivial DTOs and requests.
-- If a mother is missing, **create it** before writing the test (for example `SiblingRelation(user, sibling)` in a test needs a `SiblingRelationTestMother`, like the one in `people/domain`). Follow the existing conventions:
+- **Never create entities with their constructors or `apply { }` blocks in tests.** Use the test mothers in `src/test/kotlin/be/sgl/backend/<module>/domain/entity`, for example `user().build()`, `activity().price(500.0).build()` and `membership().user(user).build()`. The same goes for non-trivial DTOs and requests.
+- If a mother is missing, **create it** before writing the test (for example `SiblingRelation(user, sibling)` in a test needs a `SiblingRelationTestMother`, like the one in `people/domain/entity`). Follow the existing conventions:
   - `object <Entity>TestMother` in the **entity's package**, with a factory method `fun <entity>() = <Entity>Builder()`
   - a builder with private `var` fields that have **valid, sensible defaults** (id `1`, a non-null name, nested entities built from their own mothers), so `build()` with no arguments gives a usable object
   - fluent setters `fun x(x: T) = apply { this.x = x }`, no-arg flag methods for booleans and statuses (`hasReduction()`, `active()`, `hidden()`), and `vararg` for collections
-  - for inheritance hierarchies, self-typed abstract builders (`RegistrableBuilder<T, R>` with `self()` and `create()`), as in `RegistrableTestMother` and `RegistrationTestMother` under `activity/domain`
+  - for inheritance hierarchies, self-typed abstract builders (`RegistrableBuilder<T, R>` with `self()` and `create()`), as in `RegistrableTestMother` and `RegistrationTestMother` under `activity/domain/entity`
   - `build()` sets every field and wires bidirectional relations (as `UserBuilder` does with `staffData.user`)
 - In a test, set only the fields that matter to that test. Everything else stays at its default, which keeps the test focused on what it's about.
 - Keep mothers correct. A wrong default or a wrong field mapping silently invalidates every test that uses it.
