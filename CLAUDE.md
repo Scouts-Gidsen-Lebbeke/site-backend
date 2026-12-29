@@ -19,13 +19,13 @@ There is no `mvnw` script (only `.mvn/wrapper`), so use a system `mvn`.
 - **Feature switching by property presence** (`shared/util/Conditionals.kt`): `@WhenNotBlank("prop")` registers a bean only when the property is set. Two modes are built on it:
   - `@ForExternalOrganization` (when `organization.external.id` is set): Groepsadmin (Scouts en Gidsen Vlaanderen) is the master of user data. The sync use cases in `service/user/sync/` (annotated `@ExternalUsecase`), `ExternalUserDataProvider` and `CheckForInitialRunExternal` are active.
   - `@ForInternalOrganization` (when it is blank): user data stays local through `InternalUserDataProvider` and the like.
-  - Payments: `MollieCheckout` is active when `organization.api-key.mollie` is set (a Mollie `Client` bean exists). `PayconiqCheckout` is a stub. Both implement `CheckoutProvider`.
+  - Payments: `MollieCheckout` is active when `organization.api-key.mollie` is set (a Mollie `Client` bean exists). `PayconiqCheckout` is a stub. Both implement `CheckoutProvider` and live in `payment.application`. The `payment` module owns the `payment` table and the Mollie webhook, and publishes `PaymentCompleted`, `PaymentCanceled` and `PaymentRefunded`. Memberships and registrations react in listener use cases (async, after commit) and keep their own `paid` flag.
   When you add behavior that depends on the external/internal mode or on a payment provider, use these annotations rather than runtime `if` checks.
 
 ## Architecture
 Package root: `be.sgl.backend`. The code is migrating from horizontal layers to a Spring Modulith modular monolith (design: `docs/superpowers/specs/2026-11-25-modulith-ddd-design.md`).
 
-- **Modules** (migrated: `shared`, `setting`, `news`, `organization`, `access`, `calendar`, `shop`, `people`): each direct sub-package of `be.sgl.backend` is a module. Its root package is the public API (interfaces such as `SettingApi`, shared enums, events); the sub-packages are internal: `web` (controllers, request/response DTOs), `application` (services, use cases, API implementations) and `domain` (entities, repositories, module exceptions). Other modules use only the root package, reference other modules' aggregates by ID, and never touch their entities or repositories. Each module declares its permitted dependencies in a `<Name>Module.kt` (`@PackageInfo @ApplicationModule(allowedDependencies = [...])`); without it, a dependency on a legacy package goes unnoticed.
+- **Modules** (migrated: `shared`, `setting`, `news`, `organization`, `access`, `calendar`, `shop`, `people`, `payment`): each direct sub-package of `be.sgl.backend` is a module. Its root package is the public API (interfaces such as `SettingApi`, shared enums, events); the sub-packages are internal: `web` (controllers, request/response DTOs), `application` (services, use cases, API implementations) and `domain` (entities, repositories, module exceptions). Other modules use only the root package, reference other modules' aggregates by ID, and never touch their entities or repositories. Each module declares its permitted dependencies in a `<Name>Module.kt` (`@PackageInfo @ApplicationModule(allowedDependencies = [...])`); without it, a dependency on a legacy package goes unnoticed.
 - **`shared`** is an open module for cross-cutting code (config, security, util, exceptions, alerts, mail, images, SSE, `Auditable`, `RoleLevel`). It must not depend on any domain code; it asks for what it needs through SPIs that domains implement (`UserLevelProvider`, `DefaultSenderProvider`).
 - **Boundaries are tested**: `ModularityTest` fails on any Modulith violation whose source is a module in `STRICT_MODULES` and on any cycle through one; legacy packages may still use strict modules' internals until their own step. Add every new or migrated module to that list; never work around a violation with an allow-list.
 - **Legacy layers** (not migrated yet): `controller/<domain>` → `service/<domain>` → `repository/<domain>` → `entity/<domain>`, with request and response objects in `dto/<domain>`. They are tolerated by `ModularityTest` until their domain is extracted.
@@ -51,7 +51,7 @@ These end up under `target/`. Don't edit them. Change the spec or XSD and regene
 
 ## Tests
 - `@IntegrationTest` (`src/test/kotlin/.../shared/util/IntegrationTest.kt`) = `@SpringBootTest` + `test` profile + MockMvc + MariaDB and mail Testcontainers.
-- `TestConfigurations` replaces `CheckoutProvider` with `MockedCheckoutProvider`.
+- `TestConfigurations` replaces `CheckoutProvider` with `MockedCheckoutProvider`, whose provider ids carry the status (`PAID-<uuid>`), so the webhook resolves to that status.
 - Test data is built with Object Mothers in `src/test/kotlin/.../entity/**/*TestMother.kt` (for migrated modules: next to the entity, in `<module>/domain`). `PersistedUsers` saves users with or without an admin role for security tests. Reuse or extend them instead of building entities inline.
 
 ## Deployment
