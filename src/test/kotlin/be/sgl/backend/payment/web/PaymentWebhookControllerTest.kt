@@ -38,7 +38,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType.APPLICATION_FORM_URLENCODED
-import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
@@ -75,8 +74,6 @@ class PaymentWebhookControllerTest {
     private lateinit var roleRepository: RoleRepository
     @Autowired
     private lateinit var userRoleRepository: UserRoleRepository
-    @Autowired
-    private lateinit var jdbcTemplate: JdbcTemplate
 
     private val cleanUps = mutableListOf<() -> Unit>()
 
@@ -85,14 +82,8 @@ class PaymentWebhookControllerTest {
         if (organizationRepository.getByType(OrganizationType.OWNER) != null) return
         val address = addressRepository.save(address().build())
             .also { cleanUps += { addressRepository.delete(it) } }
-        val owner = organizationRepository.save(organization().id(null).owner().address(address).build())
+        organizationRepository.save(organization().id(null).owner().address(address).email("info@corp.com").build())
             .also { cleanUps += { organizationRepository.deleteById(it.id!!) } }
-        // TODO: save the email through the organization once contact_method.id is auto_increment in the schema
-        jdbcTemplate.update(
-            "insert into contact_method (id, version, type, value, organization_id) " +
-                "select coalesce(max(id), 0) + 1, 0, 'EMAIL', ?, ? from contact_method",
-            "info@corp.com", owner.id
-        )
     }
 
     @AfterEach
