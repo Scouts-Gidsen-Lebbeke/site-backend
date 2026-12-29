@@ -47,7 +47,7 @@ Each distinct context configuration starts a new Spring context and new containe
 - If an integration test needs a replacement bean (for example `MockedCheckoutProvider` for `CheckoutProvider`), put it in a shared test configuration that `@IntegrationTest` imports, so every integration test shares one context.
 - Isolate tests through data, not through contexts. Each test creates the data it needs (with test mothers, saved via repositories) and must not depend on other tests or their order. Clean up in `@AfterEach`, or use `@Transactional` when the flow under test doesn't depend on commit behavior.
 - **Slices:** when a narrower context is enough, define a **meta-annotation once** in `be.sgl.backend.shared.util` and reuse it, just like `@IntegrationTest`:
-  - `@RepositoryTest` = `@DataJpaTest` + `@AutoConfigureTestDatabase(replace = NONE)` + `@ActiveProfiles("test")` + `@Import(DatabaseContainerConfiguration::class)`. There's no embedded DB on the classpath and the queries target MariaDB, so plain `@DataJpaTest` (as in `ActivityRepositoryTest`) doesn't work.
+  - `@RepositoryTest` = `@DataJpaTest` + `@AutoConfigureTestDatabase(replace = NONE)` + `@ActiveProfiles("test")` + `@Import(DatabaseContainerConfiguration::class)`. There's no embedded DB on the classpath and the queries target MariaDB, so plain `@DataJpaTest` doesn't work.
   - `@ControllerTest` = `@WebMvcTest` + the security config and the shared mocks the controllers need.
 
   Never put slice annotations directly on test classes. Only add a new slice when none of the existing ones fit.
@@ -78,7 +78,7 @@ Each distinct context configuration starts a new Spring context and new containe
   - `object <Entity>TestMother` in the **entity's package**, with a factory method `fun <entity>() = <Entity>Builder()`
   - a builder with private `var` fields that have **valid, sensible defaults** (id `1`, a non-null name, nested entities built from their own mothers), so `build()` with no arguments gives a usable object
   - fluent setters `fun x(x: T) = apply { this.x = x }`, no-arg flag methods for booleans and statuses (`hasReduction()`, `active()`, `hidden()`), and `vararg` for collections
-  - for inheritance hierarchies, self-typed abstract builders (`PayableBuilder<T, R>` with `self()` and `create()`), as in `PayableTestMother` and `PaymentTestMother`
+  - for inheritance hierarchies, self-typed abstract builders (`RegistrableBuilder<T, R>` with `self()` and `create()`), as in `RegistrableTestMother` and `RegistrationTestMother` under `activity/domain`
   - `build()` sets every field and wires bidirectional relations (as `UserBuilder` does with `staffData.user`)
 - In a test, set only the fields that matter to that test. Everything else stays at its default, which keeps the test focused on what it's about.
 - Keep mothers correct. A wrong default or a wrong field mapping silently invalidates every test that uses it.
