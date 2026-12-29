@@ -25,7 +25,6 @@ data class CreateOrUpdateEventRequest(
     var price: Double,
     @field:Positive(message = "{Positive.event.registrationLimit}")
     var registrationLimit: Int?,
-    @field:NotNull(message = "{NotNull.event.address}")
     var address: AddressDTO?,
     var additionalForm: String?,
     @field:Size(max = 255, message = "{Size.event.additionalFormRule}")
