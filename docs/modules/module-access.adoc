@@ -19,4 +19,5 @@ _Others_
 |Events listened to
 |* `b.s.b.m.MembershipPaid` (async) 
 * `b.s.b.o.RoleDeleting` 
+* `b.s.b.p.UserDeleting` 
 |===

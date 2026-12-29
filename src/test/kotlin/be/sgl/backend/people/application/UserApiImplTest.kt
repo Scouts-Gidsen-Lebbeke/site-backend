@@ -14,6 +14,7 @@ import be.sgl.backend.shared.exception.UserNotFoundException
 import be.sgl.backend.people.NewUserRegistration
 import be.sgl.backend.people.StaffMember
 import be.sgl.backend.people.UserDTO
+import be.sgl.backend.people.UserDeleting
 import be.sgl.backend.people.ContactSummary
 import be.sgl.backend.people.UserSummary
 import be.sgl.backend.people.UserSummaryTestMother.userSummary
@@ -44,8 +45,10 @@ import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.BDDMockito.given
 import org.mockito.BDDMockito.then
 import org.mockito.InjectMocks
+import org.mockito.Mockito.inOrder
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
+import org.springframework.context.ApplicationEventPublisher
 
 @ExtendWith(MockitoExtension::class)
 class UserApiImplTest {
@@ -64,6 +67,8 @@ class UserApiImplTest {
     lateinit var applyExternalUserData: ApplyExternalUserData
     @Mock
     lateinit var createUserFromExternalData: CreateUserFromExternalData
+    @Mock
+    lateinit var eventPublisher: ApplicationEventPublisher
     @Mock
     lateinit var userLevelProvider: UserLevelProvider
     @InjectMocks
@@ -549,7 +554,7 @@ class UserApiImplTest {
     }
 
     @Test
-    fun `should delete user when unregistered`() {
+    fun `should announce the deletion before deleting the user when unregistered`() {
         // given
         val user = user().id(1).build()
         given(userRepository.getReferenceById(1)).willReturn(user)
@@ -558,7 +563,9 @@ class UserApiImplTest {
         testee.deleteUnregistered(1)
 
         // then
-        then(userRepository).should().delete(user)
+        val inOrder = inOrder(eventPublisher, userRepository)
+        then(eventPublisher).should(inOrder).publishEvent(UserDeleting(1))
+        then(userRepository).should(inOrder).delete(user)
     }
 
     @Test
@@ -570,8 +577,8 @@ class UserApiImplTest {
         // when / then
         assertThatThrownBy { testee.deleteUnregistered(1) }.isInstanceOf(IllegalStateException::class.java)
         then(userRepository).should(never()).delete(anyValue())
+        then(eventPublisher).shouldHaveNoInteractions()
     }
-
 
     @Test
     fun `should return the medical status of the user's medical record`() {

@@ -10,4 +10,5 @@ interface UserRoleRepository : JpaRepository<UserRole, UserRole.Key> {
     fun findByRoleId(roleId: Int): List<UserRole>
     fun findByRoleIdIn(roleIds: Collection<Int>): List<UserRole>
     fun deleteByRoleId(roleId: Int)
+    fun deleteByUserId(userId: Int)
 }

@@ -9,6 +9,7 @@ import be.sgl.backend.people.RegistrationAcceptor
 import be.sgl.backend.people.StaffMember
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserDTO
+import be.sgl.backend.people.UserDeleting
 import be.sgl.backend.people.UserProfile
 import be.sgl.backend.people.UserSummary
 import be.sgl.backend.people.domain.ContactRepository
@@ -21,6 +22,7 @@ import be.sgl.backend.shared.config.CustomUserDetails
 import be.sgl.backend.shared.exception.UserNotFoundException
 import be.sgl.backend.shared.security.RoleLevel
 import be.sgl.backend.shared.security.UserLevelProvider
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.annotation.Lazy
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
@@ -37,6 +39,7 @@ class UserApiImpl(
     private val registrationAcceptor: RegistrationAcceptor,
     private val applyExternalUserData: ApplyExternalUserData,
     private val createUserFromExternalData: CreateUserFromExternalData,
+    private val eventPublisher: ApplicationEventPublisher,
     @Lazy private val userLevelProvider: UserLevelProvider
 ) : UserApi {
 
@@ -181,6 +184,7 @@ class UserApiImpl(
     override fun deleteUnregistered(userId: Int) {
         val user = userRepository.getReferenceById(userId)
         check(user.username == null) { "User $userId has a username and cannot be deleted" }
+        eventPublisher.publishEvent(UserDeleting(userId))
         userRepository.delete(user)
     }
 

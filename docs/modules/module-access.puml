@@ -37,6 +37,7 @@ Rel(SiteBackendApplication.SiteBackendApplication.Membership, SiteBackendApplica
 Rel(SiteBackendApplication.SiteBackendApplication.Membership, SiteBackendApplication.SiteBackendApplication.Shared, "uses", $techn="", $tags="", $link="")
 Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.Membership, "listens to", $techn="", $tags="", $link="")
 Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.Organization, "listens to", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.People, "listens to", $techn="", $tags="", $link="")
 Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.People, "uses", $techn="", $tags="", $link="")
 Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.Organization, "uses", $techn="", $tags="", $link="")
