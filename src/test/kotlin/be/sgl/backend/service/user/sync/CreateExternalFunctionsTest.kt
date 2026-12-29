@@ -1,8 +1,8 @@
 package be.sgl.backend.service.user.sync
 
-import be.sgl.backend.openapi.api.LedenApi
-import be.sgl.backend.openapi.model.GroepsadminTestMother.EXTERNAL_ORGANIZATION_ID
-import be.sgl.backend.openapi.model.Lid
+import be.sgl.backend.groepsadmin.client.api.LedenApi
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.EXTERNAL_ORGANIZATION_ID
+import be.sgl.backend.groepsadmin.client.model.Lid
 import be.sgl.backend.service.user.inital.CheckForInitialRunExternal.Companion.AVGA_FUNCTION
 import be.sgl.backend.service.user.inital.CheckForInitialRunExternal.Companion.VGA_FUNCTION
 import be.sgl.backend.shared.util.argumentCaptor

@@ -3,11 +3,11 @@ package be.sgl.backend.service.user.sync
 import be.sgl.backend.access.AccessApi
 import be.sgl.backend.organization.domain.RoleTestMother.adminRole
 import be.sgl.backend.people.domain.UserTestMother.user
-import be.sgl.backend.openapi.api.LedenApi
-import be.sgl.backend.openapi.model.GroepsadminTestMother.EXTERNAL_ORGANIZATION_ID
-import be.sgl.backend.openapi.model.GroepsadminTestMother.functie
-import be.sgl.backend.openapi.model.GroepsadminTestMother.lid
-import be.sgl.backend.openapi.model.Lid
+import be.sgl.backend.groepsadmin.client.api.LedenApi
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.EXTERNAL_ORGANIZATION_ID
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.functie
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.lid
+import be.sgl.backend.groepsadmin.client.model.Lid
 import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.service.user.inital.CheckForInitialRunExternal.Companion.VGA_FUNCTION

@@ -1,4 +1,4 @@
-package be.sgl.backend.openapi.model
+package be.sgl.backend.groepsadmin.client.model
 
 import java.time.LocalDate
 import java.time.OffsetDateTime

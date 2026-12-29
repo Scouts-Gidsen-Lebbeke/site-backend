@@ -42,7 +42,7 @@ Package root: `be.sgl.backend`. The code is migrating from horizontal layers to 
 
 ## Generated code
 `mvn generate-sources` (which also runs on any build) produces:
-- The Groepsadmin REST client: packages `be.sgl.backend.openapi.api` and `.model` (Java, RestClient, Jackson 3), from `src/main/resources/openapi/`
+- The Groepsadmin REST client: packages `be.sgl.backend.groepsadmin.client` (`ApiClient`), `.client.api` and `.client.model` (Java, RestClient, Jackson 3), from `src/main/resources/openapi/`
 - Belcotax JAXB classes from the XSD
 
 These end up under `target/`. Don't edit them. Change the spec or XSD and regenerate.

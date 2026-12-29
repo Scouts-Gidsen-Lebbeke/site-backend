@@ -5,11 +5,11 @@ import be.sgl.backend.people.domain.Contact
 import be.sgl.backend.people.domain.ContactRole
 import be.sgl.backend.people.domain.ContactTestMother
 import be.sgl.backend.people.domain.UserTestMother.user
-import be.sgl.backend.openapi.api.LedenApi
-import be.sgl.backend.openapi.model.Contact.RolEnum
-import be.sgl.backend.openapi.model.GroepsadminTestMother.adres
-import be.sgl.backend.openapi.model.GroepsadminTestMother.contact
-import be.sgl.backend.openapi.model.GroepsadminTestMother.lid
+import be.sgl.backend.groepsadmin.client.api.LedenApi
+import be.sgl.backend.groepsadmin.client.model.Contact.RolEnum
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.adres
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.contact
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.lid
 import be.sgl.backend.people.domain.ContactRepository
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.util.argumentCaptor

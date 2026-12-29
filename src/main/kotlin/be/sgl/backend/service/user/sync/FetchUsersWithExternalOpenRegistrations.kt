@@ -1,7 +1,7 @@
 package be.sgl.backend.service.user.sync
 
 import be.sgl.backend.people.domain.User
-import be.sgl.backend.openapi.api.LidaanvragenApi
+import be.sgl.backend.groepsadmin.client.api.LidaanvragenApi
 import be.sgl.backend.people.domain.UserRepository
 import mu.KotlinLogging
 

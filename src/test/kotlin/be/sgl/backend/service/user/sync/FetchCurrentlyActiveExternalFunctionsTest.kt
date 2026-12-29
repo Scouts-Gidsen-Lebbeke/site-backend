@@ -1,9 +1,9 @@
 package be.sgl.backend.service.user.sync
 
-import be.sgl.backend.openapi.api.LedenApi
-import be.sgl.backend.openapi.model.GroepsadminTestMother.EXTERNAL_ORGANIZATION_ID
-import be.sgl.backend.openapi.model.GroepsadminTestMother.functie
-import be.sgl.backend.openapi.model.GroepsadminTestMother.lid
+import be.sgl.backend.groepsadmin.client.api.LedenApi
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.EXTERNAL_ORGANIZATION_ID
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.functie
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.lid
 import be.sgl.backend.service.user.sync.FetchCurrentlyActiveExternalFunctions.Companion.FV_FUNCTION
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach

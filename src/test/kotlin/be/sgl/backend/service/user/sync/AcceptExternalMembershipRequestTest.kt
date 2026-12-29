@@ -6,11 +6,11 @@ import be.sgl.backend.organization.RoleApi
 import be.sgl.backend.organization.RoleSummary
 import be.sgl.backend.organization.RoleSummaryTestMother.memberRoleSummary
 import be.sgl.backend.organization.RoleSummaryTestMother.staffRoleSummary
-import be.sgl.backend.openapi.api.LedenApi
-import be.sgl.backend.openapi.api.LidaanvragenApi
-import be.sgl.backend.openapi.model.GroepsadminTestMother.EXTERNAL_ORGANIZATION_ID
-import be.sgl.backend.openapi.model.GroepsadminTestMother.lid
-import be.sgl.backend.openapi.model.Lid
+import be.sgl.backend.groepsadmin.client.api.LedenApi
+import be.sgl.backend.groepsadmin.client.api.LidaanvragenApi
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.EXTERNAL_ORGANIZATION_ID
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.lid
+import be.sgl.backend.groepsadmin.client.model.Lid
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.argumentCaptor

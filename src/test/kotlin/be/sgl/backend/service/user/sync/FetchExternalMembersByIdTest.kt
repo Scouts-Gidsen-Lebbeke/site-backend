@@ -1,10 +1,10 @@
 package be.sgl.backend.service.user.sync
 
-import be.sgl.backend.openapi.api.LedenlijstApi
-import be.sgl.backend.openapi.model.Filter
-import be.sgl.backend.openapi.model.GroepsadminTestMother.EXTERNAL_ORGANIZATION_ID
-import be.sgl.backend.openapi.model.GroepsadminTestMother.ledenlijst
-import be.sgl.backend.openapi.model.GroepsadminTestMother.lijstLid
+import be.sgl.backend.groepsadmin.client.api.LedenlijstApi
+import be.sgl.backend.groepsadmin.client.model.Filter
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.EXTERNAL_ORGANIZATION_ID
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.ledenlijst
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.lijstLid
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.argumentCaptor
 import be.sgl.backend.shared.util.captureValue

@@ -291,8 +291,9 @@
                 <artifactId>openapi-generator-maven-plugin</artifactId>
                 <version>${openapi-generator.version}</version>
                 <configuration>
-                    <apiPackage>be.sgl.backend.openapi.api</apiPackage>
-                    <modelPackage>be.sgl.backend.openapi.model</modelPackage>
+                    <invokerPackage>be.sgl.backend.groepsadmin.client</invokerPackage>
+                    <apiPackage>be.sgl.backend.groepsadmin.client.api</apiPackage>
+                    <modelPackage>be.sgl.backend.groepsadmin.client.model</modelPackage>
                     <inputSpecRootDirectory>${project.basedir}/src/main/resources/openapi</inputSpecRootDirectory>
                     <generatorName>java</generatorName>
                     <!-- marks required fields with JSpecify @NonNull, which Kotlin enforces (it ignores jakarta.annotation) -->

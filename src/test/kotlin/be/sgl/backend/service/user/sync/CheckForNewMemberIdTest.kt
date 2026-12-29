@@ -1,8 +1,8 @@
 package be.sgl.backend.service.user.sync
 
 import be.sgl.backend.people.domain.UserTestMother.user
-import be.sgl.backend.openapi.api.LedenApi
-import be.sgl.backend.openapi.model.GroepsadminTestMother.lid
+import be.sgl.backend.groepsadmin.client.api.LedenApi
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.lid
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.mail.MailService
 import org.assertj.core.api.Assertions.assertThat

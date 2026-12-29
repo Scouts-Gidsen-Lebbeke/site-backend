@@ -1,9 +1,9 @@
 package be.sgl.backend.service.organization
 
 import be.sgl.backend.dto.role.ExternalFunction
-import be.sgl.backend.openapi.api.FunctiesApi
-import be.sgl.backend.openapi.model.Functie
-import be.sgl.backend.openapi.model.Functies
+import be.sgl.backend.groepsadmin.client.api.FunctiesApi
+import be.sgl.backend.groepsadmin.client.model.Functie
+import be.sgl.backend.groepsadmin.client.model.Functies
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test

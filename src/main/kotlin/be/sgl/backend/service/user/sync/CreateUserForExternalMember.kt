@@ -4,9 +4,9 @@ import be.sgl.backend.access.AccessApi
 import be.sgl.backend.shared.Sex
 import be.sgl.backend.shared.address.Address
 import be.sgl.backend.people.domain.*
-import be.sgl.backend.openapi.api.LedenApi
-import be.sgl.backend.openapi.model.FunctieInstantie
-import be.sgl.backend.openapi.model.PersoonsGegevens
+import be.sgl.backend.groepsadmin.client.api.LedenApi
+import be.sgl.backend.groepsadmin.client.model.FunctieInstantie
+import be.sgl.backend.groepsadmin.client.model.PersoonsGegevens
 import be.sgl.backend.organization.domain.Role
 import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.people.domain.ContactRepository

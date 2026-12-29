@@ -1,9 +1,9 @@
 package be.sgl.backend.service.user.sync
 
 import be.sgl.backend.dto.user.ExternalMemberTestMother.externalMember
-import be.sgl.backend.openapi.api.LedenApi
-import be.sgl.backend.openapi.model.GroepsadminTestMother.functie
-import be.sgl.backend.openapi.model.Lid
+import be.sgl.backend.groepsadmin.client.api.LedenApi
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.functie
+import be.sgl.backend.groepsadmin.client.model.Lid
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.argumentCaptor

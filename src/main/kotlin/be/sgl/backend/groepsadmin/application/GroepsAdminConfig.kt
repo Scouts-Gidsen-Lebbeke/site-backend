@@ -1,8 +1,8 @@
-package be.sgl.backend.config
+package be.sgl.backend.groepsadmin.application
 
 import be.sgl.backend.shared.security.BearerTokenFilter
-import be.sgl.backend.openapi.ApiClient
-import be.sgl.backend.openapi.api.*
+import be.sgl.backend.groepsadmin.client.ApiClient
+import be.sgl.backend.groepsadmin.client.api.*
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration

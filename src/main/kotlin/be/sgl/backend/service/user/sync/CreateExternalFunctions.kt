@@ -1,9 +1,9 @@
 package be.sgl.backend.service.user.sync
 
 import be.sgl.backend.service.user.inital.CheckForInitialRunExternal.Companion.VGA_FUNCTION
-import be.sgl.backend.openapi.api.LedenApi
-import be.sgl.backend.openapi.model.FunctieInstantie
-import be.sgl.backend.openapi.model.Lid
+import be.sgl.backend.groepsadmin.client.api.LedenApi
+import be.sgl.backend.groepsadmin.client.model.FunctieInstantie
+import be.sgl.backend.groepsadmin.client.model.Lid
 import mu.KotlinLogging
 import org.springframework.beans.factory.annotation.Value
 import java.time.OffsetDateTime

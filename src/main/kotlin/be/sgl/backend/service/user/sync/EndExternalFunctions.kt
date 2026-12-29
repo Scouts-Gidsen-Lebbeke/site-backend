@@ -2,9 +2,9 @@ package be.sgl.backend.service.user.sync
 
 import be.sgl.backend.access.AccessApi
 import be.sgl.backend.service.user.inital.CheckForInitialRunExternal.Companion.VGA_FUNCTION
-import be.sgl.backend.openapi.api.LedenApi
-import be.sgl.backend.openapi.model.FunctieInstantie
-import be.sgl.backend.openapi.model.Lid
+import be.sgl.backend.groepsadmin.client.api.LedenApi
+import be.sgl.backend.groepsadmin.client.model.FunctieInstantie
+import be.sgl.backend.groepsadmin.client.model.Lid
 import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.people.domain.UserRepository
 import mu.KotlinLogging

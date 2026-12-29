@@ -4,9 +4,9 @@ import be.sgl.backend.access.AccessApi
 import be.sgl.backend.organization.RoleApi
 import be.sgl.backend.organization.RoleSummary
 import be.sgl.backend.people.domain.User
-import be.sgl.backend.openapi.api.LedenApi
-import be.sgl.backend.openapi.api.LidaanvragenApi
-import be.sgl.backend.openapi.model.FunctieInstantie
+import be.sgl.backend.groepsadmin.client.api.LedenApi
+import be.sgl.backend.groepsadmin.client.api.LidaanvragenApi
+import be.sgl.backend.groepsadmin.client.model.FunctieInstantie
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.service.user.ExternalUserDataProvider.Companion.toDto
 import mu.KotlinLogging

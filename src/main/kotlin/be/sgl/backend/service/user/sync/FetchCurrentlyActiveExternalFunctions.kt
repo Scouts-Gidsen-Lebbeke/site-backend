@@ -1,7 +1,7 @@
 package be.sgl.backend.service.user.sync
 
-import be.sgl.backend.openapi.api.LedenApi
-import be.sgl.backend.openapi.model.FunctieInstantie
+import be.sgl.backend.groepsadmin.client.api.LedenApi
+import be.sgl.backend.groepsadmin.client.model.FunctieInstantie
 import org.springframework.beans.factory.annotation.Value
 
 @ExternalUsecase

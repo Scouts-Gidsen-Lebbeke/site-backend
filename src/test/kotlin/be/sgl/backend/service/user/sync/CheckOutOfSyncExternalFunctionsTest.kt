@@ -3,7 +3,7 @@ package be.sgl.backend.service.user.sync
 import be.sgl.backend.access.AccessApi
 import be.sgl.backend.people.domain.User
 import be.sgl.backend.people.domain.UserTestMother.user
-import be.sgl.backend.openapi.model.GroepsadminTestMother.functie
+import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.functie
 import be.sgl.backend.organization.RoleApi
 import be.sgl.backend.organization.RoleSummary
 import be.sgl.backend.organization.RoleSummaryTestMother.adminRoleSummary

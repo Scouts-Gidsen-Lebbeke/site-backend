@@ -1,8 +1,8 @@
 package be.sgl.backend.service.user.sync
 
 import be.sgl.backend.dto.user.ExternalMember
-import be.sgl.backend.openapi.api.LedenApi
-import be.sgl.backend.openapi.model.Lid
+import be.sgl.backend.groepsadmin.client.api.LedenApi
+import be.sgl.backend.groepsadmin.client.model.Lid
 import be.sgl.backend.shared.mail.MailService
 import mu.KotlinLogging
 import java.time.OffsetDateTime

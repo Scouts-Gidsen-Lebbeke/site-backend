@@ -5,9 +5,9 @@ import be.sgl.backend.shared.address.Address
 import be.sgl.backend.people.domain.*
 import be.sgl.backend.people.domain.Contact
 import be.sgl.backend.shared.exception.LocalizedException
-import be.sgl.backend.openapi.api.LedenApi
-import be.sgl.backend.openapi.api.LidaanvragenApi
-import be.sgl.backend.openapi.model.*
+import be.sgl.backend.groepsadmin.client.api.LedenApi
+import be.sgl.backend.groepsadmin.client.api.LidaanvragenApi
+import be.sgl.backend.groepsadmin.client.model.*
 import be.sgl.backend.people.application.UserDataProvider
 import be.sgl.backend.people.domain.ContactRepository
 import be.sgl.backend.shared.util.ForExternalOrganization
@@ -103,15 +103,15 @@ class ExternalUserDataProvider(
             status = Adres.StatusEnum.NORMAAL
         }
 
-        private fun Contact.toDto() = be.sgl.backend.openapi.model.Contact().apply {
+        private fun Contact.toDto() = be.sgl.backend.groepsadmin.client.model.Contact().apply {
             id = externalId
             voornaam = firstName
             achternaam = name
             rol = when(role) {
-                ContactRole.FATHER -> be.sgl.backend.openapi.model.Contact.RolEnum.VADER
-                ContactRole.MOTHER -> be.sgl.backend.openapi.model.Contact.RolEnum.MOEDER
-                ContactRole.GUARDIAN -> be.sgl.backend.openapi.model.Contact.RolEnum.VOOGD
-                else -> be.sgl.backend.openapi.model.Contact.RolEnum.OPVOEDINGSVERANTWOORDELIJKE
+                ContactRole.FATHER -> be.sgl.backend.groepsadmin.client.model.Contact.RolEnum.VADER
+                ContactRole.MOTHER -> be.sgl.backend.groepsadmin.client.model.Contact.RolEnum.MOEDER
+                ContactRole.GUARDIAN -> be.sgl.backend.groepsadmin.client.model.Contact.RolEnum.VOOGD
+                else -> be.sgl.backend.groepsadmin.client.model.Contact.RolEnum.OPVOEDINGSVERANTWOORDELIJKE
             }
             gsm = mobile
             email = this@toDto.email

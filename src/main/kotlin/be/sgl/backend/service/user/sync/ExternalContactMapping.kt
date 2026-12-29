@@ -3,7 +3,7 @@ package be.sgl.backend.service.user.sync
 import be.sgl.backend.people.domain.Contact
 import be.sgl.backend.people.domain.ContactRole
 import be.sgl.backend.people.domain.User
-import be.sgl.backend.openapi.model.Contact as ExternalContact
+import be.sgl.backend.groepsadmin.client.model.Contact as ExternalContact
 
 /**
  * Copies a Groepsadmin contact onto this contact of [user], linking it by external id so later syncs update it.

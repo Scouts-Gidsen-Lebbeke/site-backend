@@ -9,9 +9,9 @@ import be.sgl.backend.organization.domain.OrganizationType
 import be.sgl.backend.organization.domain.Role.Companion.adminRole
 import be.sgl.backend.people.application.CheckForInitialRun
 import be.sgl.backend.people.domain.User
-import be.sgl.backend.openapi.api.GroepenApi
-import be.sgl.backend.openapi.api.LedenApi
-import be.sgl.backend.openapi.model.Groep
+import be.sgl.backend.groepsadmin.client.api.GroepenApi
+import be.sgl.backend.groepsadmin.client.api.LedenApi
+import be.sgl.backend.groepsadmin.client.model.Groep
 import be.sgl.backend.organization.domain.OrganizationRepository
 import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.people.domain.UserRepository
