@@ -5,8 +5,8 @@ import be.sgl.backend.activity.domain.EventRegistrationRepository
 import be.sgl.backend.activity.domain.EventRepository
 import be.sgl.backend.activity.domain.RegistrableStatus.*
 import be.sgl.backend.activity.domain.RegistrableStatus.Companion.getStatus
-import be.sgl.backend.activity.web.CreateOrUpdateEventRequest
-import be.sgl.backend.activity.web.EventDTO
+import be.sgl.backend.activity.web.dto.CreateOrUpdateEventRequest
+import be.sgl.backend.activity.web.dto.EventDTO
 import be.sgl.backend.shared.exception.EventNotFoundException
 import be.sgl.backend.shared.util.Usecase
 import mu.KotlinLogging

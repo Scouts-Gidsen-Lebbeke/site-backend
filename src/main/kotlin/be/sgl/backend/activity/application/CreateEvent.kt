@@ -1,8 +1,8 @@
 package be.sgl.backend.activity.application
 
 import be.sgl.backend.activity.domain.EventRepository
-import be.sgl.backend.activity.web.CreateOrUpdateEventRequest
-import be.sgl.backend.activity.web.EventDTO
+import be.sgl.backend.activity.web.dto.CreateOrUpdateEventRequest
+import be.sgl.backend.activity.web.dto.EventDTO
 import be.sgl.backend.shared.util.Usecase
 import mu.KotlinLogging
 import java.time.LocalDateTime

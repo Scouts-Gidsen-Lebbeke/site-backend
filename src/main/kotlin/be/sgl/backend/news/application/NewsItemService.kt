@@ -1,14 +1,14 @@
 package be.sgl.backend.news.application
 
-import be.sgl.backend.news.web.CreateOrUpdateNewsItemRequest
-import be.sgl.backend.news.web.NewsItemDTO
 import be.sgl.backend.news.domain.NewsItem
-import be.sgl.backend.news.domain.NewsItemRepository
 import be.sgl.backend.news.domain.NewsItemNotFoundException
+import be.sgl.backend.news.domain.NewsItemRepository
+import be.sgl.backend.news.web.dto.CreateOrUpdateNewsItemRequest
+import be.sgl.backend.news.web.dto.NewsItemDTO
 import be.sgl.backend.shared.image.ImageService
-import org.springframework.stereotype.Service
 import be.sgl.backend.shared.image.ImageService.ImageDirectory.*
 import be.sgl.backend.shared.util.nullIfBlank
+import org.springframework.stereotype.Service
 
 @Service
 class NewsItemService(

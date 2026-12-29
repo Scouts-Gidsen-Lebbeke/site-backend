@@ -4,7 +4,7 @@ import be.sgl.backend.access.domain.UserRoleRepository
 import be.sgl.backend.activity.domain.ActivityRepository
 import be.sgl.backend.activity.domain.ActivityRestrictionTestMother.activityRestriction
 import be.sgl.backend.activity.domain.RegistrableTestMother.activity
-import be.sgl.backend.activity.web.CreateOrUpdateActivityRequestTestMother.activityRequest
+import be.sgl.backend.activity.web.dto.CreateOrUpdateActivityRequestTestMother.activityRequest
 import be.sgl.backend.organization.domain.BranchRepository
 import be.sgl.backend.organization.domain.BranchTestMother.branch
 import be.sgl.backend.organization.domain.RoleRepository

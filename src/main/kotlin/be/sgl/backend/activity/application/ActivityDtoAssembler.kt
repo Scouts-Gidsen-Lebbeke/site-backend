@@ -2,9 +2,9 @@ package be.sgl.backend.activity.application
 
 import be.sgl.backend.activity.domain.Activity
 import be.sgl.backend.activity.domain.ActivityRegistration
-import be.sgl.backend.activity.web.ActivityDTO
-import be.sgl.backend.activity.web.ActivityRegistrationDTO
-import be.sgl.backend.activity.web.ActivityRegistrationStatusDTO
+import be.sgl.backend.activity.web.dto.ActivityDTO
+import be.sgl.backend.activity.web.dto.ActivityRegistrationDTO
+import be.sgl.backend.activity.web.dto.ActivityRegistrationStatusDTO
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.organization.BranchSummary
 import be.sgl.backend.people.UserApi

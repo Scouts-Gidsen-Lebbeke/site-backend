@@ -2,7 +2,7 @@ package be.sgl.backend.activity.application
 
 import be.sgl.backend.activity.domain.EventRegistrationRepository
 import be.sgl.backend.activity.domain.EventRepository
-import be.sgl.backend.activity.web.EventRegistrationDTO
+import be.sgl.backend.activity.web.dto.EventRegistrationDTO
 import be.sgl.backend.payment.PaymentConfirmationDTO
 import be.sgl.backend.shared.exception.EventNotFoundException
 import be.sgl.backend.shared.exception.EventRegistrationNotFoundException

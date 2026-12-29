@@ -2,7 +2,7 @@ package be.sgl.backend.access.application
 
 import be.sgl.backend.access.AccessApi
 import be.sgl.backend.access.ExternalRoleSync
-import be.sgl.backend.access.web.UserRoleDTO
+import be.sgl.backend.access.web.dto.UserRoleDTO
 import be.sgl.backend.organization.RoleApi
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.shared.exception.UserNotFoundException

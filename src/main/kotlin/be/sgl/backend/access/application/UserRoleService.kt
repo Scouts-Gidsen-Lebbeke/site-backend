@@ -1,7 +1,7 @@
 package be.sgl.backend.access.application
 
 import be.sgl.backend.access.AccessApi
-import be.sgl.backend.access.web.UserRoleDTO
+import be.sgl.backend.access.web.dto.UserRoleDTO
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.organization.BranchDTO
 import be.sgl.backend.organization.RoleApi

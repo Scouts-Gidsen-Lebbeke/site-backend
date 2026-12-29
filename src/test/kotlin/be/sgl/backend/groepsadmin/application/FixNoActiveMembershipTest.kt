@@ -1,6 +1,6 @@
 package be.sgl.backend.groepsadmin.application
 
-import be.sgl.backend.groepsadmin.web.ExternalMemberTestMother.externalMember
+import be.sgl.backend.groepsadmin.web.dto.ExternalMemberTestMother.externalMember
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.BDDMockito.then

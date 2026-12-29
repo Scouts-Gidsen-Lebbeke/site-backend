@@ -4,7 +4,7 @@ import be.sgl.backend.activity.domain.EventRegistration
 import be.sgl.backend.activity.domain.EventRegistrationRepository
 import be.sgl.backend.activity.domain.EventRepository
 import be.sgl.backend.activity.domain.RegistrableTestMother.event
-import be.sgl.backend.activity.web.CreateEventRegistrationRequestTestMother.eventRegistrationRequest
+import be.sgl.backend.activity.web.dto.CreateEventRegistrationRequestTestMother.eventRegistrationRequest
 import be.sgl.backend.payment.CheckoutRequest
 import be.sgl.backend.payment.Customer
 import be.sgl.backend.payment.PaymentApi

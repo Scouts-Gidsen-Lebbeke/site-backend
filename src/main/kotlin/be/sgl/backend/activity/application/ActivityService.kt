@@ -2,9 +2,9 @@ package be.sgl.backend.activity.application
 
 import be.sgl.backend.activity.domain.ActivityRegistrationRepository
 import be.sgl.backend.activity.domain.ActivityRepository
-import be.sgl.backend.activity.web.ActivityBaseDTO
-import be.sgl.backend.activity.web.ActivityDTO
-import be.sgl.backend.activity.web.ActivityResult
+import be.sgl.backend.activity.web.dto.ActivityBaseDTO
+import be.sgl.backend.activity.web.dto.ActivityDTO
+import be.sgl.backend.activity.web.dto.ActivityResult
 import be.sgl.backend.shared.exception.ActivityNotFoundException
 import mu.KotlinLogging
 import org.springframework.stereotype.Service

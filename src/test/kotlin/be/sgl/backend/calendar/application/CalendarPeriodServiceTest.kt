@@ -1,17 +1,17 @@
 package be.sgl.backend.calendar.application
 
-import be.sgl.backend.calendar.web.CalendarRequestTestMother.calendarPeriodRequest
-import be.sgl.backend.organization.BranchApi
-import be.sgl.backend.organization.BranchSummary
 import be.sgl.backend.calendar.domain.Calendar
+import be.sgl.backend.calendar.domain.CalendarItemRepository
 import be.sgl.backend.calendar.domain.CalendarItemTestMother.calendarItem
 import be.sgl.backend.calendar.domain.CalendarPeriod
-import be.sgl.backend.calendar.domain.CalendarPeriodTestMother.calendarPeriod
-import be.sgl.backend.calendar.domain.CalendarTestMother.calendar
-import be.sgl.backend.shared.exception.CalendarPeriodNotFoundException
-import be.sgl.backend.calendar.domain.CalendarItemRepository
 import be.sgl.backend.calendar.domain.CalendarPeriodRepository
+import be.sgl.backend.calendar.domain.CalendarPeriodTestMother.calendarPeriod
 import be.sgl.backend.calendar.domain.CalendarRepository
+import be.sgl.backend.calendar.domain.CalendarTestMother.calendar
+import be.sgl.backend.calendar.web.dto.CalendarRequestTestMother.calendarPeriodRequest
+import be.sgl.backend.organization.BranchApi
+import be.sgl.backend.organization.BranchSummary
+import be.sgl.backend.shared.exception.CalendarPeriodNotFoundException
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.argumentCaptor
 import be.sgl.backend.shared.util.captureValue

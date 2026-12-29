@@ -1,14 +1,16 @@
 package be.sgl.backend.activity.web
 
-import be.sgl.backend.shared.config.CustomUserDetails
-import be.sgl.backend.activity.application.RegisterForEvent
-import be.sgl.backend.activity.application.CompleteEventRegistration
 import be.sgl.backend.activity.application.CancelEventRegistration
-import be.sgl.backend.shared.security.OnlyStaff
-import be.sgl.backend.shared.security.Public
+import be.sgl.backend.activity.application.CompleteEventRegistration
+import be.sgl.backend.activity.application.EventRegistrationService
+import be.sgl.backend.activity.application.RegisterForEvent
+import be.sgl.backend.activity.web.dto.CreateEventRegistrationRequest
+import be.sgl.backend.activity.web.dto.EventRegistrationDTO
 import be.sgl.backend.payment.PaymentConfirmationDTO
 import be.sgl.backend.payment.PaymentUrl
-import be.sgl.backend.activity.application.EventRegistrationService
+import be.sgl.backend.shared.config.CustomUserDetails
+import be.sgl.backend.shared.security.OnlyStaff
+import be.sgl.backend.shared.security.Public
 import io.github.wimdeblauwe.errorhandlingspringbootstarter.ApiErrorResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.ArraySchema

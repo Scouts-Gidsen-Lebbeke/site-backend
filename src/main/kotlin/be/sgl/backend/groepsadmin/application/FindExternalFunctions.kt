@@ -1,8 +1,8 @@
 package be.sgl.backend.groepsadmin.application
 
-import be.sgl.backend.groepsadmin.web.ExternalFunction
 import be.sgl.backend.groepsadmin.client.api.FunctiesApi
 import be.sgl.backend.groepsadmin.client.model.Functie
+import be.sgl.backend.groepsadmin.web.dto.ExternalFunction
 import be.sgl.backend.shared.util.Usecase
 import org.springframework.beans.factory.annotation.Value
 

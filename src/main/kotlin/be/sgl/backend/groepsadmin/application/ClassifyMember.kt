@@ -1,6 +1,6 @@
 package be.sgl.backend.groepsadmin.application
 
-import be.sgl.backend.groepsadmin.web.ExternalMember
+import be.sgl.backend.groepsadmin.web.dto.ExternalMember
 import be.sgl.backend.people.UserProfile
 import be.sgl.backend.shared.alert.AlertCode
 import be.sgl.backend.shared.alert.AlertLogger

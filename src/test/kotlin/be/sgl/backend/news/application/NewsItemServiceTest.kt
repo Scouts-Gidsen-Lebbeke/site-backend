@@ -1,11 +1,11 @@
 package be.sgl.backend.news.application
 
-import be.sgl.backend.news.web.CreateOrUpdateNewsItemRequest
-import be.sgl.backend.news.web.NewsItemDTO
 import be.sgl.backend.news.domain.NewsItem
-import be.sgl.backend.news.domain.NewsItemTestMother.newsItem
 import be.sgl.backend.news.domain.NewsItemNotFoundException
 import be.sgl.backend.news.domain.NewsItemRepository
+import be.sgl.backend.news.domain.NewsItemTestMother.newsItem
+import be.sgl.backend.news.web.dto.CreateOrUpdateNewsItemRequest
+import be.sgl.backend.news.web.dto.NewsItemDTO
 import be.sgl.backend.shared.image.ImageService
 import be.sgl.backend.shared.image.ImageService.ImageDirectory.NEWS_ITEMS
 import be.sgl.backend.shared.image.ImageService.ImageDirectory.TEMPORARY

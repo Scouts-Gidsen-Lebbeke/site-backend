@@ -1,16 +1,16 @@
 package be.sgl.backend.membership.application
 
-import be.sgl.backend.membership.web.CreateOrUpdateMembershipPeriodRequestTestMother.membershipPeriodRequest
-import be.sgl.backend.membership.web.MembershipPeriodResult
-import be.sgl.backend.membership.web.MembershipRestrictionDTO
+import be.sgl.backend.membership.domain.MembershipPeriod
+import be.sgl.backend.membership.domain.MembershipPeriodRepository
+import be.sgl.backend.membership.domain.MembershipPeriodTestMother.membershipPeriod
+import be.sgl.backend.membership.domain.MembershipRepository
+import be.sgl.backend.membership.domain.MembershipRestrictionTestMother.membershipRestriction
+import be.sgl.backend.membership.web.dto.CreateOrUpdateMembershipPeriodRequestTestMother.membershipPeriodRequest
+import be.sgl.backend.membership.web.dto.MembershipPeriodResult
+import be.sgl.backend.membership.web.dto.MembershipRestrictionDTO
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.organization.BranchSummary
-import be.sgl.backend.membership.domain.MembershipPeriod
-import be.sgl.backend.membership.domain.MembershipPeriodTestMother.membershipPeriod
-import be.sgl.backend.membership.domain.MembershipRestrictionTestMother.membershipRestriction
 import be.sgl.backend.shared.exception.MembershipPeriodNotFoundException
-import be.sgl.backend.membership.domain.MembershipPeriodRepository
-import be.sgl.backend.membership.domain.MembershipRepository
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.argumentCaptor
 import be.sgl.backend.shared.util.captureValue

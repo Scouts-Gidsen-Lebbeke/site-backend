@@ -1,18 +1,18 @@
 package be.sgl.backend.organization.application
 
 import be.sgl.backend.organization.RoleDeleting
-import be.sgl.backend.organization.web.RoleChangeRequestTestMother.memberRoleChangeRequest
-import be.sgl.backend.organization.web.RoleChangeRequestTestMother.staffRoleChangeRequest
+import be.sgl.backend.organization.domain.BranchRepository
 import be.sgl.backend.organization.domain.BranchTestMother.branch
 import be.sgl.backend.organization.domain.Role
+import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.organization.domain.RoleTestMother.adminRole
 import be.sgl.backend.organization.domain.RoleTestMother.memberRole
 import be.sgl.backend.organization.domain.RoleTestMother.staffRole
-import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.organization.web.dto.RoleChangeRequestTestMother.memberRoleChangeRequest
+import be.sgl.backend.organization.web.dto.RoleChangeRequestTestMother.staffRoleChangeRequest
 import be.sgl.backend.shared.exception.BranchNotFoundException
 import be.sgl.backend.shared.exception.RoleNotFoundException
-import be.sgl.backend.organization.domain.BranchRepository
-import be.sgl.backend.organization.domain.RoleRepository
+import be.sgl.backend.shared.security.RoleLevel
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.argumentCaptor
 import be.sgl.backend.shared.util.captureValue

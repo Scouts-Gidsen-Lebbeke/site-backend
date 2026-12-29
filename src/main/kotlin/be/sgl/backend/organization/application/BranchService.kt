@@ -1,13 +1,13 @@
 package be.sgl.backend.organization.application
 
+import be.sgl.backend.organization.BranchDTO
 import be.sgl.backend.organization.domain.Branch
 import be.sgl.backend.organization.domain.BranchRepository
-import be.sgl.backend.organization.BranchDTO
-import be.sgl.backend.organization.web.CreateOrUpdateBranchRequest
+import be.sgl.backend.organization.web.dto.CreateOrUpdateBranchRequest
 import be.sgl.backend.shared.exception.BranchNotFoundException
 import be.sgl.backend.shared.image.ImageService
-import be.sgl.backend.shared.image.ImageService.ImageDirectory.TEMPORARY
 import be.sgl.backend.shared.image.ImageService.ImageDirectory.BRANCH
+import be.sgl.backend.shared.image.ImageService.ImageDirectory.TEMPORARY
 import org.springframework.stereotype.Service
 
 @Service

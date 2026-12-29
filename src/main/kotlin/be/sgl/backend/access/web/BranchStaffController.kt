@@ -1,6 +1,7 @@
 package be.sgl.backend.access.web
 
 import be.sgl.backend.access.AccessApi
+import be.sgl.backend.access.web.dto.StaffDTO
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.setting.SettingApi

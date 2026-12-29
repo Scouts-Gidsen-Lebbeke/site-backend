@@ -1,11 +1,15 @@
 package be.sgl.backend.activity.web
 
+import be.sgl.backend.activity.application.ActivityService
+import be.sgl.backend.activity.application.CancelActivity
 import be.sgl.backend.activity.application.CreateActivity
 import be.sgl.backend.activity.application.UpdateActivity
-import be.sgl.backend.activity.application.CancelActivity
+import be.sgl.backend.activity.web.dto.ActivityBaseDTO
+import be.sgl.backend.activity.web.dto.ActivityDTO
+import be.sgl.backend.activity.web.dto.ActivityResult
+import be.sgl.backend.activity.web.dto.CreateOrUpdateActivityRequest
 import be.sgl.backend.shared.security.OnlyAdmin
 import be.sgl.backend.shared.security.Public
-import be.sgl.backend.activity.application.ActivityService
 import io.github.wimdeblauwe.errorhandlingspringbootstarter.ApiErrorResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.ArraySchema

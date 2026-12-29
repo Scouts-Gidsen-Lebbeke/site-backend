@@ -2,9 +2,9 @@ package be.sgl.backend.activity.application
 
 import be.sgl.backend.activity.domain.EventRegistrationRepository
 import be.sgl.backend.activity.domain.EventRepository
-import be.sgl.backend.activity.web.EventBaseDTO
-import be.sgl.backend.activity.web.EventDTO
-import be.sgl.backend.activity.web.EventResult
+import be.sgl.backend.activity.web.dto.EventBaseDTO
+import be.sgl.backend.activity.web.dto.EventDTO
+import be.sgl.backend.activity.web.dto.EventResult
 import be.sgl.backend.shared.exception.EventNotFoundException
 import mu.KotlinLogging
 import org.springframework.stereotype.Service

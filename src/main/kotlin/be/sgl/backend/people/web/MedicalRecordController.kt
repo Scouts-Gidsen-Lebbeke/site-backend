@@ -1,10 +1,10 @@
 package be.sgl.backend.people.web
 
+import be.sgl.backend.people.application.MedicalRecordService
+import be.sgl.backend.people.web.dto.MedicalRecordDTO
 import be.sgl.backend.shared.config.CustomUserDetails
 import be.sgl.backend.shared.security.OnlyAuthenticated
 import be.sgl.backend.shared.security.OnlyStaff
-import be.sgl.backend.people.web.MedicalRecordDTO
-import be.sgl.backend.people.application.MedicalRecordService
 import io.github.wimdeblauwe.errorhandlingspringbootstarter.ApiErrorResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content

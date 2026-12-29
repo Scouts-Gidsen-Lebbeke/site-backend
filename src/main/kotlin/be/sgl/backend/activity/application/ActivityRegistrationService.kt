@@ -1,10 +1,10 @@
 package be.sgl.backend.activity.application
 
+import be.sgl.backend.activity.domain.ActivityRegistration
 import be.sgl.backend.activity.domain.ActivityRegistrationRepository
 import be.sgl.backend.activity.domain.ActivityRepository
-import be.sgl.backend.activity.domain.ActivityRegistration
-import be.sgl.backend.activity.web.ActivityRegistrationDTO
-import be.sgl.backend.activity.web.ActivityRegistrationStatusDTO
+import be.sgl.backend.activity.web.dto.ActivityRegistrationDTO
+import be.sgl.backend.activity.web.dto.ActivityRegistrationStatusDTO
 import be.sgl.backend.payment.PaymentApi
 import be.sgl.backend.payment.PaymentConfirmationDTO
 import be.sgl.backend.people.UserApi

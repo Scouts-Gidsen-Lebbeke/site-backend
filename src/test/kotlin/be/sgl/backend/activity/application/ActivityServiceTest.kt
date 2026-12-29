@@ -4,7 +4,7 @@ import be.sgl.backend.activity.domain.Activity
 import be.sgl.backend.activity.domain.ActivityRegistrationRepository
 import be.sgl.backend.activity.domain.ActivityRepository
 import be.sgl.backend.activity.domain.RegistrableTestMother.activity
-import be.sgl.backend.activity.web.ActivityDTO
+import be.sgl.backend.activity.web.dto.ActivityDTO
 import be.sgl.backend.shared.exception.ActivityNotFoundException
 import java.util.Optional
 import org.assertj.core.api.Assertions.assertThat

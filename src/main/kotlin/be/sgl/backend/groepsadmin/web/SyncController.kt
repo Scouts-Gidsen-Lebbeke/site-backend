@@ -8,6 +8,7 @@ import be.sgl.backend.groepsadmin.application.FixUnmatchedExternalFunctions
 import be.sgl.backend.groepsadmin.application.SyncMembers
 import be.sgl.backend.groepsadmin.application.SyncUser
 import be.sgl.backend.groepsadmin.application.SyncUsers
+import be.sgl.backend.groepsadmin.web.dto.ExternalMember
 import be.sgl.backend.shared.security.OnlyAdmin
 import be.sgl.backend.shared.security.Public
 import be.sgl.backend.shared.sse.SseService

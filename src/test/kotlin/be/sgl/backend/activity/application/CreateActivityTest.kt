@@ -4,7 +4,7 @@ import be.sgl.backend.activity.domain.Activity
 import be.sgl.backend.activity.domain.ActivityRepository
 import be.sgl.backend.activity.domain.ActivityRestrictionTestMother.activityRestriction
 import be.sgl.backend.activity.domain.RegistrableTestMother.activity
-import be.sgl.backend.activity.web.CreateOrUpdateActivityRequestTestMother.activityRequest
+import be.sgl.backend.activity.web.dto.CreateOrUpdateActivityRequestTestMother.activityRequest
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.organization.BranchSummary
 import be.sgl.backend.shared.util.anyValue

@@ -1,8 +1,8 @@
 package be.sgl.backend.groepsadmin.application
 
-import be.sgl.backend.groepsadmin.web.ExternalMember
 import be.sgl.backend.groepsadmin.client.api.LedenApi
 import be.sgl.backend.groepsadmin.client.model.Lid
+import be.sgl.backend.groepsadmin.web.dto.ExternalMember
 import be.sgl.backend.shared.mail.MailService
 import mu.KotlinLogging
 import java.time.OffsetDateTime

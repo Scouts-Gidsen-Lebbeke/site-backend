@@ -1,6 +1,6 @@
 package be.sgl.backend.groepsadmin.application
 
-import be.sgl.backend.groepsadmin.web.ExternalMemberTestMother.externalMember
+import be.sgl.backend.groepsadmin.web.dto.ExternalMemberTestMother.externalMember
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserProfileTestMother.userProfile
 import be.sgl.backend.shared.util.useMessageKeysAsMessages

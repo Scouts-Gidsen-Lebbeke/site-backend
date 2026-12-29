@@ -1,6 +1,6 @@
 package be.sgl.backend.groepsadmin.application
 
-import be.sgl.backend.groepsadmin.web.ExternalMember
+import be.sgl.backend.groepsadmin.web.dto.ExternalMember
 import be.sgl.backend.membership.MembershipApi
 import be.sgl.backend.people.UserApi
 

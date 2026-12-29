@@ -1,6 +1,7 @@
 package be.sgl.backend.groepsadmin.web
 
 import be.sgl.backend.groepsadmin.application.FindExternalFunctions
+import be.sgl.backend.groepsadmin.web.dto.ExternalFunction
 import be.sgl.backend.shared.security.OnlyAdmin
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.ArraySchema

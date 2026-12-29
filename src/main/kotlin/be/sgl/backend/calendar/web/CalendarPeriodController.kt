@@ -1,8 +1,10 @@
 package be.sgl.backend.calendar.web
 
+import be.sgl.backend.calendar.application.CalendarPeriodService
+import be.sgl.backend.calendar.web.dto.CalendarPeriodDTO
+import be.sgl.backend.calendar.web.dto.CreateOrUpdateCalendarPeriodRequest
 import be.sgl.backend.shared.security.OnlyAdmin
 import be.sgl.backend.shared.security.Public
-import be.sgl.backend.calendar.application.CalendarPeriodService
 import io.github.wimdeblauwe.errorhandlingspringbootstarter.ApiErrorResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.ArraySchema

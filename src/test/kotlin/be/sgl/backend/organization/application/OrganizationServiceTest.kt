@@ -1,17 +1,17 @@
 package be.sgl.backend.organization.application
 
-import be.sgl.backend.shared.address.Address
-import be.sgl.backend.shared.address.AddressDTO
-import be.sgl.backend.organization.web.ContactMethodDTO
-import be.sgl.backend.organization.web.OrganizationDTO
-import be.sgl.backend.shared.address.AddressTestMother.address
 import be.sgl.backend.organization.domain.ContactMethodType
 import be.sgl.backend.organization.domain.Organization
+import be.sgl.backend.organization.domain.OrganizationRepository
 import be.sgl.backend.organization.domain.OrganizationTestMother.organization
 import be.sgl.backend.organization.domain.OrganizationType
-import be.sgl.backend.shared.exception.OrganizationNotFoundException
+import be.sgl.backend.organization.web.dto.ContactMethodDTO
+import be.sgl.backend.organization.web.dto.OrganizationDTO
+import be.sgl.backend.shared.address.Address
+import be.sgl.backend.shared.address.AddressDTO
 import be.sgl.backend.shared.address.AddressRepository
-import be.sgl.backend.organization.domain.OrganizationRepository
+import be.sgl.backend.shared.address.AddressTestMother.address
+import be.sgl.backend.shared.exception.OrganizationNotFoundException
 import be.sgl.backend.shared.image.ImageService
 import be.sgl.backend.shared.image.ImageService.ImageDirectory.ORGANIZATION
 import be.sgl.backend.shared.image.ImageService.ImageDirectory.TEMPORARY

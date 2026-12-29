@@ -1,19 +1,19 @@
 package be.sgl.backend.people.application
 
-import be.sgl.backend.people.web.CreateOrUpdateContactRequestTestMother.contactRequest
-import be.sgl.backend.shared.address.AddressTestMother.address
-import be.sgl.backend.shared.security.RoleLevel
-import be.sgl.backend.shared.security.UserLevelProvider
-import be.sgl.backend.people.domain.Contact
 import be.sgl.backend.people.ContactRole
+import be.sgl.backend.people.domain.Contact
+import be.sgl.backend.people.domain.ContactRepository
 import be.sgl.backend.people.domain.ContactTestMother.contact
+import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.people.domain.UserTestMother.user
+import be.sgl.backend.people.web.dto.CreateOrUpdateContactRequestTestMother.contactRequest
+import be.sgl.backend.shared.address.AddressRepository
+import be.sgl.backend.shared.address.AddressTestMother.address
 import be.sgl.backend.shared.exception.AddressNotFoundException
 import be.sgl.backend.shared.exception.ContactNotFoundException
 import be.sgl.backend.shared.exception.UserNotFoundException
-import be.sgl.backend.shared.address.AddressRepository
-import be.sgl.backend.people.domain.ContactRepository
-import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.shared.security.UserLevelProvider
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.argumentCaptor
 import be.sgl.backend.shared.util.captureValue

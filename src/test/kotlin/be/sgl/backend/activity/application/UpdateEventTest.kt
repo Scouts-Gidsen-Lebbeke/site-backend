@@ -4,7 +4,7 @@ import be.sgl.backend.activity.domain.Event
 import be.sgl.backend.activity.domain.EventRegistrationRepository
 import be.sgl.backend.activity.domain.EventRepository
 import be.sgl.backend.activity.domain.RegistrableTestMother.event
-import be.sgl.backend.activity.web.CreateOrUpdateEventRequestTestMother.eventRequest
+import be.sgl.backend.activity.web.dto.CreateOrUpdateEventRequestTestMother.eventRequest
 import be.sgl.backend.shared.exception.EventNotFoundException
 import be.sgl.backend.shared.util.anyValue
 import java.time.LocalDateTime

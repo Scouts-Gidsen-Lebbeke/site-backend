@@ -1,10 +1,10 @@
 package be.sgl.backend.groepsadmin.application
 
-import be.sgl.backend.groepsadmin.web.ExternalMember
 import be.sgl.backend.groepsadmin.client.api.LedenlijstApi
 import be.sgl.backend.groepsadmin.client.model.Criteria
 import be.sgl.backend.groepsadmin.client.model.Filter
 import be.sgl.backend.groepsadmin.client.model.Ledenlijst
+import be.sgl.backend.groepsadmin.web.dto.ExternalMember
 import mu.KotlinLogging
 import org.springframework.beans.factory.annotation.Value
 

@@ -1,12 +1,14 @@
 package be.sgl.backend.membership.web
 
+import be.sgl.backend.membership.application.MembershipService
+import be.sgl.backend.membership.web.dto.MembershipDTO
+import be.sgl.backend.membership.web.dto.UserRegistrationDTO
+import be.sgl.backend.payment.PaymentConfirmationDTO
+import be.sgl.backend.payment.PaymentUrl
 import be.sgl.backend.shared.config.CustomUserDetails
 import be.sgl.backend.shared.security.OnlyAuthenticated
 import be.sgl.backend.shared.security.OnlyStaff
 import be.sgl.backend.shared.security.Public
-import be.sgl.backend.payment.PaymentConfirmationDTO
-import be.sgl.backend.payment.PaymentUrl
-import be.sgl.backend.membership.application.MembershipService
 import io.github.wimdeblauwe.errorhandlingspringbootstarter.ApiErrorResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.ArraySchema

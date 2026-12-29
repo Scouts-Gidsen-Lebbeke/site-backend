@@ -1,10 +1,10 @@
 package be.sgl.backend.people.web
 
+import be.sgl.backend.people.application.ContactService
+import be.sgl.backend.people.web.dto.ContactDTO
+import be.sgl.backend.people.web.dto.CreateOrUpdateContactRequest
 import be.sgl.backend.shared.config.CustomUserDetails
 import be.sgl.backend.shared.security.OnlyAuthenticated
-import be.sgl.backend.people.web.ContactDTO
-import be.sgl.backend.people.web.CreateOrUpdateContactRequest
-import be.sgl.backend.people.application.ContactService
 import io.github.wimdeblauwe.errorhandlingspringbootstarter.ApiErrorResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.ArraySchema

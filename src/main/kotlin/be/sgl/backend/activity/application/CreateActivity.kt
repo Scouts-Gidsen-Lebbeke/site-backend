@@ -1,8 +1,8 @@
 package be.sgl.backend.activity.application
 
 import be.sgl.backend.activity.domain.ActivityRepository
-import be.sgl.backend.activity.web.ActivityDTO
-import be.sgl.backend.activity.web.CreateOrUpdateActivityRequest
+import be.sgl.backend.activity.web.dto.ActivityDTO
+import be.sgl.backend.activity.web.dto.CreateOrUpdateActivityRequest
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.shared.util.Usecase
 import mu.KotlinLogging

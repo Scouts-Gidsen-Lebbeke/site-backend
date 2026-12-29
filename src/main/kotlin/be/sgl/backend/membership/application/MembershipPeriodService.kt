@@ -4,9 +4,9 @@ import be.sgl.backend.membership.domain.MembershipPeriod
 import be.sgl.backend.membership.domain.MembershipPeriodRepository
 import be.sgl.backend.membership.domain.MembershipRepository
 import be.sgl.backend.membership.domain.MembershipRestriction
-import be.sgl.backend.membership.web.CreateOrUpdateMembershipPeriodRequest
-import be.sgl.backend.membership.web.MembershipPeriodDTO
-import be.sgl.backend.membership.web.MembershipPeriodResult
+import be.sgl.backend.membership.web.dto.CreateOrUpdateMembershipPeriodRequest
+import be.sgl.backend.membership.web.dto.MembershipPeriodDTO
+import be.sgl.backend.membership.web.dto.MembershipPeriodResult
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.shared.exception.MembershipPeriodNotFoundException
 import mu.KotlinLogging

@@ -5,8 +5,8 @@ import be.sgl.backend.membership.domain.MembershipPeriodRepository
 import be.sgl.backend.membership.domain.MembershipPeriodTestMother.membershipPeriod
 import be.sgl.backend.membership.domain.MembershipRepository
 import be.sgl.backend.membership.domain.MembershipTestMother.membership
-import be.sgl.backend.membership.web.MembershipDTO
-import be.sgl.backend.membership.web.UserRegistrationDTOTestMother.userRegistration
+import be.sgl.backend.membership.web.dto.MembershipDTO
+import be.sgl.backend.membership.web.dto.UserRegistrationDTOTestMother.userRegistration
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.organization.BranchSummary
 import be.sgl.backend.payment.CheckoutRequest

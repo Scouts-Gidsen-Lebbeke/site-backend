@@ -3,7 +3,7 @@ package be.sgl.backend.activity.application
 import be.sgl.backend.activity.domain.Event
 import be.sgl.backend.activity.domain.EventRepository
 import be.sgl.backend.activity.domain.RegistrableTestMother.event
-import be.sgl.backend.activity.web.CreateOrUpdateEventRequestTestMother.eventRequest
+import be.sgl.backend.activity.web.dto.CreateOrUpdateEventRequestTestMother.eventRequest
 import be.sgl.backend.shared.util.anyValue
 import java.time.LocalDateTime
 import org.assertj.core.api.Assertions.assertThat

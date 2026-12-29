@@ -1,9 +1,11 @@
 package be.sgl.backend.organization.web
 
 import be.sgl.backend.organization.RoleDTO
+import be.sgl.backend.organization.application.RoleService
+import be.sgl.backend.organization.web.dto.MemberRoleChangeRequest
+import be.sgl.backend.organization.web.dto.StaffRoleChangeRequest
 import be.sgl.backend.shared.security.OnlyAdmin
 import be.sgl.backend.shared.security.Public
-import be.sgl.backend.organization.application.RoleService
 import io.github.wimdeblauwe.errorhandlingspringbootstarter.ApiErrorResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.ArraySchema

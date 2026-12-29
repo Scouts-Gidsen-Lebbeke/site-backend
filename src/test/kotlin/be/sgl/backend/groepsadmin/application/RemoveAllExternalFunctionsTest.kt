@@ -1,9 +1,9 @@
 package be.sgl.backend.groepsadmin.application
 
-import be.sgl.backend.groepsadmin.web.ExternalMemberTestMother.externalMember
 import be.sgl.backend.groepsadmin.client.api.LedenApi
 import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.functie
 import be.sgl.backend.groepsadmin.client.model.Lid
+import be.sgl.backend.groepsadmin.web.dto.ExternalMemberTestMother.externalMember
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.argumentCaptor

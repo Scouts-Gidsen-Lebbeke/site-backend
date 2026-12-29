@@ -2,7 +2,7 @@ package be.sgl.backend.activity.application
 
 import be.sgl.backend.activity.domain.Activity
 import be.sgl.backend.activity.domain.ActivityRestriction
-import be.sgl.backend.activity.web.CreateOrUpdateActivityRequest
+import be.sgl.backend.activity.web.dto.CreateOrUpdateActivityRequest
 import be.sgl.backend.organization.BranchSummary
 import mu.KotlinLogging
 

@@ -1,12 +1,12 @@
 package be.sgl.backend.organization.application
 
-import be.sgl.backend.organization.web.OrganizationDTO
-import be.sgl.backend.shared.address.AddressRepository
 import be.sgl.backend.organization.domain.OrganizationRepository
+import be.sgl.backend.organization.web.dto.OrganizationDTO
+import be.sgl.backend.shared.address.AddressRepository
+import be.sgl.backend.shared.exception.OrganizationNotFoundException
 import be.sgl.backend.shared.image.ImageService
 import be.sgl.backend.shared.image.ImageService.ImageDirectory.ORGANIZATION
 import be.sgl.backend.shared.image.ImageService.ImageDirectory.TEMPORARY
-import be.sgl.backend.shared.exception.OrganizationNotFoundException
 import be.sgl.backend.shared.util.nullIfBlank
 import mu.KotlinLogging
 import org.springframework.stereotype.Service

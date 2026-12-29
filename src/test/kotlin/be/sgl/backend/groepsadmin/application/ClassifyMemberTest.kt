@@ -1,8 +1,8 @@
 package be.sgl.backend.groepsadmin.application
 
 import be.sgl.backend.groepsadmin.application.CheckOutOfSyncExternalFunctions.OutOfSyncState
-import be.sgl.backend.groepsadmin.web.ExternalMember
-import be.sgl.backend.groepsadmin.web.ExternalMemberTestMother.externalMember
+import be.sgl.backend.groepsadmin.web.dto.ExternalMember
+import be.sgl.backend.groepsadmin.web.dto.ExternalMemberTestMother.externalMember
 import be.sgl.backend.people.UserProfileTestMother.userProfile
 import be.sgl.backend.shared.alert.AlertCode
 import be.sgl.backend.shared.alert.AlertLogger

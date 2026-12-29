@@ -1,8 +1,9 @@
 package be.sgl.backend.organization.web
 
+import be.sgl.backend.organization.application.OrganizationService
+import be.sgl.backend.organization.web.dto.OrganizationDTO
 import be.sgl.backend.shared.security.OnlyAdmin
 import be.sgl.backend.shared.security.Public
-import be.sgl.backend.organization.application.OrganizationService
 import io.github.wimdeblauwe.errorhandlingspringbootstarter.ApiErrorResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content

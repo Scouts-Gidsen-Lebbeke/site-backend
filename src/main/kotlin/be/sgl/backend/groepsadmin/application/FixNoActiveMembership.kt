@@ -1,6 +1,6 @@
 package be.sgl.backend.groepsadmin.application
 
-import be.sgl.backend.groepsadmin.web.ExternalMember
+import be.sgl.backend.groepsadmin.web.dto.ExternalMember
 
 @ExternalUsecase
 class FixNoActiveMembership(

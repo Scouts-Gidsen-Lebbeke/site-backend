@@ -6,7 +6,7 @@ import be.sgl.backend.activity.domain.EventRegistrationRepository
 import be.sgl.backend.activity.domain.EventRepository
 import be.sgl.backend.activity.domain.RegistrableStatus
 import be.sgl.backend.activity.domain.RegistrableStatus.Companion.getStatus
-import be.sgl.backend.activity.web.CreateEventRegistrationRequest
+import be.sgl.backend.activity.web.dto.CreateEventRegistrationRequest
 import be.sgl.backend.payment.CheckoutRequest
 import be.sgl.backend.payment.Customer
 import be.sgl.backend.payment.PaymentApi
