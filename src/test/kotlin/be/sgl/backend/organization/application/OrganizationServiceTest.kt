@@ -1,5 +1,6 @@
 package be.sgl.backend.organization.application
 
+import be.sgl.backend.shared.address.Address
 import be.sgl.backend.shared.address.AddressDTO
 import be.sgl.backend.organization.web.ContactMethodDTO
 import be.sgl.backend.organization.web.OrganizationDTO
@@ -26,7 +27,9 @@ import org.mockito.BDDMockito.given
 import org.mockito.BDDMockito.then
 import org.mockito.InjectMocks
 import org.mockito.Mock
+import org.mockito.Mockito.never
 import org.mockito.junit.jupiter.MockitoExtension
+import org.springframework.dao.DataIntegrityViolationException
 import java.util.Optional
 
 @ExtendWith(MockitoExtension::class)
@@ -44,6 +47,15 @@ class OrganizationServiceTest {
     lateinit var testee: OrganizationService
 
     private val id = 1
+
+    private fun givenAddressSaved() {
+        given(addressRepository.save(anyValue<Address>())).willAnswer { it.getArgument<Address>(0) }
+    }
+
+    private fun givenExisting(organization: Organization) {
+        given(organizationRepository.findById(id)).willReturn(Optional.of(organization))
+        givenAddressSaved()
+    }
 
     @Test
     fun `should map the owner of the provider`() {
@@ -84,7 +96,7 @@ class OrganizationServiceTest {
             assertThatThrownBy { testee.createOrganization(dto) }
                 .isInstanceOf(IllegalStateException::class.java)
                 .hasMessage("This organization already exists!")
-            then(organizationRepository).should(org.mockito.Mockito.never()).save(anyValue<Organization>())
+            then(organizationRepository).should(never()).saveAndFlush(anyValue<Organization>())
         }
 
         @Test
@@ -93,7 +105,8 @@ class OrganizationServiceTest {
             val image = "logo.png"
             val dto = OrganizationDTO.of(organization().image(image).build())
             given(organizationRepository.getByType(OrganizationType.OWNER)).willReturn(null)
-            given(organizationRepository.save(anyValue<Organization>())).willReturn(organization().image(image).build())
+            givenAddressSaved()
+            given(organizationRepository.saveAndFlush(anyValue<Organization>())).willReturn(organization().image(image).build())
 
             // when
             testee.createOrganization(dto)
@@ -108,13 +121,14 @@ class OrganizationServiceTest {
             val dto = OrganizationDTO.of(organization().image(" ").build())
             val captor = argumentCaptor<Organization>()
             given(organizationRepository.getByType(OrganizationType.OWNER)).willReturn(null)
-            given(organizationRepository.save(anyValue<Organization>())).willReturn(organization().build())
+            givenAddressSaved()
+            given(organizationRepository.saveAndFlush(anyValue<Organization>())).willReturn(organization().build())
 
             // when
             testee.createOrganization(dto)
 
             // then
-            then(organizationRepository).should().save(captureValue(captor))
+            then(organizationRepository).should().saveAndFlush(captureValue(captor))
             assertThat(captor.value.image).isNull()
             then(imageService).shouldHaveNoInteractions()
         }
@@ -139,8 +153,8 @@ class OrganizationServiceTest {
             // given
             val organization = organization().name("old").kbo("0000000000").build()
             val dto = OrganizationDTO.of(organization().name("new").kbo("0123456789").description("new description").build())
-            given(organizationRepository.findById(id)).willReturn(Optional.of(organization))
-            given(organizationRepository.save(organization)).willReturn(organization)
+            givenExisting(organization)
+            given(organizationRepository.saveAndFlush(organization)).willReturn(organization)
 
             // when
             testee.updateOrganization(id, dto)
@@ -157,8 +171,8 @@ class OrganizationServiceTest {
             val oldAddress = address().street("Oude straat").build()
             val organization = organization().address(oldAddress).build()
             val dto = OrganizationDTO.of(organization().address(address().street("Nieuwe straat").build()).build())
-            given(organizationRepository.findById(id)).willReturn(Optional.of(organization))
-            given(organizationRepository.save(organization)).willReturn(organization)
+            givenExisting(organization)
+            given(organizationRepository.saveAndFlush(organization)).willReturn(organization)
 
             // when
             testee.updateOrganization(id, dto)
@@ -177,7 +191,7 @@ class OrganizationServiceTest {
             existingAddress.id = 5
             val dto = OrganizationDTO.of(organization().build()).copy(address = existingAddress)
             given(organizationRepository.findById(id)).willReturn(Optional.of(organization))
-            given(organizationRepository.save(organization)).willReturn(organization)
+            given(organizationRepository.saveAndFlush(organization)).willReturn(organization)
 
             // when
             testee.updateOrganization(id, dto)
@@ -192,8 +206,8 @@ class OrganizationServiceTest {
             // given
             val organization = organization().image("old.png").build()
             val dto = OrganizationDTO.of(organization().image("new.png").build())
-            given(organizationRepository.findById(id)).willReturn(Optional.of(organization))
-            given(organizationRepository.save(organization)).willReturn(organization)
+            givenExisting(organization)
+            given(organizationRepository.saveAndFlush(organization)).willReturn(organization)
 
             // when
             testee.updateOrganization(id, dto)
@@ -205,12 +219,55 @@ class OrganizationServiceTest {
         }
 
         @Test
+        fun `should keep the old image when saving fails`() {
+            // given
+            val organization = organization().image("old.png").build()
+            val dto = OrganizationDTO.of(organization().image("new.png").build())
+            givenExisting(organization)
+            given(organizationRepository.saveAndFlush(organization)).willThrow(DataIntegrityViolationException("boom"))
+
+            // when / then
+            assertThatThrownBy { testee.updateOrganization(id, dto) }.isInstanceOf(DataIntegrityViolationException::class.java)
+            then(imageService).shouldHaveNoInteractions()
+        }
+
+        @Test
+        fun `should keep the old image when the new image cannot be moved`() {
+            // given
+            val organization = organization().image("old.png").build()
+            val dto = OrganizationDTO.of(organization().image("new.png").build())
+            givenExisting(organization)
+            given(organizationRepository.saveAndFlush(organization)).willReturn(organization)
+            given(imageService.move("new.png", TEMPORARY, ORGANIZATION)).willThrow(IllegalStateException("boom"))
+
+            // when / then
+            assertThatThrownBy { testee.updateOrganization(id, dto) }.isInstanceOf(IllegalStateException::class.java)
+            then(imageService).should(never()).delete(ORGANIZATION, "old.png")
+        }
+
+        @Test
+        fun `should still save the new image when the old image file is already gone`() {
+            // given
+            val organization = organization().image("old.png").build()
+            val dto = OrganizationDTO.of(organization().image("new.png").build())
+            givenExisting(organization)
+            given(organizationRepository.saveAndFlush(organization)).willReturn(organization)
+            given(imageService.delete(ORGANIZATION, "old.png")).willThrow(IllegalStateException("Image old.png does not exist."))
+
+            // when
+            val result = testee.updateOrganization(id, dto)
+
+            // then
+            assertThat(result.image).isEqualTo("new.png")
+        }
+
+        @Test
         fun `should add the image when there was none`() {
             // given
             val organization = organization().build()
             val dto = OrganizationDTO.of(organization().image("new.png").build())
-            given(organizationRepository.findById(id)).willReturn(Optional.of(organization))
-            given(organizationRepository.save(organization)).willReturn(organization)
+            givenExisting(organization)
+            given(organizationRepository.saveAndFlush(organization)).willReturn(organization)
 
             // when
             testee.updateOrganization(id, dto)
@@ -225,8 +282,8 @@ class OrganizationServiceTest {
             // given
             val organization = organization().image("old.png").build()
             val dto = OrganizationDTO.of(organization().image("").build())
-            given(organizationRepository.findById(id)).willReturn(Optional.of(organization))
-            given(organizationRepository.save(organization)).willReturn(organization)
+            givenExisting(organization)
+            given(organizationRepository.saveAndFlush(organization)).willReturn(organization)
 
             // when
             testee.updateOrganization(id, dto)
@@ -242,8 +299,8 @@ class OrganizationServiceTest {
             // given
             val organization = organization().image("same.png").build()
             val dto = OrganizationDTO.of(organization().image("same.png").build())
-            given(organizationRepository.findById(id)).willReturn(Optional.of(organization))
-            given(organizationRepository.save(organization)).willReturn(organization)
+            givenExisting(organization)
+            given(organizationRepository.saveAndFlush(organization)).willReturn(organization)
 
             // when
             testee.updateOrganization(id, dto)
@@ -258,8 +315,8 @@ class OrganizationServiceTest {
             val organization = organization().email("old@group.com").build()
             val dto = OrganizationDTO.of(organization().build())
                 .copy(contactMethods = listOf(ContactMethodDTO(null, "new@group.com", ContactMethodType.EMAIL)))
-            given(organizationRepository.findById(id)).willReturn(Optional.of(organization))
-            given(organizationRepository.save(organization)).willReturn(organization)
+            givenExisting(organization)
+            given(organizationRepository.saveAndFlush(organization)).willReturn(organization)
 
             // when
             testee.updateOrganization(id, dto)
