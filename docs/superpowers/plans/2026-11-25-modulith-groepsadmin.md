@@ -19,7 +19,7 @@
   - BDDMockito, AssertJ and test mothers
   - no per-class `@MockitoBean` and no extra contexts
   - test classes go in the production class's package, and mothers move with the class they build
-- REST contract: paths, HTTP statuses, security annotations and JSON field names and values unchanged for `/sync/**`, `/roles/functions`, `/roles/paid-functions` and `/user-roles/**`. The only allowed difference is the OpenAPI schema name of the nested branch objects in `RoleDTO`, which becomes `BranchSummary` (was `BranchBase`), as in plans 3, 6 and 7.
+- REST contract: paths, HTTP statuses, security annotations and JSON field names and values unchanged for `/sync/**`, `/roles/functions`, `/roles/paid-functions` and `/user-roles/**`. The only allowed difference is the OpenAPI schema name of the nested branch objects in `RoleDTO` (`GET /roles`, `/user-roles/**`), which becomes `BranchSummary` (was `BranchBase`), as in plans 3, 6 and 7. `/roles/functions` and `/roles/paid-functions` return `ExternalFunction` and have no branch, so they are unaffected.
 - **Groepsadmin calls with the caller's token only.** No event listener may reach an authenticated Groepsadmin endpoint. `ExternalRoleSync` is called only from the admin `/user-roles` use cases, never from `AccessApi.assign`/`revoke`, so `AssignMemberRoleOnMembershipPaid` still creates no Groepsadmin function.
 - Strict modules import only their own packages, other modules' **root** packages and `shared`. `groepsadmin` uses no `User`, `Contact`, `UserRepository`, `ContactRepository`, `Role`, `RoleRepository`, `Organization` or `OrganizationRepository`.
 - Allowed dependencies:
