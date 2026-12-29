@@ -70,8 +70,6 @@ class GroepsAdminConfig {
         return LedenlijstApi(groepsAdminApiClient)
     }
 
-    // apparently bearerToken authentication is still not implemented,
-    // see https://openapi-generator.tech/docs/generators/spring/#security-feature
     private class DynamicAuthApiClient(basePath: String, objectMapper: JsonMapper) : ApiClient(objectMapper, createDefaultDateFormat()) {
 
         init {
