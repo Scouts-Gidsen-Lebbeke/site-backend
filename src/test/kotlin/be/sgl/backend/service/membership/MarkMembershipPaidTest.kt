@@ -1,5 +1,6 @@
 package be.sgl.backend.service.membership
 
+import be.sgl.backend.access.AccessApi
 import be.sgl.backend.entity.PaymentTestMother.membership
 import be.sgl.backend.entity.membership.Membership
 import be.sgl.backend.entity.registrable.activity.ActivityRegistration
@@ -9,7 +10,6 @@ import be.sgl.backend.payment.PaymentCompleted
 import be.sgl.backend.people.application.UserDataProvider
 import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.repository.membership.MembershipRepository
-import be.sgl.backend.service.role.RoleAssigner
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.eqValue
@@ -36,7 +36,7 @@ class MarkMembershipPaidTest {
     @Mock
     lateinit var roleRepository: RoleRepository
     @Mock
-    lateinit var roleAssigner: RoleAssigner
+    lateinit var accessApi: AccessApi
     @Mock
     lateinit var userDataProvider: UserDataProvider
     @Mock
@@ -75,24 +75,42 @@ class MarkMembershipPaidTest {
 
             // then
             then(membershipRepository).shouldHaveNoInteractions()
-            then(roleAssigner).shouldHaveNoInteractions()
+            then(accessApi).shouldHaveNoInteractions()
             then(userDataProvider).shouldHaveNoInteractions()
             then(mailService).shouldHaveNoInteractions()
         }
 
         @Test
-        fun `should start the synced role of the branch when there is one`() {
+        fun `should assign the synced role of the branch through the access api when there is one`() {
             // given
             val membership = membership().user(user().username(username).build()).build()
             val role = memberRole(membership.branch).build()
             given(roleRepository.getRoleToSyncByBranch(membership.branch)).willReturn(role)
+            given(accessApi.assign(membership.user.id!!, role.id!!)).willReturn(true)
             given(mailService.builder()).willReturn(mailBuilder)
 
             // when
             testee.execute(membership)
 
             // then
-            then(roleAssigner).should().startRole(membership.user, role)
+            then(accessApi).should().assign(membership.user.id!!, role.id!!)
+        }
+
+        @Test
+        fun `should still confirm the membership when the user already has the synced role`() {
+            // given
+            val membership = membership().user(user().username(username).build()).build()
+            val role = memberRole(membership.branch).build()
+            given(roleRepository.getRoleToSyncByBranch(membership.branch)).willReturn(role)
+            given(accessApi.assign(membership.user.id!!, role.id!!)).willReturn(false)
+            given(mailService.builder()).willReturn(mailBuilder)
+
+            // when
+            testee.execute(membership)
+
+            // then
+            assertThat(membership.paid).isTrue()
+            then(mailBuilder).should().send()
         }
 
         @Test
@@ -106,7 +124,7 @@ class MarkMembershipPaidTest {
             testee.execute(membership)
 
             // then
-            then(roleAssigner).shouldHaveNoInteractions()
+            then(accessApi).shouldHaveNoInteractions()
         }
 
         @Test

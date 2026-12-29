@@ -131,12 +131,15 @@ class EventRegistrationService(
     }
 
     fun refundOrRemove(registration: EventRegistration) {
-        if (registration.price > 0 && paymentApi.refund(EventRegistration.PAYMENT_OWNER, registration.id!!)) {
-            registration.markRefunded()
-            registrationRepository.save(registration)
-        } else {
-            removeRefundedEventRegistration.execute(registration, 0.0)
+        if (registration.price > 0) {
+            if (paymentApi.refund(EventRegistration.PAYMENT_OWNER, registration.id!!)) {
+                registration.markRefunded()
+                registrationRepository.save(registration)
+                return
+            }
+            logger.warn { "No refund possible for paid event registration #${registration.id}, removing it without refund" }
         }
+        removeRefundedEventRegistration.execute(registration, 0.0)
     }
 
     private fun getRegistrationById(id: Int): EventRegistration {

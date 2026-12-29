@@ -144,12 +144,15 @@ class ActivityRegistrationService(
     }
 
     fun refundOrRemove(registration: ActivityRegistration) {
-        if (registration.price > 0 && paymentApi.refund(ActivityRegistration.PAYMENT_OWNER, registration.id!!)) {
-            registration.markRefunded()
-            registrationRepository.save(registration)
-        } else {
-            removeRefundedActivityRegistration.execute(registration, 0.0)
+        if (registration.price > 0) {
+            if (paymentApi.refund(ActivityRegistration.PAYMENT_OWNER, registration.id!!)) {
+                registration.markRefunded()
+                registrationRepository.save(registration)
+                return
+            }
+            logger.warn { "No refund possible for paid activity registration #${registration.id}, removing it without refund" }
         }
+        removeRefundedActivityRegistration.execute(registration, 0.0)
     }
 
     fun getCertificateForRegistration(id: Int): ByteArray {

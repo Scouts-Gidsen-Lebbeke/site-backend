@@ -7,8 +7,12 @@ import be.sgl.backend.entity.membership.Membership
 import be.sgl.backend.entity.membership.MembershipPeriodTestMother.membershipPeriod
 import be.sgl.backend.entity.registrable.activity.ActivityRegistration
 import be.sgl.backend.entity.registrable.activity.ActivityRestrictionTestMother.activityRestriction
+import be.sgl.backend.entity.registrable.event.EventRegistration
 import be.sgl.backend.organization.domain.BranchRepository
 import be.sgl.backend.organization.domain.BranchTestMother.branch
+import be.sgl.backend.organization.domain.OrganizationRepository
+import be.sgl.backend.organization.domain.OrganizationTestMother.organization
+import be.sgl.backend.organization.domain.OrganizationType
 import be.sgl.backend.payment.domain.Payment
 import be.sgl.backend.payment.domain.PaymentRepository
 import be.sgl.backend.payment.domain.PaymentStatus
@@ -20,13 +24,17 @@ import be.sgl.backend.repository.activity.ActivityRepository
 import be.sgl.backend.repository.activity.ActivityRestrictionRepository
 import be.sgl.backend.repository.membership.MembershipPeriodRepository
 import be.sgl.backend.repository.membership.MembershipRepository
+import be.sgl.backend.shared.address.AddressRepository
+import be.sgl.backend.shared.address.AddressTestMother.address
 import be.sgl.backend.shared.util.IntegrationTest
 import org.assertj.core.api.Assertions.assertThat
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType.APPLICATION_FORM_URLENCODED
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
@@ -55,8 +63,29 @@ class PaymentWebhookControllerTest {
     private lateinit var membershipPeriodRepository: MembershipPeriodRepository
     @Autowired
     private lateinit var membershipRepository: MembershipRepository
+    @Autowired
+    private lateinit var addressRepository: AddressRepository
+    @Autowired
+    private lateinit var organizationRepository: OrganizationRepository
+    @Autowired
+    private lateinit var jdbcTemplate: JdbcTemplate
 
     private val cleanUps = mutableListOf<() -> Unit>()
+
+    @BeforeEach
+    fun persistOwnerOrganization() {
+        if (organizationRepository.getByType(OrganizationType.OWNER) != null) return
+        val address = addressRepository.save(address().build())
+            .also { cleanUps += { addressRepository.delete(it) } }
+        val owner = organizationRepository.save(organization().id(null).owner().address(address).build())
+            .also { cleanUps += { organizationRepository.deleteById(it.id!!) } }
+        // TODO: save the email through the organization once contact_method.id is auto_increment in the schema
+        jdbcTemplate.update(
+            "insert into contact_method (id, version, type, value, organization_id) " +
+                "select coalesce(max(id), 0) + 1, 0, 'EMAIL', ?, ? from contact_method",
+            "info@corp.com", owner.id
+        )
+    }
 
     @AfterEach
     fun cleanUp() {
@@ -70,7 +99,7 @@ class PaymentWebhookControllerTest {
     private fun persistedBranch() = branchRepository.save(branch().id(null).build())
         .also { cleanUps += { branchRepository.delete(it) } }
 
-    private fun persistedOpenPayment(ownerType: String, ownerId: Int): Payment {
+    private fun persistedOpenPayment(ownerType: String, ownerId: Int = Int.MAX_VALUE): Payment {
         val providerPaymentId = "PAID-${UUID.randomUUID()}"
         return paymentRepository.save(payment().ownerType(ownerType).ownerId(ownerId).providerPaymentId(providerPaymentId).build())
             .also { cleanUps += { paymentRepository.deleteById(it.id!!) } }
@@ -131,8 +160,9 @@ class PaymentWebhookControllerTest {
     }
 
     @Test
-    fun `should return 200 when provider id is unknown`() {
+    fun `should return 200 and change no payment when provider id is unknown`() {
         // given
+        val existing = persistedOpenPayment(EventRegistration.PAYMENT_OWNER)
         val unknownProviderPaymentId = "PAID-${UUID.randomUUID()}"
 
         // when
@@ -140,6 +170,6 @@ class PaymentWebhookControllerTest {
 
         // then
         result.andExpect(status().isOk)
-        assertThat(paymentRepository.findByProviderPaymentId(unknownProviderPaymentId)).isNull()
+        assertThat(paymentRepository.findById(existing.id!!).get().status).isEqualTo(PaymentStatus.OPEN)
     }
 }

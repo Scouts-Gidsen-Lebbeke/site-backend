@@ -1,11 +1,11 @@
 package be.sgl.backend.service.membership
 
+import be.sgl.backend.access.AccessApi
 import be.sgl.backend.entity.membership.Membership
 import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.payment.PaymentCompleted
 import be.sgl.backend.people.application.UserDataProvider
 import be.sgl.backend.repository.membership.MembershipRepository
-import be.sgl.backend.service.role.RoleAssigner
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.util.Usecase
 import mu.KotlinLogging
@@ -15,7 +15,7 @@ import org.springframework.modulith.events.ApplicationModuleListener
 class MarkMembershipPaid(
     private val membershipRepository: MembershipRepository,
     private val roleRepository: RoleRepository,
-    private val roleAssigner: RoleAssigner,
+    private val accessApi: AccessApi,
     private val userDataProvider: UserDataProvider,
     private val mailService: MailService
 ) {
@@ -42,7 +42,9 @@ class MarkMembershipPaid(
         membershipRepository.save(membership)
         roleRepository.getRoleToSyncByBranch(membership.branch)?.let {
             logger.info { "Membership ${membership.id} to branch ${membership.branch} requires role ${it.name}, assigning it..." }
-            roleAssigner.startRole(membership.user, it)
+            if (!accessApi.assign(membership.user.id!!, it.id!!)) {
+                logger.warn { "User ${membership.user.id} already has the role ${it.name}, assignment skipped." }
+            }
         }
         val params = mapOf(
             "member" to membership.user.firstName,
