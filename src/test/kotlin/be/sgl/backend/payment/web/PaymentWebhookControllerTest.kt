@@ -2,17 +2,21 @@ package be.sgl.backend.payment.web
 
 import be.sgl.backend.entity.PayableTestMother.activity
 import be.sgl.backend.entity.PaymentTestMother.activityRegistration
-import be.sgl.backend.entity.PaymentTestMother.membership
-import be.sgl.backend.entity.membership.Membership
-import be.sgl.backend.entity.membership.MembershipPeriodTestMother.membershipPeriod
+import be.sgl.backend.membership.domain.MembershipTestMother.membership
+import be.sgl.backend.membership.domain.Membership
+import be.sgl.backend.membership.domain.MembershipPeriodTestMother.membershipPeriod
 import be.sgl.backend.entity.registrable.activity.ActivityRegistration
 import be.sgl.backend.entity.registrable.activity.ActivityRestrictionTestMother.activityRestriction
 import be.sgl.backend.entity.registrable.event.EventRegistration
+import be.sgl.backend.access.domain.UserRoleRepository
+import be.sgl.backend.organization.domain.Branch
 import be.sgl.backend.organization.domain.BranchRepository
 import be.sgl.backend.organization.domain.BranchTestMother.branch
 import be.sgl.backend.organization.domain.OrganizationRepository
 import be.sgl.backend.organization.domain.OrganizationTestMother.organization
 import be.sgl.backend.organization.domain.OrganizationType
+import be.sgl.backend.organization.domain.RoleRepository
+import be.sgl.backend.organization.domain.RoleTestMother.memberRole
 import be.sgl.backend.payment.domain.Payment
 import be.sgl.backend.payment.domain.PaymentRepository
 import be.sgl.backend.payment.domain.PaymentStatus
@@ -22,8 +26,8 @@ import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.repository.activity.ActivityRegistrationRepository
 import be.sgl.backend.repository.activity.ActivityRepository
 import be.sgl.backend.repository.activity.ActivityRestrictionRepository
-import be.sgl.backend.repository.membership.MembershipPeriodRepository
-import be.sgl.backend.repository.membership.MembershipRepository
+import be.sgl.backend.membership.domain.MembershipPeriodRepository
+import be.sgl.backend.membership.domain.MembershipRepository
 import be.sgl.backend.shared.address.AddressRepository
 import be.sgl.backend.shared.address.AddressTestMother.address
 import be.sgl.backend.shared.util.IntegrationTest
@@ -67,6 +71,10 @@ class PaymentWebhookControllerTest {
     private lateinit var addressRepository: AddressRepository
     @Autowired
     private lateinit var organizationRepository: OrganizationRepository
+    @Autowired
+    private lateinit var roleRepository: RoleRepository
+    @Autowired
+    private lateinit var userRoleRepository: UserRoleRepository
     @Autowired
     private lateinit var jdbcTemplate: JdbcTemplate
 
@@ -117,12 +125,11 @@ class PaymentWebhookControllerTest {
             .also { cleanUps += { activityRegistrationRepository.deleteById(it.id!!) } }
     }
 
-    private fun persistedMembership(): Membership {
+    private fun persistedMembership(branch: Branch = persistedBranch()): Membership {
         val user = persistedUser()
-        val branch = persistedBranch()
         val period = membershipPeriodRepository.save(membershipPeriod().id(null).build())
             .also { cleanUps += { membershipPeriodRepository.deleteById(it.id!!) } }
-        return membershipRepository.save(membership().id(null).paid(false).price(45.0).user(user).branch(branch).period(period).build())
+        return membershipRepository.save(membership().id(null).paid(false).price(45.0).userId(user.id!!).branchId(branch.id!!).period(period).build())
             .also { cleanUps += { membershipRepository.deleteById(it.id!!) } }
     }
 
@@ -156,6 +163,26 @@ class PaymentWebhookControllerTest {
         assertThat(paymentRepository.findById(payment.id!!).get().status).isEqualTo(PaymentStatus.PAID)
         await().atMost(Duration.ofSeconds(10)).untilAsserted {
             assertThat(membershipRepository.findById(membership.id!!).get().paid).isTrue()
+        }
+    }
+
+    @Test
+    fun `should assign member role when membership payment completes`() {
+        // given
+        val branch = persistedBranch()
+        val role = roleRepository.save(memberRole(branch).id(null).build())
+            .also { cleanUps += { roleRepository.deleteById(it.id!!) } }
+        val membership = persistedMembership(branch)
+        cleanUps += { userRoleRepository.deleteAll(userRoleRepository.findByRoleId(role.id!!)) }
+        val payment = persistedOpenPayment(Membership.PAYMENT_OWNER, membership.id!!)
+
+        // when
+        val result = mockMvc.perform(post("/payments/updatePayment").contentType(APPLICATION_FORM_URLENCODED).param("id", payment.providerPaymentId!!))
+
+        // then
+        result.andExpect(status().isOk)
+        await().atMost(Duration.ofSeconds(10)).untilAsserted {
+            assertThat(userRoleRepository.findByUserId(membership.userId)).extracting<Int> { it.roleId }.containsExactly(role.id)
         }
     }
 

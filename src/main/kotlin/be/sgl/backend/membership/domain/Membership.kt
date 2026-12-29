@@ -1,0 +1,36 @@
+package be.sgl.backend.membership.domain
+
+import be.sgl.backend.shared.persistence.Auditable
+import jakarta.persistence.*
+
+@Entity
+class Membership() : Auditable() {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    var id: Int? = null
+    var paid: Boolean = false
+    var price: Double = 0.0
+    @Column(name = "user_id")
+    var userId: Int = 0
+    @ManyToOne
+    lateinit var period: MembershipPeriod
+    @Column(name = "branch_id")
+    var branchId: Int = 0
+
+    constructor(userId: Int, period: MembershipPeriod, branchId: Int, price: Double) : this() {
+        this.userId = userId
+        this.period = period
+        this.branchId = branchId
+        this.price = price
+    }
+
+    fun getDescription() = "Lidgeld $period"
+
+    fun markPaid() = apply {
+        paid = true
+    }
+
+    companion object {
+        const val PAYMENT_OWNER = "MEMBERSHIP"
+    }
+}

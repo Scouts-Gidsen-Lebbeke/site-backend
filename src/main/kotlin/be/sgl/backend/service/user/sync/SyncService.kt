@@ -3,7 +3,9 @@ package be.sgl.backend.service.user.sync
 import be.sgl.backend.shared.alert.AlertCode
 import be.sgl.backend.shared.alert.AlertLogger
 import be.sgl.backend.dto.user.ExternalMember
-import be.sgl.backend.repository.membership.MembershipRepository
+import be.sgl.backend.membership.MembershipApi
+import be.sgl.backend.membership.MembershipSummary
+import be.sgl.backend.people.domain.User
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.exception.UserNotFoundException
 import be.sgl.backend.shared.util.ForExternalOrganization
@@ -19,7 +21,7 @@ class SyncService(
     private val createUserForExternalMember: CreateUserForExternalMember,
     private val fetchExternalMembersById: FetchExternalMembersById,
     private val fetchUsersWithExternalOpenRegistrations: FetchUsersWithExternalOpenRegistrations,
-    private val membershipRepository: MembershipRepository,
+    private val membershipApi: MembershipApi,
     private val checkForNewMemberId: CheckForNewMemberId,
     private val acceptExternalMembershipRequest: AcceptExternalMembershipRequest,
     private val removeAllExternalFunctions: RemoveAllExternalFunctions,
@@ -53,8 +55,7 @@ class SyncService(
         logger.info { "Syncing members..." }
         val externalMembers = fetchExternalMembersById.execute()
         val usersWithOpenRegistrations = fetchUsersWithExternalOpenRegistrations.execute()
-        membershipRepository.getCurrent().forEach { membership ->
-            val user = membership.user
+        currentMembers().forEach { (membership, user) ->
             sseEmitter.send(i18n("sync.members.check.membership", user.id, membership.id))
             if (user.username == null) {
                 sseEmitter.send(i18n("sync.members.check.external.request"))
@@ -109,8 +110,7 @@ class SyncService(
         val unsyncedMembers = mutableListOf<ExternalMember>()
         val externalMembers = fetchExternalMembersById.execute()
         val usersWithOpenRegistrations = fetchUsersWithExternalOpenRegistrations.execute()
-        membershipRepository.getCurrent().forEach { membership ->
-            val user = membership.user
+        currentMembers().forEach { (_, user) ->
             if (user.username == null) {
                 usersWithOpenRegistrations[user]?.let { requestId ->
                     unsyncedMembers += ExternalMember.fromUser(user, HasExternalOpenRegistration(requestId))
@@ -147,6 +147,12 @@ class SyncService(
             unsyncedMembers += externalMember.apply { syncState = HasNoActiveMembership() }
         }
         return unsyncedMembers
+    }
+
+    private fun currentMembers(): List<Pair<MembershipSummary, User>> {
+        val memberships = membershipApi.findCurrentMemberships()
+        val users = userRepository.findAllById(memberships.map { it.userId }.toSet()).associateBy { it.id!! }
+        return memberships.mapNotNull { membership -> users[membership.userId]?.let { membership to it } }
     }
 
     fun syncMemberWithExternalOpenRegistration(userId: Int, requestId: String): Boolean {

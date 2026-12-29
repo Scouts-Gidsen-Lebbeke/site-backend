@@ -4,11 +4,11 @@ import be.sgl.backend.shared.alert.AlertCode
 import be.sgl.backend.shared.alert.AlertLogger
 import be.sgl.backend.dto.user.ExternalMember
 import be.sgl.backend.dto.user.ExternalMemberTestMother.externalMember
-import be.sgl.backend.entity.PaymentTestMother.membership
+import be.sgl.backend.membership.MembershipApi
+import be.sgl.backend.membership.MembershipSummary
 import be.sgl.backend.people.domain.User
 import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.shared.exception.UserNotFoundException
-import be.sgl.backend.repository.membership.MembershipRepository
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.service.user.sync.CheckOutOfSyncExternalFunctions.OutOfSyncState
 import be.sgl.backend.shared.util.I18nUtil
@@ -43,7 +43,7 @@ class SyncServiceTest {
     @Mock
     lateinit var fetchUsersWithExternalOpenRegistrations: FetchUsersWithExternalOpenRegistrations
     @Mock
-    lateinit var membershipRepository: MembershipRepository
+    lateinit var membershipApi: MembershipApi
     @Mock
     lateinit var checkForNewMemberId: CheckForNewMemberId
     @Mock
@@ -67,7 +67,8 @@ class SyncServiceTest {
 
     private fun givenCurrentMembers(vararg users: User, openRegistrations: Map<User, String> = emptyMap()) {
         given(fetchUsersWithExternalOpenRegistrations.execute()).willReturn(openRegistrations)
-        given(membershipRepository.getCurrent()).willReturn(users.map { membership().user(it).build() }.toMutableList())
+        given(membershipApi.findCurrentMemberships()).willReturn(users.map { MembershipSummary(it.id!!, it.id!!, 1, 1) })
+        given(userRepository.findAllById(users.map { it.id!! }.toSet())).willReturn(users.toList())
     }
 
     private fun shouldHaveSent(message: String) {

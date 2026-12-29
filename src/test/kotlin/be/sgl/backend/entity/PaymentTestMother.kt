@@ -1,10 +1,5 @@
 package be.sgl.backend.entity
 
-import be.sgl.backend.organization.domain.Branch
-import be.sgl.backend.organization.domain.BranchTestMother
-import be.sgl.backend.entity.membership.Membership
-import be.sgl.backend.entity.membership.MembershipPeriod
-import be.sgl.backend.entity.membership.MembershipPeriodTestMother
 import be.sgl.backend.entity.registrable.Registrable
 import be.sgl.backend.entity.registrable.Registration
 import be.sgl.backend.entity.registrable.activity.Activity
@@ -22,8 +17,6 @@ object PaymentTestMother {
     fun activityRegistration() = ActivityRegistrationBuilder()
 
     fun eventRegistration() = EventRegistrationBuilder()
-
-    fun membership() = MembershipBuilder()
 
     abstract class PaymentBuilder<T : PaymentBuilder<T, R>, R : Purchase> {
         private var id: Int? = 1
@@ -190,40 +183,6 @@ object PaymentTestMother {
             registration.email = email
             registration.mobile = mobile
             return registration
-        }
-    }
-
-    class MembershipBuilder : PaymentBuilder<MembershipBuilder, Membership>() {
-
-        private var user = UserTestMother.user().build()
-        private var period = MembershipPeriodTestMother.membershipPeriod().build()
-        private var branch = BranchTestMother.branch().build()
-
-        fun user(user: User): MembershipBuilder {
-            this.user = user
-            return this
-        }
-
-        fun period(period: MembershipPeriod): MembershipBuilder {
-            this.period = period
-            return this
-        }
-
-        fun branch(branch: Branch): MembershipBuilder {
-            this.branch = branch
-            return this
-        }
-
-        override fun create() = Membership()
-
-        override fun self() = this
-
-        override fun build(): Membership {
-            val membership = super.build()
-            membership.user = user
-            membership.period = period
-            membership.branch = branch
-            return membership
         }
     }
 }
