@@ -9,6 +9,9 @@ import be.sgl.backend.entity.registrable.activity.ActivityRestrictionTestMother.
 import be.sgl.backend.payment.CheckoutRequest
 import be.sgl.backend.payment.PaymentApi
 import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.shared.security.UserLevelProvider
+import be.sgl.backend.people.UserApi
+import be.sgl.backend.people.UserDTO
 import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.shared.exception.ActivityNotFoundException
 import be.sgl.backend.shared.exception.ActivityRegistrationNotFoundException
@@ -66,6 +69,10 @@ class ActivityRegistrationServiceTest {
     lateinit var mailService: MailService
     @Mock
     lateinit var alertLogger: AlertLogger
+    @Mock
+    lateinit var userLevelProvider: UserLevelProvider
+    @Mock
+    lateinit var userApi: UserApi
     @Mock(answer = Answers.RETURNS_SELF)
     lateinit var mailBuilder: MailService.MailBuilder
     @InjectMocks
@@ -111,6 +118,21 @@ class ActivityRegistrationServiceTest {
 
             // then
             assertThat(result).isNull()
+        }
+
+        @Test
+        fun `should fill the user of the registration from the user api when fetching a registration`() {
+            // given
+            val registration = activityRegistration().paid().user(user).build()
+            val userDto = UserDTO.of(user, RoleLevel.STAFF)
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
+            given(userApi.findUserDtos(listOf(user.id!!))).willReturn(mapOf(user.id!! to userDto))
+
+            // when
+            val result = testee.getActivityRegistrationDTOById(1)
+
+            // then
+            assertThat(result!!.user).isEqualTo(userDto)
         }
 
         @Test
@@ -469,9 +491,10 @@ class ActivityRegistrationServiceTest {
         @Test
         fun `should let staff cancel the registration of another user`() {
             // given
-            val staff = user().id(3).username("staff").level(RoleLevel.STAFF).build()
+            val staff = user().id(3).username("staff").build()
             val registration = activityRegistration().paid().price(100.0).activity(openedActivity().build()).user(user).build()
             given(userRepository.findByUsername("staff")).willReturn(staff)
+            given(userLevelProvider.levelOf("staff")).willReturn(RoleLevel.STAFF)
             given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
             given(registrationRepository.save(registration)).willReturn(registration)
             given(paymentApi.refund(ActivityRegistration.PAYMENT_OWNER, registration.id!!)).willReturn(true)
@@ -500,9 +523,10 @@ class ActivityRegistrationServiceTest {
         @Test
         fun `should let staff cancel a registration of a non cancellable activity`() {
             // given
-            val staff = user().id(3).username("staff").level(RoleLevel.STAFF).build()
+            val staff = user().id(3).username("staff").build()
             val registration = activityRegistration().paid().price(100.0).activity(openedActivity().cancellable(false).build()).user(user).build()
             given(userRepository.findByUsername("staff")).willReturn(staff)
+            given(userLevelProvider.levelOf("staff")).willReturn(RoleLevel.STAFF)
             given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
             given(registrationRepository.save(registration)).willReturn(registration)
             given(paymentApi.refund(ActivityRegistration.PAYMENT_OWNER, registration.id!!)).willReturn(true)

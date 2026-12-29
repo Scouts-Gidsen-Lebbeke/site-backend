@@ -5,6 +5,7 @@ import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.config.CustomUserDetailsTestMother.userDetails
 import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.shared.security.UserLevelProvider
 import be.sgl.backend.shared.util.IntegrationTest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
@@ -20,6 +21,8 @@ class CheckForInitialRunInternalIntegrationTest {
     private lateinit var userRepository: UserRepository
     @Autowired
     private lateinit var roleRepository: RoleRepository
+    @Autowired
+    private lateinit var userLevelProvider: UserLevelProvider
     @Autowired
     private lateinit var userRoleRepository: UserRoleRepository
 
@@ -39,6 +42,6 @@ class CheckForInitialRunInternalIntegrationTest {
         val result = testee.execute(userDetails().username("first").build())
 
         // then
-        assertThat(result!!.level).isEqualTo(RoleLevel.ADMIN)
+        assertThat(userLevelProvider.levelOf(result!!.username!!)).isEqualTo(RoleLevel.ADMIN)
     }
 }

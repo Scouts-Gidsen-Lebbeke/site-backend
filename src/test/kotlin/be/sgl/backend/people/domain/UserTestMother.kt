@@ -2,7 +2,6 @@ package be.sgl.backend.people.domain
 
 import be.sgl.backend.shared.Sex
 import be.sgl.backend.shared.address.Address
-import be.sgl.backend.shared.security.RoleLevel
 import org.springframework.test.util.ReflectionTestUtils
 import java.time.LocalDate
 
@@ -29,7 +28,6 @@ object UserTestMother {
         private var hasReduction = false
         private var hasHandicap = false
         private val addresses = mutableListOf<Address>()
-        private var level = RoleLevel.GUEST
         private var staffData = StaffData()
         private var withoutStaffData = false
 
@@ -69,8 +67,6 @@ object UserTestMother {
 
         fun addresses(vararg addresses: Address) = apply { this.addresses.addAll(addresses) }
 
-        fun level(level: RoleLevel) = apply { this.level = level }
-
         fun staffData(staffData: StaffData) = apply { this.staffData = staffData }
 
         fun withoutStaffData() = apply { withoutStaffData = true }
@@ -95,7 +91,6 @@ object UserTestMother {
             user.hasReduction = hasReduction
             user.hasHandicap = hasHandicap
             user.addresses.addAll(addresses)
-            ReflectionTestUtils.setField(user, "levelOrdinal", level.ordinal)
             staffData.user = user
             user.staffData = staffData
             if (withoutStaffData) ReflectionTestUtils.setField(user, "staffData", null)

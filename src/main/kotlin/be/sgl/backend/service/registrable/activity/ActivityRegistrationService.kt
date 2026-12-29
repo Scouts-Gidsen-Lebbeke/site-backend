@@ -9,6 +9,8 @@ import be.sgl.backend.entity.registrable.activity.Activity
 import be.sgl.backend.entity.registrable.activity.ActivityRegistration
 import be.sgl.backend.entity.registrable.activity.ActivityRestriction
 import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.shared.security.UserLevelProvider
+import be.sgl.backend.people.UserApi
 import be.sgl.backend.repository.activity.ActivityRegistrationRepository
 import be.sgl.backend.repository.activity.ActivityRepository
 import be.sgl.backend.repository.activity.ActivityRestrictionRepository
@@ -40,33 +42,41 @@ class ActivityRegistrationService(
     private val removeRefundedActivityRegistration: RemoveRefundedActivityRegistration,
     private val paymentApi: PaymentApi,
     private val mailService: MailService,
-    private val alertLogger: AlertLogger
+    private val alertLogger: AlertLogger,
+    private val userLevelProvider: UserLevelProvider,
+    private val userApi: UserApi
 ) {
 
     private val logger = KotlinLogging.logger {}
 
+    private fun toDtos(registrations: List<ActivityRegistration>): List<ActivityRegistrationDTO> {
+        val users = userApi.findUserDtos(registrations.map { it.user.id!! }.distinct())
+        return registrations.map { ActivityRegistrationDTO.of(it, users.getValue(it.user.id!!)) }
+    }
+
     fun getAllRegistrationsForActivity(id: Int): List<ActivityRegistrationDTO> {
         logger.info { "Fetching all registrations for activity #$id" }
         val activity = getActivityById(id)
-        return registrationRepository.getPaidRegistrationsByActivity(activity).map(ActivityRegistrationDTO::of)
+        return toDtos(registrationRepository.getPaidRegistrationsByActivity(activity))
     }
 
     fun getAllRegistrationsForUser(username: String): List<ActivityRegistrationDTO> {
         logger.info { "Fetching all registrations for user $username" }
         val user = userRepository.findByUsername(username) ?: throw UserNotFoundException(username)
-        return registrationRepository.getByUser(user).map(ActivityRegistrationDTO::of)
+        return toDtos(registrationRepository.getByUser(user))
     }
 
     fun getActivityRegistrationDTOById(id: Int) : ActivityRegistrationDTO? {
         logger.info { "Fetching registration #$id" }
-        return registrationRepository.findById(id).map(ActivityRegistrationDTO::of).orElse(null)
+        return registrationRepository.findById(id).map { toDtos(listOf(it)).single() }.orElse(null)
     }
 
     fun getStatusForActivityAndUser(activityId: Int, username: String): ActivityRegistrationStatusDTO {
         logger.info { "Fetching status for activity $activityId and user $username" }
         val activity = getActivityById(activityId)
         val user = userRepository.findByUsername(username) ?: throw UserNotFoundException(username)
-        return ActivityRegistrationStatusDTO.of(checkRegistrationStatusForUser.execute(activity, user))
+        val status = checkRegistrationStatusForUser.execute(activity, user)
+        return ActivityRegistrationStatusDTO.of(status, status.currentRegistration?.let { toDtos(listOf(it)).single() })
     }
 
     fun createPaymentForActivity(id: Int, restrictionId: Int, username: String, additionalData: String?): String {
@@ -123,11 +133,12 @@ class ActivityRegistrationService(
     fun cancelRegistrationForUser(id: Int, username: String) {
         val user = userRepository.findByUsername(username) ?: throw UserNotFoundException(username)
         val registration = getRegistrationById(id)
-        if (registration.user.id != user.id && user.level < RoleLevel.STAFF) {
+        val level = userLevelProvider.levelOf(username) ?: RoleLevel.GUEST
+        if (registration.user.id != user.id && level < RoleLevel.STAFF) {
             logger.warn { "$username tried to cancel activity registration #$id of another user!" }
             throw ActivityRegistrationNotFoundException()
         }
-        if (user.level < RoleLevel.STAFF && !registration.subscribable.cancellable) {
+        if (level < RoleLevel.STAFF && !registration.subscribable.cancellable) {
             throw LocalizedException("registrable.registration.not.cancellable", registration.subscribable.name)
         }
         cancelRegistration(registration)

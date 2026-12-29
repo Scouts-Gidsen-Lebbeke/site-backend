@@ -1,10 +1,8 @@
 package be.sgl.backend.people.domain
 
 import be.sgl.backend.shared.Sex
-import be.sgl.backend.shared.security.RoleLevel
 import be.sgl.backend.shared.address.Address
 import jakarta.persistence.*
-import org.hibernate.annotations.Formula
 import java.io.Serializable
 import java.time.LocalDate
 import java.time.Period
@@ -47,12 +45,6 @@ class User : Serializable {
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
     val addresses: MutableList<Address> = mutableListOf()
-
-    // TODO: drop with the activity step; read levels from UserLevelProvider
-    @Formula("(select coalesce(max(r.level), 0) from user_role ur join role r on r.id = ur.role_id where ur.user_id = id)")
-    private var levelOrdinal: Int = 0
-    val level: RoleLevel
-        get() = RoleLevel.entries[levelOrdinal]
 
     @OneToOne(cascade = [CascadeType.ALL], mappedBy = "user")
     var staffData = StaffData(this)

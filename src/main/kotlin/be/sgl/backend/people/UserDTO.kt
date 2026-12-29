@@ -24,8 +24,8 @@ data class UserDTO(
     val hasHandicap: Boolean
 ) {
     companion object {
-        fun of(user: User): UserDTO {
-            return UserDTO(user.username, user.name, user.firstName, user.email, user.image, user.level, user.memberId,
+        fun of(user: User, level: RoleLevel): UserDTO {
+            return UserDTO(user.username, user.name, user.firstName, user.email, user.image, level, user.memberId,
                 user.birthdate, user.mobile, user.nis, user.accountNo, user.sex, user.hasReduction, user.hasHandicap)
         }
     }

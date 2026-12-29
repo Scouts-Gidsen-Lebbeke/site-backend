@@ -8,6 +8,8 @@ import be.sgl.backend.people.domain.SiblingRelation
 import be.sgl.backend.people.domain.SiblingRepository
 import be.sgl.backend.people.domain.User
 import be.sgl.backend.shared.Sex
+import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.shared.security.UserLevelProvider
 import be.sgl.backend.shared.address.AddressDTO
 import be.sgl.backend.shared.address.AddressTestMother.address
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -38,6 +40,8 @@ class UserApiImplTest {
     lateinit var siblingRepository: SiblingRepository
     @Mock
     lateinit var userDataProvider: UserDataProvider
+    @Mock
+    lateinit var userLevelProvider: UserLevelProvider
     @InjectMocks
     lateinit var testee: UserApiImpl
 
@@ -143,16 +147,31 @@ class UserApiImplTest {
     }
 
     @Test
-    fun `should key user dtos by id when finding several`() {
+    fun `should fill the level from the level provider when user dtos are requested`() {
         // given
         val user = user().id(1).username(USERNAME).build()
         given(userRepository.findAllById(listOf(1))).willReturn(listOf(user))
+        given(userLevelProvider.levelsOf(listOf(1))).willReturn(mapOf(1 to RoleLevel.STAFF))
 
         // when
         val result = testee.findUserDtos(listOf(1))
 
         // then
-        assertThat(result).containsExactlyEntriesOf(mapOf(1 to UserDTO.of(user)))
+        assertThat(result).containsExactlyEntriesOf(mapOf(1 to UserDTO.of(user, RoleLevel.STAFF)))
+    }
+
+    @Test
+    fun `should use guest level when the level provider has no level for a user`() {
+        // given
+        val user = user().id(1).username(USERNAME).build()
+        given(userRepository.findAllById(listOf(1))).willReturn(listOf(user))
+        given(userLevelProvider.levelsOf(listOf(1))).willReturn(emptyMap())
+
+        // when
+        val result = testee.findUserDtos(listOf(1))
+
+        // then
+        assertThat(result[1]!!.level).isEqualTo(RoleLevel.GUEST)
     }
 
     @Test

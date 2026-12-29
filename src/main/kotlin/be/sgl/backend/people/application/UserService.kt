@@ -4,7 +4,10 @@ import be.sgl.backend.shared.config.CustomUserDetails
 import be.sgl.backend.people.UserDTO
 import be.sgl.backend.shared.image.ImageService
 import be.sgl.backend.people.domain.SiblingRepository
+import be.sgl.backend.people.domain.User
 import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.shared.security.UserLevelProvider
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 import be.sgl.backend.shared.image.ImageService.ImageDirectory.PROFILE_PICTURE
@@ -17,11 +20,12 @@ class UserService(
     private val checkForInitialRun: CheckForInitialRun,
     private val userRepository: UserRepository,
     private val imageService: ImageService,
-    private val siblingRepository: SiblingRepository
+    private val siblingRepository: SiblingRepository,
+    private val userLevelProvider: UserLevelProvider
 ) {
 
     fun getProfile(username: String): UserDTO {
-        return UserDTO.of(userRepository.getByUsername(username))
+        return toDto(userRepository.getByUsername(username))
     }
 
     fun getUserWithDetails(userDetails: CustomUserDetails): UserDTO {
@@ -34,7 +38,7 @@ class UserService(
             userRepository.updateUsername(user.id!!, userDetails.username)
             user.username = userDetails.username
         }
-        return UserDTO.of(user)
+        return toDto(user)
     }
 
     fun uploadProfilePicture(username: String, image: MultipartFile): Path {
@@ -46,11 +50,21 @@ class UserService(
     }
 
     fun getByQuery(query: String): List<UserDTO> {
-        return userRepository.findByQuery(query).map(UserDTO::of)
+        return toDtos(userRepository.findByQuery(query))
     }
 
     fun getSiblings(username: String): List<UserDTO> {
         val user = userRepository.getByUsername(username)
-        return siblingRepository.getByUser(user).map { UserDTO.of(it.sibling) }
+        return toDtos(siblingRepository.getByUser(user).map { it.sibling })
+    }
+
+    private fun toDto(user: User): UserDTO {
+        val level = user.username?.let(userLevelProvider::levelOf) ?: userLevelProvider.levelsOf(listOf(user.id!!))[user.id]
+        return UserDTO.of(user, level ?: RoleLevel.GUEST)
+    }
+
+    private fun toDtos(users: List<User>): List<UserDTO> {
+        val levels = userLevelProvider.levelsOf(users.map { it.id!! })
+        return users.map { UserDTO.of(it, levels[it.id] ?: RoleLevel.GUEST) }
     }
 }

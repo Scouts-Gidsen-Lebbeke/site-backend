@@ -70,4 +70,21 @@ class AccessLevelProviderTest {
         // then
         assertThat(level).isEqualTo(RoleLevel.ADMIN)
     }
+
+    @Test
+    fun `should return the highest role level per user when levels of several users are requested`() {
+        // given
+        val memberRole = roleSummary().id(1).build()
+        val staffRole = staffRoleSummary(3).id(3).build()
+        given(accessApi.roleIdsOf(1)).willReturn(listOf(memberRole.id, staffRole.id))
+        given(accessApi.roleIdsOf(2)).willReturn(emptyList())
+        given(roleApi.findRoles(setOf(memberRole.id, staffRole.id))).willReturn(listOf(memberRole, staffRole))
+
+        // when
+        val levels = testee.levelsOf(listOf(1, 2))
+
+        // then
+        assertThat(levels[1]).isEqualTo(RoleLevel.STAFF)
+        assertThat(levels[2] ?: RoleLevel.GUEST).isEqualTo(RoleLevel.GUEST)
+    }
 }

@@ -9,6 +9,8 @@ import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.organization.web.BranchDTO
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.exception.UserNotFoundException
+import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.shared.security.UserLevelProvider
 import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -21,7 +23,8 @@ class UserRoleService(
     private val roleAssigner: RoleAssigner,
     private val accessApi: AccessApi,
     private val userRepository: UserRepository,
-    private val entityManager: EntityManager
+    private val entityManager: EntityManager,
+    private val userLevelProvider: UserLevelProvider
 ) {
 
     @Transactional
@@ -42,7 +45,7 @@ class UserRoleService(
         check(roleAssigner.startRole(user, role)) { "User already has this role!" }
         entityManager.flush()
         entityManager.refresh(user)
-        return UserRoleDTO.of(user, role)
+        return UserRoleDTO.of(user, userLevelProvider.levelsOf(listOf(user.id!!))[user.id] ?: RoleLevel.GUEST, role)
     }
 
     @Transactional
@@ -54,7 +57,9 @@ class UserRoleService(
 
     fun getUserRolesByRole(roleId: Int): List<UserRoleDTO> {
         val role = roleService.getRoleById(roleId)
-        return userRepository.findAllById(accessApi.userIdsWithRole(roleId)).map { UserRoleDTO.of(it, role) }
+        val users = userRepository.findAllById(accessApi.userIdsWithRole(roleId))
+        val levels = userLevelProvider.levelsOf(users.map { it.id!! })
+        return users.map { UserRoleDTO.of(it, levels[it.id] ?: RoleLevel.GUEST, role) }
     }
 
     fun getStaffBranch(username: String): BranchDTO? {

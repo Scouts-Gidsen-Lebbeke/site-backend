@@ -14,8 +14,8 @@ data class ActivityRegistrationStatusDTO(
     var medicalsUpToDate: Boolean = false
 ) {
     companion object {
-        fun of(status: ActivityRegistrationStatus): ActivityRegistrationStatusDTO {
-            return ActivityRegistrationStatusDTO(status.currentRegistration?.let(ActivityRegistrationDTO::of),
+        fun of(status: ActivityRegistrationStatus, currentRegistration: ActivityRegistrationDTO?): ActivityRegistrationStatusDTO {
+            return ActivityRegistrationStatusDTO(currentRegistration,
                 status.activeMembership, status.openOptions.map(ActivityRestrictionDTO::of).toMutableList(),
                 status.closedOptions.map(ActivityRestrictionDTO::of).toMutableList(), status.medicsDate,
                 status.medicalsUpToDate)

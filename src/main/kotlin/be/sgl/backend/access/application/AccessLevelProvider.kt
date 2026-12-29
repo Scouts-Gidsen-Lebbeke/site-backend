@@ -18,4 +18,10 @@ class AccessLevelProvider(
         val userId = userApi.findIdByUsername(username) ?: return null
         return roleApi.findRoles(accessApi.roleIdsOf(userId)).maxOfOrNull { it.level } ?: RoleLevel.GUEST
     }
+
+    override fun levelsOf(userIds: Collection<Int>): Map<Int, RoleLevel> {
+        val roleIdsByUser = userIds.distinct().associateWith(accessApi::roleIdsOf)
+        val levelByRole = roleApi.findRoles(roleIdsByUser.values.flatten().toSet()).associate { it.id to it.level }
+        return roleIdsByUser.mapValues { (_, roleIds) -> roleIds.mapNotNull(levelByRole::get).maxOrNull() ?: RoleLevel.GUEST }
+    }
 }

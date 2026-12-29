@@ -9,6 +9,9 @@ import be.sgl.backend.people.domain.SiblingRepository
 import be.sgl.backend.people.domain.StaffData
 import be.sgl.backend.people.domain.User
 import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.shared.security.UserLevelProvider
+import org.springframework.context.annotation.Lazy
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Propagation
@@ -19,7 +22,8 @@ import java.time.LocalDate
 class UserApiImpl(
     private val userRepository: UserRepository,
     private val siblingRepository: SiblingRepository,
-    private val userDataProvider: UserDataProvider
+    private val userDataProvider: UserDataProvider,
+    @Lazy private val userLevelProvider: UserLevelProvider
 ) : UserApi {
 
     override fun findIdByUsername(username: String): Int? {
@@ -42,7 +46,9 @@ class UserApiImpl(
 
     @Transactional(readOnly = true)
     override fun findUserDtos(userIds: Collection<Int>): Map<Int, UserDTO> {
-        return userRepository.findAllById(userIds).associate { it.id!! to UserDTO.of(it) }
+        val users = userRepository.findAllById(userIds)
+        val levels = userLevelProvider.levelsOf(users.map { it.id!! })
+        return users.associate { it.id!! to UserDTO.of(it, levels[it.id] ?: RoleLevel.GUEST) }
     }
 
     @Transactional(readOnly = true)

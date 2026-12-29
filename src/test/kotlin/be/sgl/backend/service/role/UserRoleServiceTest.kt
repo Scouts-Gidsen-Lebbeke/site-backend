@@ -10,6 +10,8 @@ import be.sgl.backend.organization.domain.RoleTestMother.adminRole
 import be.sgl.backend.organization.domain.RoleTestMother.staffRole
 import be.sgl.backend.organization.web.BranchDTO
 import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.shared.security.UserLevelProvider
 import be.sgl.backend.shared.exception.RoleNotFoundException
 import be.sgl.backend.shared.exception.UserNotFoundException
 import jakarta.persistence.EntityManager
@@ -42,6 +44,8 @@ class UserRoleServiceTest {
     lateinit var userRepository: UserRepository
     @Mock
     lateinit var entityManager: EntityManager
+    @Mock
+    lateinit var userLevelProvider: UserLevelProvider
     @InjectMocks
     lateinit var testee: UserRoleService
 
@@ -188,12 +192,14 @@ class UserRoleServiceTest {
             given(roleService.getRoleById(role.id!!)).willReturn(role)
             given(accessApi.userIdsWithRole(role.id!!)).willReturn(listOf(user.id!!))
             given(userRepository.findAllById(listOf(user.id!!))).willReturn(listOf(user))
+            given(userLevelProvider.levelsOf(listOf(user.id!!))).willReturn(mapOf(user.id!! to RoleLevel.STAFF))
 
             // when
             val result = testee.getUserRolesByRole(role.id!!)
 
             // then
             assertThat(result).extracting<String?> { it.user.username }.containsExactly(username)
+            assertThat(result.single().user.level).isEqualTo(RoleLevel.STAFF)
         }
 
         @Test

@@ -22,6 +22,7 @@ import be.sgl.backend.shared.alert.AlertLogger
 import be.sgl.backend.shared.exception.BranchNotFoundException
 import be.sgl.backend.shared.exception.MembershipNotFoundException
 import be.sgl.backend.shared.exception.UserNotFoundException
+import be.sgl.backend.shared.security.RoleLevel
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.argThatValue
 import be.sgl.backend.shared.util.eqValue
@@ -63,7 +64,7 @@ class MembershipServiceTest {
     private val userId = 4
     private val checkoutUrl = "https://checkout/url"
     private val branch = BranchSummary(7, "Kapoenen", "kapoenen.png")
-    private val userDto = UserDTO.of(user().id(userId).username(username).build())
+    private val userDto = UserDTO.of(user().id(userId).username(username).build(), RoleLevel.GUEST)
 
     private fun givenDtoLookups() {
         given(userApi.findUserDtos(setOf(userId))).willReturn(mapOf(userId to userDto))

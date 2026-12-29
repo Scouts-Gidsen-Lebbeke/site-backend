@@ -7,6 +7,8 @@ import be.sgl.backend.shared.exception.UserNotFoundException
 import be.sgl.backend.people.domain.SiblingRepository
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.image.ImageService
+import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.shared.security.UserLevelProvider
 import be.sgl.backend.shared.image.ImageService.ImageDirectory.PROFILE_PICTURE
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -35,6 +37,8 @@ class UserServiceTest {
     lateinit var imageService: ImageService
     @Mock
     lateinit var siblingRepository: SiblingRepository
+    @Mock
+    lateinit var userLevelProvider: UserLevelProvider
     @Mock
     lateinit var image: MultipartFile
     @InjectMocks
@@ -167,5 +171,62 @@ class UserServiceTest {
 
         // then
         assertThat(result).extracting("firstName").containsExactly("Sister")
+    }
+
+    @Test
+    fun `should return the level of the username when getting a profile`() {
+        // given
+        val user = user().username("jdoe").build()
+        given(userRepository.getByUsername("jdoe")).willReturn(user)
+        given(userLevelProvider.levelOf("jdoe")).willReturn(RoleLevel.STAFF)
+
+        // when
+        val result = testee.getProfile("jdoe")
+
+        // then
+        assertThat(result.level).isEqualTo(RoleLevel.STAFF)
+    }
+
+    @Test
+    fun `should return the level by id when the user has no username`() {
+        // given
+        val user = user().id(7).build().also { it.username = null }
+        given(userRepository.getByUsername("jdoe")).willReturn(user)
+        given(userLevelProvider.levelsOf(listOf(7))).willReturn(mapOf(7 to RoleLevel.ADMIN))
+
+        // when
+        val result = testee.getProfile("jdoe")
+
+        // then
+        assertThat(result.level).isEqualTo(RoleLevel.ADMIN)
+    }
+
+    @Test
+    fun `should return guest level when no level is known for the user`() {
+        // given
+        val user = user().username("jdoe").build()
+        given(userRepository.getByUsername("jdoe")).willReturn(user)
+
+        // when
+        val result = testee.getProfile("jdoe")
+
+        // then
+        assertThat(result.level).isEqualTo(RoleLevel.GUEST)
+    }
+
+    @Test
+    fun `should fill the levels of the siblings when getting siblings`() {
+        // given
+        val user = user().username("jdoe").build()
+        val sibling = user().id(2).firstName("Sister").build()
+        given(userRepository.getByUsername("jdoe")).willReturn(user)
+        given(siblingRepository.getByUser(user)).willReturn(listOf(siblingRelation().user(user).sibling(sibling).build()))
+        given(userLevelProvider.levelsOf(listOf(2))).willReturn(mapOf(2 to RoleLevel.STAFF))
+
+        // when
+        val result = testee.getSiblings("jdoe")
+
+        // then
+        assertThat(result).extracting("level").containsExactly(RoleLevel.STAFF)
     }
 }

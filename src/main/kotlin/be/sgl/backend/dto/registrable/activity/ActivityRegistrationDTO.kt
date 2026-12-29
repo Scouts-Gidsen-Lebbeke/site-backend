@@ -21,9 +21,9 @@ data class ActivityRegistrationDTO(
     val subscribable: ActivityBaseDTO
 ) {
     companion object {
-        fun of(registration: ActivityRegistration): ActivityRegistrationDTO {
+        fun of(registration: ActivityRegistration, user: UserDTO): ActivityRegistrationDTO {
             return ActivityRegistrationDTO(registration.id!!, registration.price, registration.paid,
-                registration.completed, registration.additionalData, UserDTO.of(registration.user),
+                registration.completed, registration.additionalData, user,
                 ActivityRestrictionDTO.of(registration.restriction), registration.start, registration.end,
                 registration.createdDate!!, ActivityBaseDTO.of(registration.subscribable))
         }
