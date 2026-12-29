@@ -3,8 +3,6 @@ package be.sgl.backend.groepsadmin.application
 import be.sgl.backend.access.ExternalRoleSync
 import be.sgl.backend.organization.RoleSummary
 import be.sgl.backend.people.UserApi
-import be.sgl.backend.service.user.sync.CreateExternalFunctions
-import be.sgl.backend.service.user.sync.EndExternalFunctions
 import be.sgl.backend.shared.util.ForExternalOrganization
 import mu.KotlinLogging
 import org.springframework.stereotype.Component

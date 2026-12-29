@@ -4,8 +4,6 @@ import be.sgl.backend.organization.RoleSummaryTestMother.memberRoleSummary
 import be.sgl.backend.organization.RoleSummaryTestMother.staffRoleSummary
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserProfileTestMother.userProfile
-import be.sgl.backend.service.user.sync.CreateExternalFunctions
-import be.sgl.backend.service.user.sync.EndExternalFunctions
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
