@@ -13,6 +13,9 @@ spring:
       ddl-auto: validate
   messages:
     fallback-to-system-locale: false
+  modulith:
+    events:
+      republish-outstanding-events-on-restart: true
   servlet:
     multipart:
       max-file-size: 5MB

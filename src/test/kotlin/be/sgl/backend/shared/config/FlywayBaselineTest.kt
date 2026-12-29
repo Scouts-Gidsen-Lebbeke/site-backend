@@ -38,10 +38,8 @@ class FlywayBaselineTest {
         val info = flyway.info()
 
         // then
-        assertThat(info.applied())
-            .singleElement()
-            .satisfies({ assertThat(it.type).isEqualTo(CoreMigrationType.SQL) })
-            .satisfies({ assertThat(it.version.version).isEqualTo(BASELINE_VERSION) })
+        assertThat(info.applied()).extracting<String> { it.version.version }.containsExactly("1", "2", "3")
+        assertThat(info.applied()).allSatisfy { assertThat(it.type).isEqualTo(CoreMigrationType.SQL) }
         assertThat(info.pending()).isEmpty()
     }
 
@@ -78,6 +76,7 @@ class FlywayBaselineTest {
         val testee = Flyway.configure()
             .dataSource(dataSource)
             .table(BASELINE_HISTORY)
+            .target(BASELINE_VERSION)
             .baselineOnMigrate(prod.bind("spring.flyway.baseline-on-migrate", Boolean::class.java).orElse(false) == true)
             .baselineVersion(prod.bind("spring.flyway.baseline-version", String::class.java).orElse(null) ?: "0")
             .load()
