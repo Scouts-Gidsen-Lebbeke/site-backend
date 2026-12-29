@@ -117,6 +117,50 @@ class PaymentBackfillMigrationTest {
     }
 
     @Test
+    fun `should backfill with fallback description when registration has no activity`() {
+        // given
+        val registration = seedActivityRegistration(null, paid = false, price = 5.0, paymentId = "tr_no_activity")
+
+        // when
+        migrate()
+
+        // then
+        val row = jdbc.queryForMap("select * from payment where provider_payment_id = 'tr_no_activity'")
+        assertThat(row["owner_id"]).isEqualTo(registration)
+        assertThat(row["description"]).isEqualTo("Activiteit")
+    }
+
+    @Test
+    fun `should backfill with fallback description when membership has no period`() {
+        // given
+        val membership = seedMembership(null, paid = true, price = 5.0, paymentId = "tr_no_period")
+
+        // when
+        migrate()
+
+        // then
+        val row = jdbc.queryForMap("select * from payment where provider_payment_id = 'tr_no_period'")
+        assertThat(row["owner_id"]).isEqualTo(membership)
+        assertThat(row["description"]).isEqualTo("Lidgeld")
+    }
+
+    @Test
+    fun `should backfill with fallback description when event has no name`() {
+        // given
+        val event = seedEvent(null)
+        val noEvent = seedEventRegistration(null, paid = false, price = 3.0, paymentId = "tr_no_event")
+        val unnamed = seedEventRegistration(event, paid = false, price = 3.0, paymentId = "tr_no_name")
+
+        // when
+        migrate()
+
+        // then
+        val descriptions = jdbc.queryForList("select description from payment where owner_type = 'EVENT_REGISTRATION'", String::class.java)
+        assertThat(descriptions).containsExactly("Evenement", "Evenement")
+        assertThat(jdbc.queryForObject("select count(*) from payment where owner_id in ($noEvent, $unnamed)", Int::class.java)).isEqualTo(2)
+    }
+
+    @Test
     fun `should fail when two registrations share a provider id`() {
         // given
         val activity = seedActivity("Weekend")
@@ -150,7 +194,7 @@ class PaymentBackfillMigrationTest {
     private fun seedPeriod(start: String, end: String) =
         insert("membership_period", "version, start, end, price, reduction_factor, sibling_reduction", 0, start, end, 10.0, 3.0, 0.0)
 
-    private fun seedMembership(period: Int, paid: Boolean, price: Double, paymentId: String?) = insert(
+    private fun seedMembership(period: Int?, paid: Boolean, price: Double, paymentId: String?) = insert(
         "membership",
         "created_by, created_date, last_modified_by, last_modified_date, version, paid, payment_id, price, period_id",
         "seed", "2025-09-02 10:00:00", "editor", "2025-09-03 11:00:00", 3, paid, paymentId, price, period
@@ -162,18 +206,18 @@ class PaymentBackfillMigrationTest {
         0, name, 0.0, false, false, false, false, 3.0, 0.0
     )
 
-    private fun seedEvent(name: String) = insert(
+    private fun seedEvent(name: String?) = insert(
         "event",
         "version, name, price, cancellable, cancelled, send_complete_confirmation, send_confirmation, needs_mobile",
         0, name, 0.0, false, false, false, false, false
     )
 
-    private fun seedActivityRegistration(activity: Int, paid: Boolean, price: Double, paymentId: String?) = insert(
+    private fun seedActivityRegistration(activity: Int?, paid: Boolean, price: Double, paymentId: String?) = insert(
         "activity_registration", "version, paid, payment_id, price, completed, subscribable_id",
         0, paid, paymentId, price, false, activity
     )
 
-    private fun seedEventRegistration(event: Int, paid: Boolean, price: Double, paymentId: String?) = insert(
+    private fun seedEventRegistration(event: Int?, paid: Boolean, price: Double, paymentId: String?) = insert(
         "event_registration", "version, paid, payment_id, price, completed, subscribable_id",
         0, paid, paymentId, price, false, event
     )

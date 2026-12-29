@@ -29,11 +29,12 @@ select m.created_by,
        'MEMBERSHIP',
        m.id,
        m.price,
-       concat('Lidgeld ', date_format(p.start, '%d/%m/%Y'), ' - ', date_format(p.end, '%d/%m/%Y')),
+       if(p.start is null or p.end is null, 'Lidgeld',
+          concat('Lidgeld ', date_format(p.start, '%d/%m/%Y'), ' - ', date_format(p.end, '%d/%m/%Y'))),
        m.payment_id,
        if(m.paid, 'PAID', 'OPEN')
 from membership m
-         join membership_period p on p.id = m.period_id
+         left join membership_period p on p.id = m.period_id
 where m.payment_id is not null;
 
 insert into payment (created_by, created_date, last_modified_by, last_modified_date, version, owner_type, owner_id,
@@ -46,11 +47,11 @@ select r.created_by,
        'ACTIVITY_REGISTRATION',
        r.id,
        r.price,
-       a.name,
+       coalesce(a.name, 'Activiteit'),
        r.payment_id,
        if(r.paid, 'PAID', 'OPEN')
 from activity_registration r
-         join activity a on a.id = r.subscribable_id
+         left join activity a on a.id = r.subscribable_id
 where r.payment_id is not null;
 
 insert into payment (created_by, created_date, last_modified_by, last_modified_date, version, owner_type, owner_id,
@@ -63,9 +64,9 @@ select r.created_by,
        'EVENT_REGISTRATION',
        r.id,
        r.price,
-       e.name,
+       coalesce(e.name, 'Evenement'),
        r.payment_id,
        if(r.paid, 'PAID', 'OPEN')
 from event_registration r
-         join event e on e.id = r.subscribable_id
+         left join event e on e.id = r.subscribable_id
 where r.payment_id is not null;
