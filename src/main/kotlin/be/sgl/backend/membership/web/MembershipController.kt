@@ -156,15 +156,15 @@ class MembershipController(
     @OnlyAuthenticated
     @Operation(
         summary = "Generate the membership certificate",
-        description = "Returns a pdf with a membership certificate for the membership identified with the given id.",
+        description = "Returns a pdf with a membership certificate for the membership identified with the given id. Only available to the member and staff.",
         responses = [
             ApiResponse(responseCode = "200", description = "Ok", content = [Content(mediaType = APPLICATION_PDF_VALUE)]),
             ApiResponse(responseCode = "400", description = "Membership isn't paid", content = [Content(mediaType = APPLICATION_JSON_VALUE, schema = Schema(implementation = ApiErrorResponse::class))]),
             ApiResponse(responseCode = "404", description = "Invalid id", content = [Content(mediaType = APPLICATION_JSON_VALUE, schema = Schema(implementation = ApiErrorResponse::class))])
         ]
     )
-    fun getCertificateForMembership(@PathVariable id: Int): ResponseEntity<ByteArray> {
-        val form = membershipService.getCertificateForMembership(id)
+    fun getCertificateForMembership(@PathVariable id: Int, @AuthenticationPrincipal userDetails: CustomUserDetails): ResponseEntity<ByteArray> {
+        val form = membershipService.getCertificateForMembership(id, userDetails.username)
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"form.pdf\"")
             .contentType(MediaType.APPLICATION_PDF)

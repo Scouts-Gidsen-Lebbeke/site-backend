@@ -12,12 +12,16 @@ import be.sgl.backend.organization.domain.BranchTestMother.branch
 import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.people.domain.UserTestMother.user
+import be.sgl.backend.shared.config.CustomUserDetailsTestMother.userDetails
 import be.sgl.backend.shared.util.IntegrationTest
 import be.sgl.backend.shared.util.PersistedUsers
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user as loggedInAs
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
@@ -130,7 +134,23 @@ class ActivityRegistrationControllerTest {
         result.andExpect(status().isForbidden)
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["certificate", "payment"])
+    fun `should hide the registration when it belongs to another user`(resource: String) {
+        // given
+        val registration = persistedRegistration()
+        val otherUser = userRepository.save(user().id(null).username(OTHER_MEMBER).build())
+        cleanUps += { userRepository.deleteById(otherUser.id!!) }
+
+        // when
+        val result = mockMvc.perform(get("/activities/registrations/${registration.id}/$resource").with(loggedInAs(userDetails().username(OTHER_MEMBER).build())))
+
+        // then
+        result.andExpect(status().isNotFound)
+    }
+
     companion object {
+        private const val OTHER_MEMBER = "other-activity-member"
         private const val STAFF = "registration-staff"
         private const val MEMBER = "activity-member"
         private const val PRICE = 35.0

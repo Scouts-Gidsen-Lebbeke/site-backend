@@ -18,6 +18,8 @@ import be.sgl.backend.shared.alert.AlertLogger
 import be.sgl.backend.shared.exception.BranchNotFoundException
 import be.sgl.backend.shared.exception.MembershipNotFoundException
 import be.sgl.backend.shared.exception.UserNotFoundException
+import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.shared.security.UserLevelProvider
 import jakarta.transaction.Transactional
 import mu.KotlinLogging
 import org.springframework.stereotype.Service
@@ -32,7 +34,8 @@ class MembershipService(
     private val alertLogger: AlertLogger,
     private val validateAndCreateMembership: ValidateAndCreateMembership,
     private val createCertificateForMembership: CreateCertificateForMembership,
-    private val paymentApi: PaymentApi
+    private val paymentApi: PaymentApi,
+    private val userLevelProvider: UserLevelProvider
 ) {
 
     private val logger = KotlinLogging.logger {}
@@ -121,13 +124,22 @@ class MembershipService(
         return checkoutUrl
     }
 
-    fun getCertificateForMembership(id: Int): ByteArray {
-        val membership = getMembershipById(id)
+    fun getCertificateForMembership(id: Int, username: String): ByteArray {
+        val membership = getMembershipForOwnerOrStaff(id, username)
         return createCertificateForMembership.execute(membership)
     }
 
-    private fun getMembershipById(id: Int): Membership {
-        return membershipRepository.findById(id).orElseThrow { MembershipNotFoundException() }
+    private fun getMembershipForOwnerOrStaff(id: Int, username: String): Membership {
+        val membership = membershipRepository.findById(id).orElseThrow { MembershipNotFoundException() }
+        if (membership.userId != userApi.findIdByUsername(username) && !isStaff(username)) {
+            logger.warn { "$username tried to access membership #$id of another user!" }
+            throw MembershipNotFoundException()
+        }
+        return membership
+    }
+
+    private fun isStaff(username: String): Boolean {
+        return (userLevelProvider.levelOf(username) ?: RoleLevel.GUEST) >= RoleLevel.STAFF
     }
 
     private fun toDto(membership: Membership): MembershipDTO {

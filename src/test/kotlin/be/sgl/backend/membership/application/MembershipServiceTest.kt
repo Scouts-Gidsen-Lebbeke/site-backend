@@ -24,6 +24,7 @@ import be.sgl.backend.shared.exception.BranchNotFoundException
 import be.sgl.backend.shared.exception.MembershipNotFoundException
 import be.sgl.backend.shared.exception.UserNotFoundException
 import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.shared.security.UserLevelProvider
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.argThatValue
 import be.sgl.backend.shared.util.eqValue
@@ -58,6 +59,8 @@ class MembershipServiceTest {
     lateinit var createCertificateForMembership: CreateCertificateForMembership
     @Mock
     lateinit var paymentApi: PaymentApi
+    @Mock
+    lateinit var userLevelProvider: UserLevelProvider
     @InjectMocks
     lateinit var testee: MembershipService
 
@@ -387,7 +390,7 @@ class MembershipServiceTest {
             given(membershipRepository.findById(1)).willReturn(Optional.empty())
 
             // when / then
-            assertThatThrownBy { testee.getCertificateForMembership(1) }
+            assertThatThrownBy { testee.getCertificateForMembership(1, username) }
                 .isInstanceOf(MembershipNotFoundException::class.java)
             then(createCertificateForMembership).shouldHaveNoInteractions()
         }
@@ -395,20 +398,59 @@ class MembershipServiceTest {
         @Test
         fun `should create the certificate when the membership exists`() {
             // given
-            val membership = membership().paid(true).build()
+            val membership = membership().userId(userId).paid(true).build()
+            given(userApi.findIdByUsername(username)).willReturn(userId)
             val certificate = byteArrayOf(1, 2, 3)
             given(membershipRepository.findById(1)).willReturn(Optional.of(membership))
             given(createCertificateForMembership.execute(membership)).willReturn(certificate)
 
             // when
-            val result = testee.getCertificateForMembership(1)
+            val result = testee.getCertificateForMembership(1, username)
 
             // then
             assertThat(result).isEqualTo(certificate)
         }
     }
 
+    @Nested
+    inner class CertificateOfAnotherUser {
+
+        private val membership = membership().userId(userId).paid(true).build()
+
+        private fun givenAnotherUser(level: RoleLevel?) {
+            given(membershipRepository.findById(1)).willReturn(Optional.of(membership))
+            given(userApi.findIdByUsername(OTHER)).willReturn(userId + 1)
+            given(userLevelProvider.levelOf(OTHER)).willReturn(level)
+        }
+
+        @Test
+        fun `should create the certificate when staff asks for it`() {
+            // given
+            val certificate = byteArrayOf(1, 2, 3)
+            givenAnotherUser(RoleLevel.STAFF)
+            given(createCertificateForMembership.execute(membership)).willReturn(certificate)
+
+            // when
+            val result = testee.getCertificateForMembership(1, OTHER)
+
+            // then
+            assertThat(result).isEqualTo(certificate)
+        }
+
+        @Test
+        fun `should hide the certificate when the user has no level`() {
+            // given
+            givenAnotherUser(null)
+
+            // when / then
+            assertThatThrownBy { testee.getCertificateForMembership(1, OTHER) }
+                .isInstanceOf(MembershipNotFoundException::class.java)
+            then(createCertificateForMembership).shouldHaveNoInteractions()
+        }
+    }
+
     companion object {
+        private const val OTHER = "other"
         private const val PRICE = 42.0
         private const val UNKNOWN_TOKEN = "unknown-token"
     }

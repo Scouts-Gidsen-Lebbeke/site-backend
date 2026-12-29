@@ -11,6 +11,7 @@
 * `b.s.b.o.BranchApi` (in Organization)
 * `b.s.b.s.alert.AlertLogger` (in Shared)
 * `b.s.b.p.PaymentApi` (in Payment)
+* `b.s.b.s.security.UserLevelProvider` (in Shared)
 |Events listened to
 |* `b.s.b.p.PaymentCompleted` (async) 
 * `b.s.b.p.PaymentCanceled` (async) 

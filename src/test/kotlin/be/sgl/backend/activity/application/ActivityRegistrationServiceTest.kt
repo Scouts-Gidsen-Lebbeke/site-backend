@@ -24,6 +24,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.shared.security.UserLevelProvider
 import org.mockito.BDDMockito.given
 import org.mockito.BDDMockito.then
 import org.mockito.Mock
@@ -46,12 +48,14 @@ class ActivityRegistrationServiceTest {
     lateinit var userApi: UserApi
     @Mock
     lateinit var branchApi: BranchApi
+    @Mock
+    lateinit var userLevelProvider: UserLevelProvider
     lateinit var testee: ActivityRegistrationService
 
     @BeforeEach
     fun setUp() {
         testee = ActivityRegistrationService(registrationRepository, activityRepository, checkRegistrationStatusForUser,
-            createCertificateForActivityRegistration, ActivityDtoAssembler(userApi, branchApi), paymentApi, userApi)
+            createCertificateForActivityRegistration, ActivityDtoAssembler(userApi, branchApi), paymentApi, userApi, userLevelProvider)
     }
 
     private val now = LocalDateTime.now()
@@ -146,13 +150,14 @@ class ActivityRegistrationServiceTest {
         @Test
         fun `should delegate certificate creation for the registration`() {
             // given
-            val registration = activityRegistration().build()
+            val registration = activityRegistration().userId(user.id).build()
+            given(userApi.findIdByUsername(OWNER)).willReturn(user.id)
             val certificate = byteArrayOf(1, 2, 3)
             given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
             given(createCertificateForActivityRegistration.execute(registration)).willReturn(certificate)
 
             // when
-            val result = testee.getCertificateForRegistration(1)
+            val result = testee.getCertificateForRegistration(1, OWNER)
 
             // then
             assertThat(result).isEqualTo(certificate)
@@ -164,9 +169,57 @@ class ActivityRegistrationServiceTest {
             given(registrationRepository.findById(1)).willReturn(Optional.empty())
 
             // when / then
-            assertThatThrownBy { testee.getCertificateForRegistration(1) }
+            assertThatThrownBy { testee.getCertificateForRegistration(1, OWNER) }
                 .isInstanceOf(ActivityRegistrationNotFoundException::class.java)
                 .hasMessage("Activity registration not found")
+        }
+    }
+
+    @Nested
+    inner class AccessByAnotherUser {
+
+        private val registration = activityRegistration().userId(user.id).build()
+
+        private fun givenAnotherUser(level: RoleLevel?) {
+            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
+            given(userApi.findIdByUsername(OTHER)).willReturn(user.id + 1)
+            given(userLevelProvider.levelOf(OTHER)).willReturn(level)
+        }
+
+        @Test
+        fun `should create the certificate when staff asks for it`() {
+            // given
+            val certificate = byteArrayOf(1, 2, 3)
+            givenAnotherUser(RoleLevel.STAFF)
+            given(createCertificateForActivityRegistration.execute(registration)).willReturn(certificate)
+
+            // when
+            val result = testee.getCertificateForRegistration(1, OTHER)
+
+            // then
+            assertThat(result).isEqualTo(certificate)
+        }
+
+        @Test
+        fun `should hide the certificate when the user is not staff`() {
+            // given
+            givenAnotherUser(RoleLevel.GUEST)
+
+            // when / then
+            assertThatThrownBy { testee.getCertificateForRegistration(1, OTHER) }
+                .isInstanceOf(ActivityRegistrationNotFoundException::class.java)
+            then(createCertificateForActivityRegistration).shouldHaveNoInteractions()
+        }
+
+        @Test
+        fun `should hide the payment url when the user has no level`() {
+            // given
+            givenAnotherUser(null)
+
+            // when / then
+            assertThatThrownBy { testee.getPaymentForRegistration(1, OTHER) }
+                .isInstanceOf(ActivityRegistrationNotFoundException::class.java)
+            then(paymentApi).shouldHaveNoInteractions()
         }
     }
 
@@ -176,10 +229,11 @@ class ActivityRegistrationServiceTest {
         @Test
         fun `should fail when the registration is already paid`() {
             // given
-            given(registrationRepository.findById(1)).willReturn(Optional.of(activityRegistration().paid().build()))
+            given(registrationRepository.findById(1)).willReturn(Optional.of(activityRegistration().userId(user.id).paid().build()))
+            given(userApi.findIdByUsername(OWNER)).willReturn(user.id)
 
             // when / then
-            assertThatThrownBy { testee.getPaymentForRegistration(1) }
+            assertThatThrownBy { testee.getPaymentForRegistration(1, OWNER) }
                 .isInstanceOf(IllegalStateException::class.java)
                 .hasMessage("This activity is already paid!")
         }
@@ -187,12 +241,13 @@ class ActivityRegistrationServiceTest {
         @Test
         fun `should return the existing checkout url when the registration is not paid`() {
             // given
-            val registration = activityRegistration().paid(false).build()
+            val registration = activityRegistration().userId(user.id).paid(false).build()
+            given(userApi.findIdByUsername(OWNER)).willReturn(user.id)
             given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
             given(paymentApi.checkoutUrlOf(ActivityRegistration.PAYMENT_OWNER, registration.id!!)).willReturn("https://mollie/checkout")
 
             // when
-            val url = testee.getPaymentForRegistration(1)
+            val url = testee.getPaymentForRegistration(1, OWNER)
 
             // then
             assertThat(url).isEqualTo("https://mollie/checkout")
@@ -200,6 +255,8 @@ class ActivityRegistrationServiceTest {
     }
 
     companion object {
+        private const val OWNER = "member"
+        private const val OTHER = "other"
         private const val PRICE = 42.0
         private const val UNKNOWN_TOKEN = "unknown-token"
     }

@@ -14,12 +14,14 @@ import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.people.domain.User
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.people.domain.UserTestMother.user
+import be.sgl.backend.shared.config.CustomUserDetailsTestMother.userDetails
 import be.sgl.backend.shared.util.IntegrationTest
 import be.sgl.backend.shared.util.PersistedUsers
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user as loggedInAs
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
@@ -142,6 +144,19 @@ class MembershipControllerTest {
 
         // then
         result.andExpect(status().isForbidden)
+    }
+
+    @Test
+    fun `should hide the certificate when the membership belongs to another user`() {
+        // given
+        users.withoutRoles(MEMBER)
+        val membership = persistedMembership(persistedPeriod(), persistedBranch("Kapoenen"), persistedMember("certificate-owner"))
+
+        // when
+        val result = mockMvc.perform(get("/memberships/${membership.id}/certificate").with(loggedInAs(userDetails().username(MEMBER).build())))
+
+        // then
+        result.andExpect(status().isNotFound)
     }
 
     companion object {

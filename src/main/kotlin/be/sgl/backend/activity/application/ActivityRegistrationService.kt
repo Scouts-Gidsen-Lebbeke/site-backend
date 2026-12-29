@@ -11,6 +11,8 @@ import be.sgl.backend.people.UserApi
 import be.sgl.backend.shared.exception.ActivityNotFoundException
 import be.sgl.backend.shared.exception.ActivityRegistrationNotFoundException
 import be.sgl.backend.shared.exception.UserNotFoundException
+import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.shared.security.UserLevelProvider
 import mu.KotlinLogging
 import org.springframework.stereotype.Service
 
@@ -22,7 +24,8 @@ class ActivityRegistrationService(
     private val createCertificateForActivityRegistration: CreateCertificateForActivityRegistration,
     private val activityDtoAssembler: ActivityDtoAssembler,
     private val paymentApi: PaymentApi,
-    private val userApi: UserApi
+    private val userApi: UserApi,
+    private val userLevelProvider: UserLevelProvider
 ) {
 
     private val logger = KotlinLogging.logger {}
@@ -51,17 +54,26 @@ class ActivityRegistrationService(
         return activityDtoAssembler.toStatusDto(checkRegistrationStatusForUser.execute(activity, user))
     }
 
-    fun getCertificateForRegistration(id: Int): ByteArray {
-        return createCertificateForActivityRegistration.execute(getRegistrationById(id))
+    fun getCertificateForRegistration(id: Int, username: String): ByteArray {
+        return createCertificateForActivityRegistration.execute(getRegistrationForOwnerOrStaff(id, username))
     }
 
-    fun getPaymentForRegistration(id: Int): String {
-        val registration = getRegistrationById(id)
+    fun getPaymentForRegistration(id: Int, username: String): String {
+        val registration = getRegistrationForOwnerOrStaff(id, username)
         check(!registration.paid) { "This activity is already paid!" }
         return paymentApi.checkoutUrlOf(ActivityRegistration.PAYMENT_OWNER, registration.id!!)
     }
 
-    private fun getRegistrationById(id: Int): ActivityRegistration {
-        return registrationRepository.findById(id).orElseThrow { ActivityRegistrationNotFoundException() }
+    private fun getRegistrationForOwnerOrStaff(id: Int, username: String): ActivityRegistration {
+        val registration = registrationRepository.findById(id).orElseThrow { ActivityRegistrationNotFoundException() }
+        if (registration.userId != userApi.findIdByUsername(username) && !isStaff(username)) {
+            logger.warn { "$username tried to access activity registration #$id of another user!" }
+            throw ActivityRegistrationNotFoundException()
+        }
+        return registration
+    }
+
+    private fun isStaff(username: String): Boolean {
+        return (userLevelProvider.levelOf(username) ?: RoleLevel.GUEST) >= RoleLevel.STAFF
     }
 }

@@ -174,15 +174,15 @@ class ActivityRegistrationController(
     @OnlyAuthenticated
     @Operation(
         summary = "Generate the participation certificate",
-        description = "Returns a pdf with a participation certificate for the completed registration identified with the given id.",
+        description = "Returns a pdf with a participation certificate for the completed registration identified with the given id. Only available to the member and staff.",
         responses = [
             ApiResponse(responseCode = "200", description = "Ok", content = [Content(mediaType = APPLICATION_PDF_VALUE)]),
             ApiResponse(responseCode = "400", description = "Registration isn't completed", content = [Content(mediaType = APPLICATION_JSON_VALUE, schema = Schema(implementation = ApiErrorResponse::class))]),
             ApiResponse(responseCode = "404", description = "Invalid id", content = [Content(mediaType = APPLICATION_JSON_VALUE, schema = Schema(implementation = ApiErrorResponse::class))])
         ]
     )
-    fun getCertificateForRegistration(@PathVariable registrationId: Int): ResponseEntity<ByteArray> {
-        val form = registrationService.getCertificateForRegistration(registrationId)
+    fun getCertificateForRegistration(@PathVariable registrationId: Int, @AuthenticationPrincipal userDetails: CustomUserDetails): ResponseEntity<ByteArray> {
+        val form = registrationService.getCertificateForRegistration(registrationId, userDetails.username)
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"form.pdf\"")
             .contentType(MediaType.APPLICATION_PDF)
@@ -193,14 +193,14 @@ class ActivityRegistrationController(
     @OnlyAuthenticated
     @Operation(
         summary = "Get the payment url for this activity",
-        description = "Returns the payment url for the open registration identified with the given id.",
+        description = "Returns the payment url for the open registration identified with the given id. Only available to the member and staff.",
         responses = [
             ApiResponse(responseCode = "200", description = "Ok", content = [Content(mediaType = APPLICATION_PDF_VALUE)]),
             ApiResponse(responseCode = "400", description = "Registration is already paid", content = [Content(mediaType = APPLICATION_JSON_VALUE, schema = Schema(implementation = ApiErrorResponse::class))]),
             ApiResponse(responseCode = "404", description = "Invalid id", content = [Content(mediaType = APPLICATION_JSON_VALUE, schema = Schema(implementation = ApiErrorResponse::class))])
         ]
     )
-    fun getPaymentUrlForRegistration(@PathVariable registrationId: Int): ResponseEntity<PaymentUrl> {
-        return ResponseEntity.ok(PaymentUrl(registrationService.getPaymentForRegistration(registrationId)))
+    fun getPaymentUrlForRegistration(@PathVariable registrationId: Int, @AuthenticationPrincipal userDetails: CustomUserDetails): ResponseEntity<PaymentUrl> {
+        return ResponseEntity.ok(PaymentUrl(registrationService.getPaymentForRegistration(registrationId, userDetails.username)))
     }
 }
