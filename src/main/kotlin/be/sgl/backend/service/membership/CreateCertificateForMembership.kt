@@ -1,21 +1,19 @@
 package be.sgl.backend.service.membership
 
 import be.sgl.backend.entity.membership.Membership
-import be.sgl.backend.service.organization.GetRepresentativeForOwner
-import be.sgl.backend.organization.application.OrganizationProvider
+import be.sgl.backend.organization.OrganizationApi
 import be.sgl.backend.shared.util.*
 import java.time.LocalDate
 
 @Usecase
 class CreateCertificateForMembership(
-    private val organizationProvider: OrganizationProvider,
-    private val getRepresentativeForOwner: GetRepresentativeForOwner
+    private val organizationApi: OrganizationApi
 ) {
 
     fun execute(membership: Membership): ByteArray {
         check(membership.paid) { "A certificate can only be generated for a paid membership!" }
-        val owner = organizationProvider.getOwner()
-        val representative = getRepresentativeForOwner.execute()
+        val owner = organizationApi.owner()
+        val representative = organizationApi.representative()
         val formData = mapOf(
             "name" to membership.user.name,
             "first_name" to membership.user.firstName,
@@ -27,9 +25,9 @@ class CreateCertificateForMembership(
             "payment_date" to membership.createdDate?.belgian(),
             "organization_name" to owner.name,
             "organization_address" to owner.address,
-            "organization_email" to owner.getEmail(),
+            "organization_email" to owner.email,
             "signature_date" to LocalDate.now().belgian(),
-            "signatory" to representative.user.getFullName(),
+            "signatory" to representative.fullName,
             "id" to "${membership.period.id}-#${membership.id}".base64Encoded()
         )
         return fillForm("forms/membership.pdf", formData, StampSpecs(representative.signature))

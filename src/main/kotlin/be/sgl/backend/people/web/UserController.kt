@@ -5,7 +5,7 @@ import be.sgl.backend.shared.security.OnlyAdmin
 import be.sgl.backend.shared.security.OnlyAuthenticated
 import be.sgl.backend.shared.security.OnlyStaff
 import be.sgl.backend.shared.image.RemoteFile
-import be.sgl.backend.people.web.UserDTO
+import be.sgl.backend.people.UserDTO
 import be.sgl.backend.people.application.UserService
 import io.github.wimdeblauwe.errorhandlingspringbootstarter.ApiErrorResponse
 import io.swagger.v3.oas.annotations.Operation

@@ -1,6 +1,22 @@
 package be.sgl.backend.people.application
 
+import be.sgl.backend.people.NewUserRegistration
 import be.sgl.backend.people.StaffMember
+import be.sgl.backend.people.UserDTO
+import be.sgl.backend.people.UserSummary
+import be.sgl.backend.people.domain.SiblingRelation
+import be.sgl.backend.people.domain.SiblingRepository
+import be.sgl.backend.people.domain.User
+import be.sgl.backend.shared.Sex
+import be.sgl.backend.shared.address.AddressDTO
+import be.sgl.backend.shared.address.AddressTestMother.address
+import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.mockito.BDDMockito.never
+import be.sgl.backend.shared.util.anyValue
+import be.sgl.backend.shared.util.argumentCaptor
+import be.sgl.backend.shared.util.captureValue
+import java.time.LocalDate
+import java.util.Optional
 import be.sgl.backend.people.domain.StaffDataTestMother.staffData
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.people.domain.UserTestMother.user
@@ -18,6 +34,10 @@ class UserApiImplTest {
 
     @Mock
     lateinit var userRepository: UserRepository
+    @Mock
+    lateinit var siblingRepository: SiblingRepository
+    @Mock
+    lateinit var userDataProvider: UserDataProvider
     @InjectMocks
     lateinit var testee: UserApiImpl
 
@@ -77,6 +97,189 @@ class UserApiImplTest {
 
         // then
         assertThat(result).extracting("firstName").containsExactly(staff.firstName)
+    }
+
+    @Test
+    fun `should map summary with full name and home address`() {
+        // given
+        val home = address().street("Kerkstraat").postalAddress().build()
+        val user = user().id(3).username(USERNAME).name("Doe").firstName("John").sex(Sex.MALE)
+            .birthdate(LocalDate.of(2015, 6, 1)).ageDeviation(1).hasReduction().nis("15060112383").customerId("cust")
+            .addresses(address().build(), home).build()
+        given(userRepository.findById(3)).willReturn(Optional.of(user))
+
+        // when
+        val result = testee.findSummary(3)
+
+        // then
+        assertThat(result).isEqualTo(
+            UserSummary(3, USERNAME, "Doe", "John", user.email, LocalDate.of(2015, 6, 1), Sex.MALE, 1, true, "15060112383", home, "cust")
+        )
+        assertThat(result!!.fullName).isEqualTo("John Doe")
+    }
+
+    @Test
+    fun `should return null summary when user is unknown`() {
+        // given
+        given(userRepository.findById(99)).willReturn(Optional.empty())
+
+        // when
+        val result = testee.findSummary(99)
+
+        // then
+        assertThat(result).isNull()
+    }
+
+    @Test
+    fun `should key summaries by id when finding several`() {
+        // given
+        given(userRepository.findAllById(listOf(1, 2))).willReturn(listOf(user().id(1).build(), user().id(2).build()))
+
+        // when
+        val result = testee.findSummaries(listOf(1, 2))
+
+        // then
+        assertThat(result).containsOnlyKeys(1, 2)
+    }
+
+    @Test
+    fun `should key user dtos by id when finding several`() {
+        // given
+        val user = user().id(1).username(USERNAME).build()
+        given(userRepository.findAllById(listOf(1))).willReturn(listOf(user))
+
+        // when
+        val result = testee.findUserDtos(listOf(1))
+
+        // then
+        assertThat(result).containsExactlyEntriesOf(mapOf(1 to UserDTO.of(user)))
+    }
+
+    @Test
+    fun `should find summary by name and birthdate`() {
+        // given
+        val birthdate = LocalDate.of(2015, 6, 1)
+        given(userRepository.findByNameAndFirstNameAndBirthdate("Doe", "John", birthdate))
+            .willReturn(user().id(3).name("Doe").firstName("John").birthdate(birthdate).build())
+        given(userRepository.findByNameAndFirstNameAndBirthdate("Roe", "Jane", birthdate)).willReturn(null)
+
+        // when
+        val found = testee.findByNameAndBirthdate("Doe", "John", birthdate)
+        val missing = testee.findByNameAndBirthdate("Roe", "Jane", birthdate)
+
+        // then
+        assertThat(found!!.id).isEqualTo(3)
+        assertThat(missing).isNull()
+    }
+
+    @Test
+    fun `should compute plain age on date when calling ageOn`() {
+        // given
+        val summary = UserSummary(1, null, "Doe", "John", "j@d.be", LocalDate.of(2015, 6, 1), Sex.MALE, 2, false, null, null, null)
+
+        // when
+        val before = summary.ageOn(LocalDate.of(2025, 5, 31))
+        val on = summary.ageOn(LocalDate.of(2025, 6, 1))
+
+        // then
+        assertThat(before).isEqualTo(9)
+        assertThat(on).isEqualTo(10)
+    }
+
+    @Test
+    fun `should register user with address from registration`() {
+        // given
+        val registration = NewUserRegistration(
+            "Doe", "John", "j@d.be", LocalDate.of(2015, 6, 1), "0471234567", Sex.MALE, true,
+            AddressDTO(null, "Kerkstraat", "12", null, "9280", "Lebbeke", "BE", null, true)
+        )
+        given(userRepository.save(anyValue())).willAnswer { (it.arguments[0] as User).also { user -> user.id = 11 } }
+
+        // when
+        val result = testee.register(registration)
+
+        // then
+        assertThat(result).isEqualTo(11)
+        val captor = argumentCaptor<User>()
+        then(userRepository).should().save(captureValue(captor))
+        val saved = captor.value
+        assertThat(saved.name).isEqualTo("Doe")
+        assertThat(saved.firstName).isEqualTo("John")
+        assertThat(saved.email).isEqualTo("j@d.be")
+        assertThat(saved.birthdate).isEqualTo(LocalDate.of(2015, 6, 1))
+        assertThat(saved.mobile).isEqualTo("0471234567")
+        assertThat(saved.sex).isEqualTo(Sex.MALE)
+        assertThat(saved.hasReduction).isTrue()
+        assertThat(saved.addresses).singleElement().satisfies({
+            assertThat(it.street).isEqualTo("Kerkstraat")
+            assertThat(it.town).isEqualTo("Lebbeke")
+        })
+    }
+
+    @Test
+    fun `should return sibling ids`() {
+        // given
+        val user = user().id(1).build()
+        given(userRepository.findById(1)).willReturn(Optional.of(user))
+        given(siblingRepository.getByUser(user)).willReturn(
+            listOf(SiblingRelation(user, user().id(2).build()), SiblingRelation(user, user().id(3).build()))
+        )
+
+        // when
+        val result = testee.siblingIdsOf(1)
+
+        // then
+        assertThat(result).containsExactly(2, 3)
+    }
+
+    @Test
+    fun `should return no sibling ids when user is unknown`() {
+        // given
+        given(userRepository.findById(1)).willReturn(Optional.empty())
+
+        // when
+        val result = testee.siblingIdsOf(1)
+
+        // then
+        assertThat(result).isEmpty()
+        then(siblingRepository).shouldHaveNoInteractions()
+    }
+
+    @Test
+    fun `should delegate registration acceptance to user data provider`() {
+        // given
+        val user = user().id(1).build()
+        given(userRepository.getReferenceById(1)).willReturn(user)
+
+        // when
+        testee.acceptRegistration(1)
+
+        // then
+        then(userDataProvider).should().acceptRegistration(user)
+    }
+
+    @Test
+    fun `should delete user when unregistered`() {
+        // given
+        val user = user().id(1).build()
+        given(userRepository.getReferenceById(1)).willReturn(user)
+
+        // when
+        testee.deleteUnregistered(1)
+
+        // then
+        then(userRepository).should().delete(user)
+    }
+
+    @Test
+    fun `should refuse to delete user with username`() {
+        // given
+        val user = user().id(1).username(USERNAME).build()
+        given(userRepository.getReferenceById(1)).willReturn(user)
+
+        // when / then
+        assertThatThrownBy { testee.deleteUnregistered(1) }.isInstanceOf(IllegalStateException::class.java)
+        then(userRepository).should(never()).delete(anyValue())
     }
 
     companion object {

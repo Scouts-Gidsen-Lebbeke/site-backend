@@ -1,14 +1,14 @@
 package be.sgl.backend.service.belcotax
 
 import be.sgl.backend.dto.DeclarationFormTestMother.declarationForm
-import be.sgl.backend.dto.organization.RepresentativeTestMother.representative
+import be.sgl.backend.organization.RepresentativeTestMother.representative
 import be.sgl.backend.shared.address.AddressTestMother.address
 import be.sgl.backend.entity.PaymentTestMother.activityRegistration
 import be.sgl.backend.organization.domain.OrganizationTestMother.organization
 import be.sgl.backend.people.domain.ContactTestMother.contact
 import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.shared.exception.IncompleteConfigurationException
-import be.sgl.backend.service.organization.GetRepresentativeForOwner
+import be.sgl.backend.organization.OrganizationApi
 import be.sgl.backend.organization.application.OrganizationProvider
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.text.PDFTextStripper
@@ -33,7 +33,7 @@ class FormServiceTest {
     @Mock
     lateinit var organizationProvider: OrganizationProvider
     @Mock
-    lateinit var getRepresentativeForOwner: GetRepresentativeForOwner
+    lateinit var organizationApi: OrganizationApi
     @InjectMocks
     lateinit var testee: FormService
 
@@ -62,7 +62,7 @@ class FormServiceTest {
         val form = declarationForm().user(child).parent(parent).activity1(activity).build()
         given(organizationProvider.getOwner()).willReturn(owner)
         given(organizationProvider.getCertifier()).willReturn(certifier)
-        given(getRepresentativeForOwner.execute()).willReturn(representative)
+        given(organizationApi.representative()).willReturn(representative)
 
         // when
         val pdf = testee.createForm(form)
@@ -74,7 +74,7 @@ class FormServiceTest {
             parent.name, parent.firstName, parent.nis,
             form.id, form.year,
             "01/07/2025 - 10/07/2025",
-            representative.user.getFullName(), representative.title
+            representative.fullName, representative.title
         )
     }
 

@@ -1,7 +1,7 @@
 package be.sgl.backend.people.application
 
 import be.sgl.backend.shared.config.CustomUserDetails
-import be.sgl.backend.people.web.UserDTO
+import be.sgl.backend.people.UserDTO
 import be.sgl.backend.shared.image.ImageService
 import be.sgl.backend.people.domain.SiblingRepository
 import be.sgl.backend.people.domain.UserRepository

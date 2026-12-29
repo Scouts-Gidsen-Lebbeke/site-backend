@@ -5,6 +5,7 @@ import be.sgl.backend.organization.BranchSummary
 import be.sgl.backend.organization.domain.Branch
 import be.sgl.backend.organization.domain.BranchRepository
 import be.sgl.backend.organization.domain.BranchStatus
+import be.sgl.backend.shared.Sex
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
 
@@ -21,6 +22,10 @@ class BranchApiImpl(private val branchRepository: BranchRepository) : BranchApi 
 
     override fun findBranchesWithCalendar(): List<BranchSummary> {
         return branchRepository.getBranchesWithCalendar().map(::toSummary)
+    }
+
+    override fun findPossibleBranchId(sex: Sex, age: Int): Int? {
+        return branchRepository.getPossibleBranchesForSexAndAge(sex, age).firstOrNull()?.id
     }
 
     private fun toSummary(branch: Branch) = BranchSummary(branch.id!!, branch.name, branch.image)

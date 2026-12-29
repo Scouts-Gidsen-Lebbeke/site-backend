@@ -1,6 +1,6 @@
 package be.sgl.backend.dto.role
 
-import be.sgl.backend.people.web.UserDTO
+import be.sgl.backend.people.UserDTO
 import be.sgl.backend.people.domain.User
 import be.sgl.backend.organization.domain.Role
 import be.sgl.backend.organization.web.RoleDTO

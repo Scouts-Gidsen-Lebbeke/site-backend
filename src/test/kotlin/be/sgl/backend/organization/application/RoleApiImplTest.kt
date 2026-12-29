@@ -2,7 +2,9 @@ package be.sgl.backend.organization.application
 
 import be.sgl.backend.organization.RoleSummary
 import be.sgl.backend.organization.domain.BranchTestMother.branch
+import be.sgl.backend.organization.domain.BranchRepository
 import be.sgl.backend.organization.domain.RoleRepository
+import be.sgl.backend.organization.domain.RoleTestMother.memberRole
 import be.sgl.backend.organization.domain.RoleTestMother.staffRole
 import be.sgl.backend.shared.security.RoleLevel
 import org.assertj.core.api.Assertions.assertThat
@@ -12,12 +14,15 @@ import org.mockito.BDDMockito.given
 import org.mockito.InjectMocks
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
+import java.util.Optional
 
 @ExtendWith(MockitoExtension::class)
 class RoleApiImplTest {
 
     @Mock
     lateinit var roleRepository: RoleRepository
+    @Mock
+    lateinit var branchRepository: BranchRepository
     @InjectMocks
     lateinit var testee: RoleApiImpl
 
@@ -51,5 +56,34 @@ class RoleApiImplTest {
 
         // then
         assertThat(result).extracting<Int> { it.id }.containsExactly(staffLevelRole.id, guestLevelRole.id)
+    }
+
+    @Test
+    fun `should return member role of branch`() {
+        // given
+        val role = memberRole(branch).id(8).name("Leden").build()
+        given(branchRepository.findById(branch.id!!)).willReturn(Optional.of(branch))
+        given(roleRepository.getRoleToSyncByBranch(branch)).willReturn(role)
+
+        // when
+        val result = testee.findMemberRole(branch.id!!)
+
+        // then
+        assertThat(result).isEqualTo(
+            RoleSummary(8, "Leden", role.level, branch.id, null, role.externalId, role.backupExternalId)
+        )
+    }
+
+    @Test
+    fun `should return null when branch has no member role`() {
+        // given
+        given(branchRepository.findById(branch.id!!)).willReturn(Optional.of(branch))
+        given(roleRepository.getRoleToSyncByBranch(branch)).willReturn(null)
+
+        // when
+        val result = testee.findMemberRole(branch.id!!)
+
+        // then
+        assertThat(result).isNull()
     }
 }

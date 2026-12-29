@@ -3,6 +3,7 @@ package be.sgl.backend.organization.application
 import be.sgl.backend.organization.domain.BranchRepository
 import be.sgl.backend.organization.domain.BranchTestMother.branch
 import be.sgl.backend.organization.BranchSummary
+import be.sgl.backend.shared.Sex
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -101,5 +102,31 @@ class BranchApiImplTest {
 
         // then
         assertThat(result).containsExactly(BranchSummary(1, "Kapoenen", "kapoenen.png"))
+    }
+
+    @Test
+    fun `should return first possible branch id for sex and age`() {
+        // given
+        val first = branch().id(4).build()
+        val second = branch().id(5).build()
+        given(branchRepository.getPossibleBranchesForSexAndAge(Sex.FEMALE, 9)).willReturn(listOf(first, second))
+
+        // when
+        val result = testee.findPossibleBranchId(Sex.FEMALE, 9)
+
+        // then
+        assertThat(result).isEqualTo(4)
+    }
+
+    @Test
+    fun `should return null when no branch matches`() {
+        // given
+        given(branchRepository.getPossibleBranchesForSexAndAge(Sex.MALE, 40)).willReturn(emptyList())
+
+        // when
+        val result = testee.findPossibleBranchId(Sex.MALE, 40)
+
+        // then
+        assertThat(result).isNull()
     }
 }

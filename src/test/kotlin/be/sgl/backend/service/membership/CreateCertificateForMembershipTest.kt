@@ -1,11 +1,11 @@
 package be.sgl.backend.service.membership
 
-import be.sgl.backend.dto.organization.Representative
+import be.sgl.backend.organization.Representative
 import be.sgl.backend.entity.PaymentTestMother.membership
-import be.sgl.backend.organization.domain.OrganizationTestMother.organization
+import be.sgl.backend.organization.OrganizationSummary
+import be.sgl.backend.shared.address.AddressTestMother.address
 import be.sgl.backend.people.domain.UserTestMother.user
-import be.sgl.backend.service.organization.GetRepresentativeForOwner
-import be.sgl.backend.organization.application.OrganizationProvider
+import be.sgl.backend.organization.OrganizationApi
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.text.PDFTextStripper
 import org.assertj.core.api.Assertions.assertThat
@@ -28,9 +28,7 @@ import javax.imageio.ImageIO
 class CreateCertificateForMembershipTest {
 
     @Mock
-    lateinit var organizationProvider: OrganizationProvider
-    @Mock
-    lateinit var getRepresentativeForOwner: GetRepresentativeForOwner
+    lateinit var organizationApi: OrganizationApi
     @InjectMocks
     lateinit var testee: CreateCertificateForMembership
 
@@ -52,8 +50,7 @@ class CreateCertificateForMembershipTest {
         assertThatThrownBy { testee.execute(membership) }
             .isInstanceOf(IllegalStateException::class.java)
             .hasMessage("A certificate can only be generated for a paid membership!")
-        then(organizationProvider).shouldHaveNoInteractions()
-        then(getRepresentativeForOwner).shouldHaveNoInteractions()
+        then(organizationApi).shouldHaveNoInteractions()
     }
 
     @Test
@@ -61,15 +58,15 @@ class CreateCertificateForMembershipTest {
         // given
         val member = user().name("Janssens").firstName("Pieter").build()
         val membership = membership().user(member).paid(true).price(45.0).createdDate(LocalDateTime.of(2025, 9, 10, 10, 0)).build()
-        val signatory = user().name("Peeters").firstName("An").build()
-        given(organizationProvider.getOwner()).willReturn(organization().name("Scouts Lebbeke").email("info@group.com").build())
-        given(getRepresentativeForOwner.execute()).willReturn(Representative(signatory, "Voorzitter", signature()))
+        val signatory = "An Peeters"
+        given(organizationApi.owner()).willReturn(OrganizationSummary("Scouts Lebbeke", address().build(), "info@group.com"))
+        given(organizationApi.representative()).willReturn(Representative(signatory, "Voorzitter", signature()))
 
         // when
         val certificate = testee.execute(membership)
 
         // then
         val text = Loader.loadPDF(certificate).use { PDFTextStripper().getText(it) }
-        assertThat(text).contains(member.name, member.firstName, signatory.getFullName(), "Scouts Lebbeke", "10/09/2025")
+        assertThat(text).contains(member.name, member.firstName, signatory, "Scouts Lebbeke", "10/09/2025")
     }
 }

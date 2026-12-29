@@ -1,4 +1,4 @@
-package be.sgl.backend.people.web
+package be.sgl.backend.people
 
 import be.sgl.backend.shared.security.RoleLevel
 import be.sgl.backend.shared.Sex

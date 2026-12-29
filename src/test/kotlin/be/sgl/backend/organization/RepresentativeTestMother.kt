@@ -1,7 +1,5 @@
-package be.sgl.backend.dto.organization
+package be.sgl.backend.organization
 
-import be.sgl.backend.people.domain.User
-import be.sgl.backend.people.domain.UserTestMother
 import java.io.File
 
 object RepresentativeTestMother {
@@ -9,16 +7,16 @@ object RepresentativeTestMother {
     fun representative() = RepresentativeBuilder()
 
     class RepresentativeBuilder {
-        private var user = UserTestMother.user().name("Peeters").firstName("Jan").build()
+        private var fullName = "Jan Peeters"
         private var title = "Vertegenwoordiger"
         private var signature = File("signature.png")
 
-        fun user(user: User) = apply { this.user = user }
+        fun fullName(fullName: String) = apply { this.fullName = fullName }
 
         fun title(title: String) = apply { this.title = title }
 
         fun signature(signature: File) = apply { this.signature = signature }
 
-        fun build() = Representative(user, title, signature)
+        fun build() = Representative(fullName, title, signature)
     }
 }

@@ -1,12 +1,12 @@
 package be.sgl.backend.service.registrable.activity
 
-import be.sgl.backend.dto.organization.Representative
+import be.sgl.backend.organization.Representative
 import be.sgl.backend.entity.PayableTestMother.activity
 import be.sgl.backend.entity.PaymentTestMother.activityRegistration
-import be.sgl.backend.organization.domain.OrganizationTestMother.organization
+import be.sgl.backend.organization.OrganizationSummary
+import be.sgl.backend.shared.address.AddressTestMother.address
 import be.sgl.backend.people.domain.UserTestMother.user
-import be.sgl.backend.service.organization.GetRepresentativeForOwner
-import be.sgl.backend.organization.application.OrganizationProvider
+import be.sgl.backend.organization.OrganizationApi
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.text.PDFTextStripper
 import org.assertj.core.api.Assertions.assertThat
@@ -28,9 +28,7 @@ import javax.imageio.ImageIO
 class CreateCertificateForActivityRegistrationTest {
 
     @Mock
-    lateinit var organizationProvider: OrganizationProvider
-    @Mock
-    lateinit var getRepresentativeForOwner: GetRepresentativeForOwner
+    lateinit var organizationApi: OrganizationApi
     @InjectMocks
     lateinit var testee: CreateCertificateForActivityRegistration
 
@@ -43,7 +41,7 @@ class CreateCertificateForActivityRegistrationTest {
         assertThatThrownBy { testee.execute(registration) }
             .isInstanceOf(IllegalStateException::class.java)
             .hasMessage("A certificate can only be generated for a completed activity!")
-        then(organizationProvider).shouldHaveNoInteractions()
+        then(organizationApi).shouldHaveNoInteractions()
     }
 
     @Test
@@ -54,8 +52,8 @@ class CreateCertificateForActivityRegistrationTest {
             .activity(activity().name("Zomerkamp").build()).price(150.0).build()
         val signature = File(tempDir.toFile(), "signature.png")
         ImageIO.write(BufferedImage(20, 10, BufferedImage.TYPE_INT_RGB), "png", signature)
-        given(organizationProvider.getOwner()).willReturn(organization().name("Scouts Lebbeke").build())
-        given(getRepresentativeForOwner.execute()).willReturn(Representative(user().build(), "Voorzitter", signature))
+        given(organizationApi.owner()).willReturn(OrganizationSummary("Scouts Lebbeke", address().build(), null))
+        given(organizationApi.representative()).willReturn(Representative("Jan Peeters", "Voorzitter", signature))
 
         // when
         val pdf = testee.execute(registration)

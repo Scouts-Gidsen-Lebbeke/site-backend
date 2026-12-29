@@ -2,7 +2,7 @@ package be.sgl.backend.service.belcotax
 
 import be.sgl.backend.dto.DeclarationForm
 import be.sgl.backend.organization.domain.Organization
-import be.sgl.backend.service.organization.GetRepresentativeForOwner
+import be.sgl.backend.organization.OrganizationApi
 import be.sgl.backend.organization.application.OrganizationProvider
 import generated.*
 import org.springframework.context.i18n.LocaleContextHolder
@@ -14,7 +14,7 @@ import java.time.format.DateTimeFormatter
 @Service
 class DispatchService(
     private val organizationProvider: OrganizationProvider,
-    private val getRepresentativeForOwner: GetRepresentativeForOwner
+    private val organizationApi: OrganizationApi
 ) {
 
     /**
@@ -28,7 +28,7 @@ class DispatchService(
     fun createDispatch(forms: List<DeclarationForm>, previous: String? = null) : Verzendingen {
         check(forms.isNotEmpty()) { "At least one declaration should be present!" }
         val owner = organizationProvider.getOwner()
-        val representative = getRepresentativeForOwner.execute()
+        val representative = organizationApi.representative()
         val certifier = organizationProvider.getCertifier()
         val dispatch = Verzending()
         dispatch.v0002Inkomstenjaar = forms.first().year
@@ -48,7 +48,7 @@ class DispatchService(
         dispatch.v0018Telefoonnummer = owner.getMobile()?.assertMaxLength("organization phone number", 12)
         // dispatch.v0019Faxnummer => outdated
         dispatch.v0020Identificatie = "BConv86" // Identify as their shitty mapping application
-        dispatch.v0021Contactpersoon = representative.user.getFullName().assertMaxLength("representative", 34)
+        dispatch.v0021Contactpersoon = representative.fullName.assertMaxLength("representative", 34)
         dispatch.v0022Taalcode = getCurrentUserLanguage()
         dispatch.v0023Emailadres = owner.getEmail()?.assertMaxLength("organization phone number", 44)
         dispatch.v0024Nationaalnr = owner.kbo.assertLength("organization national number", 10)

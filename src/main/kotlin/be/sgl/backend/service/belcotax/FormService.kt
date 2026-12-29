@@ -3,7 +3,7 @@ package be.sgl.backend.service.belcotax
 import be.sgl.backend.shared.config.LocaleConfig.Companion.BE_NL
 import be.sgl.backend.dto.DeclarationForm
 import be.sgl.backend.entity.registrable.activity.ActivityRegistration
-import be.sgl.backend.service.organization.GetRepresentativeForOwner
+import be.sgl.backend.organization.OrganizationApi
 import be.sgl.backend.organization.application.OrganizationProvider
 import be.sgl.backend.shared.util.StampSpecs
 import be.sgl.backend.shared.util.belgian
@@ -14,12 +14,12 @@ import java.time.LocalDate
 @Service
 class FormService(
     private val organizationProvider: OrganizationProvider,
-    private val getRepresentativeForOwner: GetRepresentativeForOwner
+    private val organizationApi: OrganizationApi
 ) {
 
     fun createForm(form: DeclarationForm): ByteArray {
         val owner = organizationProvider.getOwner()
-        val representative = getRepresentativeForOwner.execute()
+        val representative = organizationApi.representative()
         val certifier = organizationProvider.getCertifier()
         val formData = mapOf(
             "organization_name" to owner.name,
@@ -69,7 +69,7 @@ class FormService(
             "period4_price" to form.activity4?.price.priceWithCurrency(),
             "total_price" to form.totalPrice.priceWithCurrency(),
             "location" to owner.address.town,
-            "signatory" to representative.user.getFullName(),
+            "signatory" to representative.fullName,
             "signatory_role" to representative.title,
             "signature_date" to LocalDate.now().belgian()
         )

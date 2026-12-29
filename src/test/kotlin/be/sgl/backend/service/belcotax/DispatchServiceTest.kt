@@ -2,14 +2,14 @@ package be.sgl.backend.service.belcotax
 
 import be.sgl.backend.dto.DeclarationForm
 import be.sgl.backend.dto.DeclarationFormTestMother.declarationForm
-import be.sgl.backend.dto.organization.RepresentativeTestMother.representative
+import be.sgl.backend.organization.RepresentativeTestMother.representative
 import be.sgl.backend.shared.address.AddressTestMother.address
 import be.sgl.backend.entity.PaymentTestMother.activityRegistration
 import be.sgl.backend.organization.domain.Organization
 import be.sgl.backend.organization.domain.OrganizationTestMother.organization
 import be.sgl.backend.people.domain.ContactTestMother.contact
 import be.sgl.backend.people.domain.UserTestMother.user
-import be.sgl.backend.service.organization.GetRepresentativeForOwner
+import be.sgl.backend.organization.OrganizationApi
 import be.sgl.backend.organization.application.OrganizationProvider
 import generated.Fiche28186
 import generated.Verzendingen
@@ -45,7 +45,7 @@ class DispatchServiceTest {
     @Mock
     lateinit var organizationProvider: OrganizationProvider
     @Mock
-    lateinit var getRepresentativeForOwner: GetRepresentativeForOwner
+    lateinit var organizationApi: OrganizationApi
     @InjectMocks
     lateinit var testee: DispatchService
 
@@ -71,7 +71,7 @@ class DispatchServiceTest {
         LocaleContextHolder.setLocale(Locale.of("nl", "BE"))
         given(organizationProvider.getOwner()).willAnswer { owner }
         given(organizationProvider.getCertifier()).willAnswer { certifier }
-        given(getRepresentativeForOwner.execute()).willReturn(representative)
+        given(organizationApi.representative()).willReturn(representative)
     }
 
     @AfterEach
@@ -122,7 +122,7 @@ class DispatchServiceTest {
             assertThat(dispatch.v0017Gemeente).isEqualTo("Lebbeke")
             assertThat(dispatch.v0018Telefoonnummer).isEqualTo(ownerMobile)
             assertThat(dispatch.v0020Identificatie).isEqualTo("BConv86")
-            assertThat(dispatch.v0021Contactpersoon).isEqualTo(representative.user.getFullName())
+            assertThat(dispatch.v0021Contactpersoon).isEqualTo(representative.fullName)
             assertThat(dispatch.v0023Emailadres).isEqualTo(ownerEmail)
             assertThat(dispatch.v0024Nationaalnr).isEqualTo(ownerKbo)
             assertThat(dispatch.v0028Landwoonplaats).isEqualTo("150")

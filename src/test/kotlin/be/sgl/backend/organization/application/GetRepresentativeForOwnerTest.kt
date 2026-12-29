@@ -1,9 +1,11 @@
-package be.sgl.backend.service.organization
+package be.sgl.backend.organization.application
 
 import be.sgl.backend.setting.SettingId
-import be.sgl.backend.people.domain.UserTestMother.user
+import be.sgl.backend.people.UserApi
+import be.sgl.backend.people.UserSummary
+import be.sgl.backend.shared.Sex
+import java.time.LocalDate
 import be.sgl.backend.shared.exception.IncompleteConfigurationException
-import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.image.ImageService
 import be.sgl.backend.shared.image.ImageService.ImageDirectory.ORGANIZATION
 import be.sgl.backend.setting.SettingApi
@@ -23,7 +25,7 @@ class GetRepresentativeForOwnerTest {
     @Mock
     lateinit var settingApi: SettingApi
     @Mock
-    lateinit var userRepository: UserRepository
+    lateinit var userApi: UserApi
     @Mock
     lateinit var imageService: ImageService
     @InjectMocks
@@ -32,11 +34,13 @@ class GetRepresentativeForOwnerTest {
     private val username = "representative"
     private val defaultTitle = "Vertegenwoordiger"
     private val signatureFileName = "signature.png"
-    private val user = user().username(username).build()
+    private val userId = 5
+    private val summary = UserSummary(userId, username, "Peeters", "An", "an@corp.com", LocalDate.of(1990, 1, 1), Sex.FEMALE, 0, false, null, null, null)
 
     private fun givenRepresentativeUser() {
         given(settingApi.get(SettingId.REPRESENTATIVE_USERNAME.name)).willReturn(username)
-        given(userRepository.getByUsername(username)).willReturn(user)
+        given(userApi.findIdByUsername(username)).willReturn(userId)
+        given(userApi.findSummary(userId)).willReturn(summary)
     }
 
     @Test
@@ -91,8 +95,20 @@ class GetRepresentativeForOwnerTest {
         val result = testee.execute()
 
         // then
-        assertThat(result.user).isSameAs(user)
+        assertThat(result.fullName).isEqualTo("An Peeters")
         assertThat(result.title).isEqualTo(title)
         assertThat(result.signature).isEqualTo(signature)
+    }
+
+    @Test
+    fun `should throw when the representative user does not exist`() {
+        // given
+        given(settingApi.get(SettingId.REPRESENTATIVE_USERNAME.name)).willReturn(username)
+        given(userApi.findIdByUsername(username)).willReturn(null)
+
+        // when / then
+        assertThatThrownBy { testee.execute() }
+            .isInstanceOf(IncompleteConfigurationException::class.java)
+            .hasMessage("Representative $username does not exist!")
     }
 }
