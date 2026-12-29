@@ -19,6 +19,13 @@ class AccessService(
         return userRoleRepository.findByUserId(userId).map { it.roleId }
     }
 
+    override fun roleIdsOf(userIds: Collection<Int>): Map<Int, List<Int>> {
+        if (userIds.isEmpty()) {
+            return emptyMap()
+        }
+        return userRoleRepository.findByUserIdIn(userIds).groupBy({ it.userId }, { it.roleId })
+    }
+
     override fun userIdsWithRole(roleId: Int): List<Int> {
         return userRoleRepository.findByRoleId(roleId).map { it.userId }
     }

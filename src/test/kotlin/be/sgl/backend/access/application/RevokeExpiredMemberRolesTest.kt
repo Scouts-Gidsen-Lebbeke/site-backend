@@ -23,6 +23,8 @@ class RevokeExpiredMemberRolesTest {
     lateinit var roleApi: RoleApi
     @Mock
     lateinit var userRoleRepository: UserRoleRepository
+    @Mock
+    lateinit var assignRole: AssignRole
     @InjectMocks
     lateinit var testee: RevokeExpiredMemberRoles
 
@@ -41,6 +43,39 @@ class RevokeExpiredMemberRolesTest {
         // then
         then(userRoleRepository).shouldHaveNoInteractions()
         then(roleApi).shouldHaveNoInteractions()
+        then(assignRole).shouldHaveNoInteractions()
+    }
+
+    @Test
+    fun `should assign the member role when a current member lacks it`() {
+        // given
+        givenCurrentPeriod(MembershipSummary(1, 4, 3, periodId))
+        given(roleApi.findMemberRoles()).willReturn(listOf(currentBranchRole))
+        given(userRoleRepository.findByRoleId(currentBranchRole.id)).willReturn(emptyList())
+        given(assignRole.execute(4, currentBranchRole.id)).willReturn(true)
+
+        // when
+        testee.execute()
+
+        // then
+        then(assignRole).should().execute(4, currentBranchRole.id)
+    }
+
+    @Test
+    fun `should not assign the member role twice when a current member already holds it`() {
+        // given
+        val assignment = UserRole(4, currentBranchRole.id)
+        givenCurrentPeriod(MembershipSummary(1, 4, 3, periodId))
+        given(roleApi.findMemberRoles()).willReturn(listOf(currentBranchRole))
+        given(userRoleRepository.findByRoleId(currentBranchRole.id)).willReturn(listOf(assignment))
+        given(assignRole.execute(4, currentBranchRole.id)).willReturn(false)
+
+        // when
+        testee.execute()
+
+        // then
+        then(userRoleRepository).should().findByRoleId(currentBranchRole.id)
+        then(userRoleRepository).shouldHaveNoMoreInteractions()
     }
 
     @Test

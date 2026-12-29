@@ -76,8 +76,7 @@ class AccessLevelProviderTest {
         // given
         val memberRole = roleSummary().id(1).build()
         val staffRole = staffRoleSummary(3).id(3).build()
-        given(accessApi.roleIdsOf(1)).willReturn(listOf(memberRole.id, staffRole.id))
-        given(accessApi.roleIdsOf(2)).willReturn(emptyList())
+        given(accessApi.roleIdsOf(listOf(1, 2))).willReturn(mapOf(1 to listOf(memberRole.id, staffRole.id)))
         given(roleApi.findRoles(setOf(memberRole.id, staffRole.id))).willReturn(listOf(memberRole, staffRole))
 
         // when
@@ -85,6 +84,6 @@ class AccessLevelProviderTest {
 
         // then
         assertThat(levels[1]).isEqualTo(RoleLevel.STAFF)
-        assertThat(levels[2] ?: RoleLevel.GUEST).isEqualTo(RoleLevel.GUEST)
+        assertThat(levels[2]).isEqualTo(RoleLevel.GUEST)
     }
 }

@@ -87,6 +87,36 @@ class AccessServiceTest {
     }
 
     @Test
+    fun `should group role ids per user when role ids of several users are requested`() {
+        // given
+        val otherRoleId = 6
+        given(userRoleRepository.findByUserIdIn(listOf(userId, otherUserId))).willReturn(listOf(
+            userRole().userId(userId).roleId(roleId).build(),
+            userRole().userId(otherUserId).roleId(roleId).build(),
+            userRole().userId(userId).roleId(otherRoleId).build()
+        ))
+
+        // when
+        val result = testee.roleIdsOf(listOf(userId, otherUserId))
+
+        // then
+        assertThat(result).containsExactlyInAnyOrderEntriesOf(mapOf(userId to listOf(roleId, otherRoleId), otherUserId to listOf(roleId)))
+    }
+
+    @Test
+    fun `should return nothing without querying when role ids of no users are requested`() {
+        // given
+        val userIds = emptyList<Int>()
+
+        // when
+        val result = testee.roleIdsOf(userIds)
+
+        // then
+        assertThat(result).isEmpty()
+        then(userRoleRepository).shouldHaveNoInteractions()
+    }
+
+    @Test
     fun `should return the user ids of the holders when listing users with a role`() {
         // given
         given(userRoleRepository.findByRoleId(roleId)).willReturn(listOf(

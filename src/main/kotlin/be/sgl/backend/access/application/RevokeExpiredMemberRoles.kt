@@ -14,7 +14,8 @@ import org.springframework.transaction.annotation.Transactional
 class RevokeExpiredMemberRoles(
     private val membershipApi: MembershipApi,
     private val roleApi: RoleApi,
-    private val userRoleRepository: UserRoleRepository
+    private val userRoleRepository: UserRoleRepository,
+    private val assignRole: AssignRole
 ) {
 
     private val logger = KotlinLogging.logger {}
@@ -27,14 +28,21 @@ class RevokeExpiredMemberRoles(
             return
         }
         val current = membershipApi.findCurrentMemberships().map { it.userId to it.branchId }.toSet()
+        val memberRoles = roleApi.findMemberRoles()
         var revoked = 0
-        roleApi.findMemberRoles().forEach { role ->
-            val expired = userRoleRepository.findByRoleId(role.id).filter { (it.userId to role.branchId) !in current }
+        memberRoles.forEach { role ->
+            val branchId = role.branchId ?: return@forEach
+            val expired = userRoleRepository.findByRoleId(role.id).filter { (it.userId to branchId) !in current }
             if (expired.isNotEmpty()) {
                 userRoleRepository.deleteAll(expired)
                 revoked += expired.size
             }
         }
         logger.info { "Revoked $revoked member roles of expired memberships." }
+        val roleIdByBranch = memberRoles.mapNotNull { role -> role.branchId?.let { it to role.id } }.toMap()
+        val assigned = current.count { (userId, branchId) ->
+            roleIdByBranch[branchId]?.let { assignRole.execute(userId, it) } ?: false
+        }
+        logger.info { "Re-assigned $assigned member roles of current memberships." }
     }
 }

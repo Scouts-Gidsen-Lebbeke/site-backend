@@ -54,7 +54,7 @@ Each distinct context configuration starts a new Spring context and new containe
 - Security: authorization goes through `LevelSecurityService`, which looks up the JWT's username in the DB. Authenticate with spring-security-test's `jwt()` request post-processor, and make sure a user with that username and the right role exists. Test each `@OnlyStaff`/`@OnlyAdmin` endpoint for both the allowed and the denied case.
 
 ## 4. BDD style: names and structure
-- Test class: `<ClassUnderTest>Test`, in the **same package as the production class**. For example, `ValidateAndCreateActivityRegistration` lives in `service.registrable.activity`, so its test belongs there too.
+- Test class: `<ClassUnderTest>Test`, in the **same package as the production class**. For example, `ValidateAndCreateActivityRegistration` lives in `be.sgl.backend.activity.application`, so its test belongs there too.
 - The object under test is always called `testee`.
 - Name test methods with Kotlin backtick names in the form `should <expected outcome> when <condition>`:
   ```kotlin
@@ -74,7 +74,7 @@ Each distinct context configuration starts a new Spring context and new containe
 
 ## 5. Test data: always use test mothers
 - **Never create entities with their constructors or `apply { }` blocks in tests.** Use the test mothers in `src/test/kotlin/be/sgl/backend/entity/**` (or `<module>/domain` for migrated modules), for example `user().build()`, `activity().price(500.0).build()` and `membership().user(user).build()`. The same goes for non-trivial DTOs and requests.
-- If a mother is missing, **create it** before writing the test (for example `SiblingRelation(user, sibling)` in `ValidateAndCreateActivityRegistrationTest` needs a `SiblingRelationTestMother`). Follow the existing conventions:
+- If a mother is missing, **create it** before writing the test (for example `SiblingRelation(user, sibling)` in a test needs a `SiblingRelationTestMother`, like the one in `people/domain`). Follow the existing conventions:
   - `object <Entity>TestMother` in the **entity's package**, with a factory method `fun <entity>() = <Entity>Builder()`
   - a builder with private `var` fields that have **valid, sensible defaults** (id `1`, a non-null name, nested entities built from their own mothers), so `build()` with no arguments gives a usable object
   - fluent setters `fun x(x: T) = apply { this.x = x }`, no-arg flag methods for booleans and statuses (`hasReduction()`, `active()`, `hidden()`), and `vararg` for collections
