@@ -2,7 +2,7 @@ package be.sgl.backend.service.belcotax
 
 import be.sgl.backend.shared.config.LocaleConfig.Companion.BE_NL
 import be.sgl.backend.dto.DeclarationForm
-import be.sgl.backend.entity.registrable.activity.ActivityRegistration
+import be.sgl.backend.activity.ActivityRegistrationSummary
 import be.sgl.backend.organization.OrganizationApi
 import be.sgl.backend.organization.application.OrganizationProvider
 import be.sgl.backend.shared.util.StampSpecs
@@ -76,7 +76,7 @@ class FormService(
         return fillForm("forms/form28186.pdf", formData, StampSpecs(representative.signature, 2, 270f, 110f))
     }
 
-    private fun ActivityRegistration.asPeriod(): String {
+    private fun ActivityRegistrationSummary.asPeriod(): String {
         return "${start.belgian()} - ${end.belgian()}"
     }
 

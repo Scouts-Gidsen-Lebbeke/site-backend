@@ -1,7 +1,9 @@
 package be.sgl.backend.service.belcotax
 
-import be.sgl.backend.entity.PaymentTestMother.activityRegistration
-import be.sgl.backend.repository.activity.ActivityRegistrationRepository
+import be.sgl.backend.activity.ActivityRegistrationSummaryTestMother.activityRegistrationSummary
+import be.sgl.backend.activity.ActivityApi
+import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.shared.util.anyValue
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -17,7 +19,9 @@ import java.time.LocalDateTime
 class FindRelevantRegistrationsTest {
 
     @Mock
-    lateinit var registrationRepository: ActivityRegistrationRepository
+    lateinit var activityApi: ActivityApi
+    @Mock
+    lateinit var userRepository: UserRepository
     @Mock
     lateinit var isRelevantActivityRegistration: IsRelevantActivityRegistration
     @InjectMocks
@@ -30,7 +34,7 @@ class FindRelevantRegistrationsTest {
     @Test
     fun `should return empty list without relevance checks when no paid registrations exist in the calendar year`() {
         // given
-        given(registrationRepository.getPaidRegistrationsBetween(beginOfYear, endOfYear)).willReturn(emptyList())
+        given(activityApi.findPaidRegistrations(beginOfYear, endOfYear)).willReturn(emptyList())
 
         // when
         val result = testee.forYear(year)
@@ -38,16 +42,20 @@ class FindRelevantRegistrationsTest {
         // then
         assertThat(result).isEmpty()
         then(isRelevantActivityRegistration).shouldHaveNoInteractions()
+        then(userRepository).shouldHaveNoInteractions()
     }
 
     @Test
     fun `should only keep relevant registrations when some registrations are not relevant`() {
         // given
-        val relevant = activityRegistration().id(1).paid(true).build()
-        val irrelevant = activityRegistration().id(2).paid(true).build()
-        given(registrationRepository.getPaidRegistrationsBetween(beginOfYear, endOfYear)).willReturn(listOf(relevant, irrelevant))
-        given(isRelevantActivityRegistration.forYear(year, relevant)).willReturn(true)
-        given(isRelevantActivityRegistration.forYear(year, irrelevant)).willReturn(false)
+        val user = user().id(4).build()
+        val otherUser = user().id(5).build()
+        val relevant = activityRegistrationSummary().id(1).userId(user.id!!).build()
+        val irrelevant = activityRegistrationSummary().id(2).userId(otherUser.id!!).build()
+        given(activityApi.findPaidRegistrations(beginOfYear, endOfYear)).willReturn(listOf(relevant, irrelevant))
+        given(userRepository.findAllById(listOf(user.id!!, otherUser.id!!))).willReturn(listOf(user, otherUser))
+        given(isRelevantActivityRegistration.forYear(year, relevant, user)).willReturn(true)
+        given(isRelevantActivityRegistration.forYear(year, irrelevant, otherUser)).willReturn(false)
 
         // when
         val result = testee.forYear(year)
@@ -60,13 +68,13 @@ class FindRelevantRegistrationsTest {
     fun `should query the previous calendar year when searching for the previous year`() {
         // given
         val previousYear = LocalDateTime.now().year - 1
-        given(registrationRepository.getPaidRegistrationsBetween(anyValue(), anyValue())).willReturn(emptyList())
+        given(activityApi.findPaidRegistrations(anyValue(), anyValue())).willReturn(emptyList())
 
         // when
         testee.forPreviousYear()
 
         // then
-        then(registrationRepository).should().getPaidRegistrationsBetween(
+        then(activityApi).should().findPaidRegistrations(
             LocalDateTime.of(previousYear, 1, 1, 0, 0, 0, 0),
             LocalDateTime.of(previousYear, 12, 31, 23, 59, 59, 999_999_999)
         )

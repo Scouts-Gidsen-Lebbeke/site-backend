@@ -4,7 +4,7 @@ import be.sgl.backend.dto.DeclarationForm
 import be.sgl.backend.dto.DeclarationFormTestMother.declarationForm
 import be.sgl.backend.organization.RepresentativeTestMother.representative
 import be.sgl.backend.shared.address.AddressTestMother.address
-import be.sgl.backend.entity.PaymentTestMother.activityRegistration
+import be.sgl.backend.activity.ActivityRegistrationSummaryTestMother.activityRegistrationSummary
 import be.sgl.backend.organization.domain.Organization
 import be.sgl.backend.organization.domain.OrganizationTestMother.organization
 import be.sgl.backend.people.domain.ContactTestMother.contact
@@ -88,7 +88,7 @@ class DispatchServiceTest {
 
     private fun fiche(form: DeclarationForm) = fiches(form).single()
 
-    private fun registration(price: Double, start: LocalDate, days: Long) = activityRegistration().price(price).paid(true)
+    private fun registration(price: Double, start: LocalDate, days: Long) = activityRegistrationSummary().price(price)
         .start(start.atTime(10, 0)).end(start.plusDays(days - 1).atTime(12, 0)).build()
 
     @Test

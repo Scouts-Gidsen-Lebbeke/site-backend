@@ -7,4 +7,6 @@ interface BranchApi {
     fun findSummaries(ids: Collection<Int>): Map<Int, BranchSummary>
     fun findBranchesWithCalendar(): List<BranchSummary>
     fun findPossibleBranchId(sex: Sex, age: Int): Int?
+    fun findPassiveBranchIds(): Set<Int>
+    fun findMatchingPassiveBranchIds(sex: Sex, age: Int): List<Int>
 }

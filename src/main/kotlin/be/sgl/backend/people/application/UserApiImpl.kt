@@ -1,10 +1,12 @@
 package be.sgl.backend.people.application
 
+import be.sgl.backend.people.MedicalStatus
 import be.sgl.backend.people.NewUserRegistration
 import be.sgl.backend.people.StaffMember
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserDTO
 import be.sgl.backend.people.UserSummary
+import be.sgl.backend.people.domain.MedicalRecordRepository
 import be.sgl.backend.people.domain.SiblingRepository
 import be.sgl.backend.people.domain.StaffData
 import be.sgl.backend.people.domain.User
@@ -22,6 +24,7 @@ import java.time.LocalDate
 class UserApiImpl(
     private val userRepository: UserRepository,
     private val siblingRepository: SiblingRepository,
+    private val medicalRecordRepository: MedicalRecordRepository,
     private val userDataProvider: UserDataProvider,
     @Lazy private val userLevelProvider: UserLevelProvider
 ) : UserApi {
@@ -74,6 +77,13 @@ class UserApiImpl(
     override fun siblingIdsOf(userId: Int): List<Int> {
         val user = userRepository.findByIdOrNull(userId) ?: return emptyList()
         return siblingRepository.getByUser(user).map { it.sibling.id!! }
+    }
+
+    @Transactional(readOnly = true)
+    override fun findMedicalStatus(userId: Int): MedicalStatus? {
+        val user = userRepository.findByIdOrNull(userId) ?: return null
+        val record = medicalRecordRepository.findMedicalRecordByUser(user) ?: return null
+        return MedicalStatus(record.lastModifiedDate, record.isUpToDate)
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)

@@ -1,5 +1,9 @@
 package be.sgl.backend.people.application
 
+import java.time.LocalDateTime
+import be.sgl.backend.people.domain.MedicalRecordTestMother.medicalRecord
+import be.sgl.backend.people.domain.MedicalRecordRepository
+import be.sgl.backend.people.MedicalStatus
 import be.sgl.backend.people.NewUserRegistration
 import be.sgl.backend.people.StaffMember
 import be.sgl.backend.people.UserDTO
@@ -38,6 +42,8 @@ class UserApiImplTest {
     lateinit var userRepository: UserRepository
     @Mock
     lateinit var siblingRepository: SiblingRepository
+    @Mock
+    lateinit var medicalRecordRepository: MedicalRecordRepository
     @Mock
     lateinit var userDataProvider: UserDataProvider
     @Mock
@@ -299,6 +305,49 @@ class UserApiImplTest {
         // when / then
         assertThatThrownBy { testee.deleteUnregistered(1) }.isInstanceOf(IllegalStateException::class.java)
         then(userRepository).should(never()).delete(anyValue())
+    }
+
+
+    @Test
+    fun `should return the medical status of the user's medical record`() {
+        // given
+        val user = user().id(1).build()
+        val record = medicalRecord().user(user).lastModifiedDate(LocalDateTime.now().minusMonths(2)).build()
+        given(userRepository.findById(1)).willReturn(Optional.of(user))
+        given(medicalRecordRepository.findMedicalRecordByUser(user)).willReturn(record)
+
+        // when
+        val result = testee.findMedicalStatus(1)
+
+        // then
+        assertThat(result).isEqualTo(MedicalStatus(record.lastModifiedDate, record.isUpToDate))
+    }
+
+    @Test
+    fun `should return no medical status when the user has no medical record`() {
+        // given
+        val user = user().id(1).build()
+        given(userRepository.findById(1)).willReturn(Optional.of(user))
+        given(medicalRecordRepository.findMedicalRecordByUser(user)).willReturn(null)
+
+        // when
+        val result = testee.findMedicalStatus(1)
+
+        // then
+        assertThat(result).isNull()
+    }
+
+    @Test
+    fun `should return no medical status when the user is unknown`() {
+        // given
+        given(userRepository.findById(1)).willReturn(Optional.empty())
+
+        // when
+        val result = testee.findMedicalStatus(1)
+
+        // then
+        assertThat(result).isNull()
+        then(medicalRecordRepository).shouldHaveNoInteractions()
     }
 
     companion object {

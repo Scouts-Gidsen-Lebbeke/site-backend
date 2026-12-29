@@ -1,13 +1,13 @@
 package be.sgl.backend.payment.web
 
-import be.sgl.backend.entity.PayableTestMother.activity
-import be.sgl.backend.entity.PaymentTestMother.activityRegistration
+import be.sgl.backend.activity.domain.RegistrableTestMother.activity
+import be.sgl.backend.activity.domain.RegistrationTestMother.activityRegistration
 import be.sgl.backend.membership.domain.MembershipTestMother.membership
 import be.sgl.backend.membership.domain.Membership
 import be.sgl.backend.membership.domain.MembershipPeriodTestMother.membershipPeriod
-import be.sgl.backend.entity.registrable.activity.ActivityRegistration
-import be.sgl.backend.entity.registrable.activity.ActivityRestrictionTestMother.activityRestriction
-import be.sgl.backend.entity.registrable.event.EventRegistration
+import be.sgl.backend.activity.domain.ActivityRegistration
+import be.sgl.backend.activity.domain.ActivityRestrictionTestMother.activityRestriction
+import be.sgl.backend.activity.domain.EventRegistration
 import be.sgl.backend.access.domain.UserRoleRepository
 import be.sgl.backend.organization.domain.Branch
 import be.sgl.backend.organization.domain.BranchRepository
@@ -23,9 +23,9 @@ import be.sgl.backend.payment.domain.PaymentStatus
 import be.sgl.backend.payment.domain.PaymentTestMother.payment
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.people.domain.UserTestMother.user
-import be.sgl.backend.repository.activity.ActivityRegistrationRepository
-import be.sgl.backend.repository.activity.ActivityRepository
-import be.sgl.backend.repository.activity.ActivityRestrictionRepository
+import be.sgl.backend.activity.domain.ActivityRegistrationRepository
+import be.sgl.backend.activity.domain.ActivityRepository
+import be.sgl.backend.activity.domain.ActivityRestrictionRepository
 import be.sgl.backend.membership.domain.MembershipPeriodRepository
 import be.sgl.backend.membership.domain.MembershipRepository
 import be.sgl.backend.shared.address.AddressRepository
@@ -118,10 +118,10 @@ class PaymentWebhookControllerTest {
         val branch = persistedBranch()
         val activity = activityRepository.save(activity().id(null).sendConfirmation(false).build())
             .also { cleanUps += { activityRepository.deleteById(it.id!!) } }
-        val restriction = restrictionRepository.save(activityRestriction().id(null).activity(activity).branch(branch).build())
+        val restriction = restrictionRepository.save(activityRestriction().id(null).activity(activity).branchId(branch.id!!).build())
             .also { cleanUps += { restrictionRepository.deleteById(it.id!!) } }
         return activityRegistrationRepository.save(activityRegistration().id(null).paid(false).price(12.5)
-            .activity(activity).restriction(restriction).user(user).build())
+            .activity(activity).restriction(restriction).userId(user.id!!).build())
             .also { cleanUps += { activityRegistrationRepository.deleteById(it.id!!) } }
     }
 

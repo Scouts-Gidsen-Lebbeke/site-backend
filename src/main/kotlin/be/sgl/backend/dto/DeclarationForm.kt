@@ -1,6 +1,6 @@
 package be.sgl.backend.dto
 
-import be.sgl.backend.entity.registrable.activity.ActivityRegistration
+import be.sgl.backend.activity.ActivityRegistrationSummary
 import be.sgl.backend.shared.address.Address
 import be.sgl.backend.people.domain.Contact
 import be.sgl.backend.people.domain.User
@@ -10,10 +10,10 @@ data class DeclarationForm(
     val user: User,
     val address: Address,
     val parent: Contact,
-    val activity1: ActivityRegistration,
-    val activity2: ActivityRegistration?,
-    val activity3: ActivityRegistration?,
-    val activity4: ActivityRegistration?,
+    val activity1: ActivityRegistrationSummary,
+    val activity2: ActivityRegistrationSummary?,
+    val activity3: ActivityRegistrationSummary?,
+    val activity4: ActivityRegistrationSummary?,
     val rate: Double,
     private val index: Int
 ) {
@@ -24,7 +24,7 @@ data class DeclarationForm(
     val totalPrice: Double
         get() = activity1.price + (activity2?.price ?: 0.0) + (activity3?.price ?: 0.0) + (activity4?.price ?: 0.0)
 
-    fun dailyPrice(activity: ActivityRegistration?) = activity?.price?.div(activity.calculateDays())?.takeIf { it > rate }
+    fun dailyPrice(activity: ActivityRegistrationSummary?) = activity?.price?.div(activity.calculateDays())?.takeIf { it > rate }
 
     companion object {
         val ID_DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("ddMMyyyy")

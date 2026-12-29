@@ -1,7 +1,7 @@
 package be.sgl.backend.service.belcotax
 
 import be.sgl.backend.dto.DeclarationForm
-import be.sgl.backend.entity.registrable.activity.ActivityRegistration
+import be.sgl.backend.activity.ActivityRegistrationSummary
 import be.sgl.backend.people.domain.User
 import be.sgl.backend.people.domain.ContactRepository
 import be.sgl.backend.setting.SettingApi
@@ -15,7 +15,7 @@ class FilterIntoValidFormData(
 ) {
     private val logger = KotlinLogging.logger {}
 
-    fun execute(user: User, registrations: List<ActivityRegistration>): List<DeclarationForm> {
+    fun execute(user: User, registrations: List<ActivityRegistrationSummary>): List<DeclarationForm> {
         val forms = mutableListOf<DeclarationForm>()
         if (user.nis == null) {
             logger.debug { "User has no nis configured, no forms can be made." }

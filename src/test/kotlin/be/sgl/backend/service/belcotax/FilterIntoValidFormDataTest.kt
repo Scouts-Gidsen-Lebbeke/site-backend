@@ -1,7 +1,7 @@
 package be.sgl.backend.service.belcotax
 
 import be.sgl.backend.shared.address.AddressTestMother.address
-import be.sgl.backend.entity.PaymentTestMother.activityRegistration
+import be.sgl.backend.activity.ActivityRegistrationSummaryTestMother.activityRegistrationSummary
 import be.sgl.backend.people.domain.ContactTestMother.contact
 import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.people.domain.ContactRepository
@@ -33,7 +33,7 @@ class FilterIntoValidFormDataTest {
     private val postalAddress = address().street("Postweg").postalAddress().build()
 
     private fun registrations(count: Int) = (1..count).map {
-        activityRegistration().id(it).start(LocalDateTime.of(year, it, 1, 10, 0)).end(LocalDateTime.of(year, it, 3, 10, 0)).build()
+        activityRegistrationSummary().id(it).start(LocalDateTime.of(year, it, 1, 10, 0)).end(LocalDateTime.of(year, it, 3, 10, 0)).build()
     }
 
     @Nested

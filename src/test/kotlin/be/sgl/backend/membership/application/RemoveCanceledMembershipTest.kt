@@ -2,7 +2,7 @@ package be.sgl.backend.membership.application
 
 import be.sgl.backend.membership.domain.MembershipTestMother.membership
 import be.sgl.backend.membership.domain.Membership
-import be.sgl.backend.entity.registrable.activity.ActivityRegistration
+import be.sgl.backend.activity.domain.ActivityRegistration
 import be.sgl.backend.payment.PaymentCanceled
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserSummaryTestMother.userSummary

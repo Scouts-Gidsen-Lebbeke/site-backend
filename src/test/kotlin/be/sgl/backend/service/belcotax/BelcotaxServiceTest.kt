@@ -1,7 +1,8 @@
 package be.sgl.backend.service.belcotax
 
 import be.sgl.backend.dto.DeclarationFormTestMother.declarationForm
-import be.sgl.backend.entity.PaymentTestMother.activityRegistration
+import be.sgl.backend.activity.ActivityRegistrationSummary
+import be.sgl.backend.activity.ActivityRegistrationSummaryTestMother.activityRegistrationSummary
 import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.shared.exception.LocalizedException
 import be.sgl.backend.shared.exception.UserNotFoundException
@@ -43,9 +44,9 @@ class BelcotaxServiceTest {
 
     private val user1 = user().id(1).build()
     private val user2 = user().id(2).build()
-    private val registration1 = activityRegistration().id(1).user(user1).build()
-    private val registration2 = activityRegistration().id(2).user(user2).build()
-    private val registration3 = activityRegistration().id(3).user(user1).build()
+    private val registration1 = activityRegistrationSummary().id(1).userId(user1.id!!).build()
+    private val registration2 = activityRegistrationSummary().id(2).userId(user2.id!!).build()
+    private val registration3 = activityRegistrationSummary().id(3).userId(user1.id!!).build()
 
     @Nested
     inner class GetDispatchForPreviousYear {
@@ -57,6 +58,7 @@ class BelcotaxServiceTest {
             val form2 = declarationForm().user(user2).build()
             val dispatch = Verzendingen()
             given(findRelevantRegistrations.forPreviousYear()).willReturn(listOf(registration1, registration2, registration3))
+            givenUsersOf(registration1, registration2, registration3)
             given(filterIntoValidFormData.execute(user1, listOf(registration1, registration3))).willReturn(listOf(form1))
             given(filterIntoValidFormData.execute(user2, listOf(registration2))).willReturn(listOf(form2))
             given(dispatchService.createDispatch(listOf(form1, form2))).willReturn(dispatch)
@@ -72,6 +74,7 @@ class BelcotaxServiceTest {
         fun `should throw localized exception when no valid forms remain`() {
             // given
             given(findRelevantRegistrations.forPreviousYear()).willReturn(listOf(registration1))
+            givenUsersOf(registration1)
             given(filterIntoValidFormData.execute(user1, listOf(registration1))).willReturn(emptyList())
 
             // when / then
@@ -156,6 +159,7 @@ class BelcotaxServiceTest {
             val pdf2 = byteArrayOf(2)
             val pdf3 = byteArrayOf(3)
             given(findRelevantRegistrations.forPreviousYear()).willReturn(listOf(registration1, registration2))
+            givenUsersOf(registration1, registration2)
             given(filterIntoValidFormData.execute(user1, listOf(registration1))).willReturn(listOf(form1, form2))
             given(filterIntoValidFormData.execute(user2, listOf(registration2))).willReturn(listOf(form3))
             given(formService.createForm(form1)).willReturn(pdf1)
@@ -208,5 +212,11 @@ class BelcotaxServiceTest {
             then(mailBuilder).should().addAttachment(forms[1], "form.pdf", "application/pdf")
             then(mailBuilder).should().send()
         }
+    }
+
+    private fun givenUsersOf(vararg registrations: ActivityRegistrationSummary) {
+        val users = listOf(user1, user2).associateBy { it.id!! }
+        val userIds = registrations.map { it.userId }.distinct()
+        given(userRepository.findAllById(userIds)).willReturn(userIds.map(users::getValue))
     }
 }

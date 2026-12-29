@@ -11,6 +11,7 @@ interface UserApi {
     fun findByNameAndBirthdate(name: String, firstName: String, birthdate: LocalDate): UserSummary?
     fun register(registration: NewUserRegistration): Int
     fun siblingIdsOf(userId: Int): List<Int>
+    fun findMedicalStatus(userId: Int): MedicalStatus?
     fun acceptRegistration(userId: Int)
     fun deleteUnregistered(userId: Int)
 }

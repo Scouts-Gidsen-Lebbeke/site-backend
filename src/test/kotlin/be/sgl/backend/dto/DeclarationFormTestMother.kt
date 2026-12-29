@@ -2,8 +2,8 @@ package be.sgl.backend.dto
 
 import be.sgl.backend.shared.address.Address
 import be.sgl.backend.shared.address.AddressTestMother
-import be.sgl.backend.entity.PaymentTestMother
-import be.sgl.backend.entity.registrable.activity.ActivityRegistration
+import be.sgl.backend.activity.ActivityRegistrationSummaryTestMother
+import be.sgl.backend.activity.ActivityRegistrationSummary
 import be.sgl.backend.people.domain.Contact
 import be.sgl.backend.people.domain.ContactTestMother
 import be.sgl.backend.people.domain.User
@@ -24,16 +24,15 @@ object DeclarationFormTestMother {
             .build()
         private var address = AddressTestMother.address().postalAddress().build()
         private var parent = ContactTestMother.contact().user(user).nis("85031512369").build()
-        private var activity1 = PaymentTestMother.activityRegistration()
-            .user(user)
-            .paid(true)
+        private var activity1 = ActivityRegistrationSummaryTestMother.activityRegistrationSummary()
+            .userId(user.id!!)
             .price(100.0)
             .start(LocalDateTime.of(2025, 7, 1, 10, 0))
             .end(LocalDateTime.of(2025, 7, 10, 12, 0))
             .build()
-        private var activity2: ActivityRegistration? = null
-        private var activity3: ActivityRegistration? = null
-        private var activity4: ActivityRegistration? = null
+        private var activity2: ActivityRegistrationSummary? = null
+        private var activity3: ActivityRegistrationSummary? = null
+        private var activity4: ActivityRegistrationSummary? = null
         private var rate = 14.4
         private var index = 0
 
@@ -43,13 +42,13 @@ object DeclarationFormTestMother {
 
         fun parent(parent: Contact) = apply { this.parent = parent }
 
-        fun activity1(activity1: ActivityRegistration) = apply { this.activity1 = activity1 }
+        fun activity1(activity1: ActivityRegistrationSummary) = apply { this.activity1 = activity1 }
 
-        fun activity2(activity2: ActivityRegistration) = apply { this.activity2 = activity2 }
+        fun activity2(activity2: ActivityRegistrationSummary) = apply { this.activity2 = activity2 }
 
-        fun activity3(activity3: ActivityRegistration) = apply { this.activity3 = activity3 }
+        fun activity3(activity3: ActivityRegistrationSummary) = apply { this.activity3 = activity3 }
 
-        fun activity4(activity4: ActivityRegistration) = apply { this.activity4 = activity4 }
+        fun activity4(activity4: ActivityRegistrationSummary) = apply { this.activity4 = activity4 }
 
         fun rate(rate: Double) = apply { this.rate = rate }
 

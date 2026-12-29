@@ -28,5 +28,13 @@ class BranchApiImpl(private val branchRepository: BranchRepository) : BranchApi 
         return branchRepository.getPossibleBranchesForSexAndAge(sex, age).firstOrNull()?.id
     }
 
+    override fun findPassiveBranchIds(): Set<Int> {
+        return branchRepository.getPassiveBranches().mapNotNull { it.id }.toSet()
+    }
+
+    override fun findMatchingPassiveBranchIds(sex: Sex, age: Int): List<Int> {
+        return branchRepository.getPassiveBranches().filter { it.matches(age, sex) }.mapNotNull { it.id }
+    }
+
     private fun toSummary(branch: Branch) = BranchSummary(branch.id!!, branch.name, branch.image)
 }

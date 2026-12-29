@@ -129,4 +129,32 @@ class BranchApiImplTest {
         // then
         assertThat(result).isNull()
     }
+
+
+    @Test
+    fun `should return the ids of all passive branches`() {
+        // given
+        given(branchRepository.getPassiveBranches()).willReturn(listOf(branch().id(2).passive().build(), branch().id(3).passive().build()))
+
+        // when
+        val result = testee.findPassiveBranchIds()
+
+        // then
+        assertThat(result).containsExactlyInAnyOrder(2, 3)
+    }
+
+    @Test
+    fun `should return only the passive branches matching sex and age`() {
+        // given
+        val matching = branch().id(2).passive().sex(Sex.MALE).minimumAge(18).build()
+        val tooYoung = branch().id(3).passive().sex(Sex.MALE).minimumAge(40).build()
+        val otherSex = branch().id(4).passive().sex(Sex.FEMALE).build()
+        given(branchRepository.getPassiveBranches()).willReturn(listOf(matching, tooYoung, otherSex))
+
+        // when
+        val result = testee.findMatchingPassiveBranchIds(Sex.MALE, 30)
+
+        // then
+        assertThat(result).containsExactly(matching.id)
+    }
 }

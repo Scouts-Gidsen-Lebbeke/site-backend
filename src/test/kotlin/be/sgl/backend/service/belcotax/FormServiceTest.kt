@@ -3,7 +3,7 @@ package be.sgl.backend.service.belcotax
 import be.sgl.backend.dto.DeclarationFormTestMother.declarationForm
 import be.sgl.backend.organization.RepresentativeTestMother.representative
 import be.sgl.backend.shared.address.AddressTestMother.address
-import be.sgl.backend.entity.PaymentTestMother.activityRegistration
+import be.sgl.backend.activity.ActivityRegistrationSummaryTestMother.activityRegistrationSummary
 import be.sgl.backend.organization.domain.OrganizationTestMother.organization
 import be.sgl.backend.people.domain.ContactTestMother.contact
 import be.sgl.backend.people.domain.UserTestMother.user
@@ -57,7 +57,7 @@ class FormServiceTest {
         val representative = representativeWithSignature()
         val child = user().name("Janssens").firstName("Jimmy").birthdate(LocalDate.of(2015, 3, 15)).nis("15031512383").build()
         val parent = contact().name("Peeters").firstName("Marie").nis("85031512369").build()
-        val activity = activityRegistration().price(100.0)
+        val activity = activityRegistrationSummary().price(100.0)
             .start(LocalDateTime.of(2025, 7, 1, 10, 0)).end(LocalDateTime.of(2025, 7, 10, 12, 0)).build()
         val form = declarationForm().user(child).parent(parent).activity1(activity).build()
         given(organizationProvider.getOwner()).willReturn(owner)

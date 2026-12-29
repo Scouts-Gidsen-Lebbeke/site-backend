@@ -26,9 +26,7 @@ class BelcotaxService(
 
     fun getDispatchForPreviousYear(): Verzendingen {
         logger.info { "Creating dispatch for latest fiscal year..." }
-        val forms = findRelevantRegistrations.forPreviousYear()
-            .groupBy { it.user }
-            .flatMap { (user, registrations) -> filterIntoValidFormData.execute(user, registrations) }
+        val forms = findValidForms()
         if (forms.isEmpty()) {
             throw LocalizedException("belcotax.service.dispatch.no.activities")
         }
@@ -48,10 +46,14 @@ class BelcotaxService(
 
     fun getFormsForPreviousYear(): Map<User, List<ByteArray>> {
         logger.info { "Creating forms for latest fiscal year..." }
-        return findRelevantRegistrations.forPreviousYear()
-            .groupBy { it.user }
-            .flatMap { (user, registrations) -> filterIntoValidFormData.execute(user, registrations) }
-            .groupBy(DeclarationForm::user, formService::createForm)
+        return findValidForms().groupBy(DeclarationForm::user, formService::createForm)
+    }
+
+    private fun findValidForms(): List<DeclarationForm> {
+        val registrations = findRelevantRegistrations.forPreviousYear()
+        val users = userRepository.findAllById(registrations.map { it.userId }.distinct()).associateBy { it.id!! }
+        return registrations.groupBy { it.userId }
+            .flatMap { (userId, userRegistrations) -> filterIntoValidFormData.execute(users.getValue(userId), userRegistrations) }
     }
 
     fun mailFormsToUser(user: User, forms: List<ByteArray>) {
