@@ -42,18 +42,32 @@ class OrganizationApiImplTest {
     lateinit var testee: OrganizationApiImpl
 
     @Test
-    fun `should return owner summary with email`() {
+    fun `should return owner summary with contact data`() {
         // given
         val address = address().street("Kerkstraat").build()
         given(organizationProvider.getOwner()).willReturn(
-            organization().name("Scouts Lebbeke").address(address).email("info@scouts.be").build()
+            organization().name("Scouts Lebbeke").address(address).kbo("0417035068")
+                .email("info@scouts.be").mobile("0471234567").build()
         )
 
         // when
         val result = testee.owner()
 
         // then
-        assertThat(result).isEqualTo(OrganizationSummary("Scouts Lebbeke", address, "info@scouts.be"))
+        assertThat(result).isEqualTo(OrganizationSummary("Scouts Lebbeke", address, "info@scouts.be", "0471234567", "0417035068"))
+    }
+
+    @Test
+    fun `should return certifier summary when a certifier is configured`() {
+        // given
+        val certifier = organization().certifier().name("Certificeerder").kbo("0123456789").build()
+        given(organizationProvider.getCertifier()).willReturn(certifier)
+
+        // when
+        val result = testee.certifier()
+
+        // then
+        assertThat(result).isEqualTo(OrganizationSummary("Certificeerder", certifier.address, null, null, "0123456789"))
     }
 
     @Test

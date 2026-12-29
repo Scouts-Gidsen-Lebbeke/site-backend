@@ -2,7 +2,7 @@ package be.sgl.backend.membership.application
 
 import be.sgl.backend.organization.Representative
 import be.sgl.backend.membership.domain.MembershipTestMother.membership
-import be.sgl.backend.organization.OrganizationSummary
+import be.sgl.backend.organization.OrganizationSummaryTestMother.organizationSummary
 import be.sgl.backend.shared.address.AddressTestMother.address
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserSummaryTestMother.userSummary
@@ -64,7 +64,7 @@ class CreateCertificateForMembershipTest {
         val membership = membership().userId(member.id).paid(true).price(45.0).createdDate(LocalDateTime.of(2025, 9, 10, 10, 0)).build()
         val signatory = "An Peeters"
         given(userApi.findSummary(member.id)).willReturn(member)
-        given(organizationApi.owner()).willReturn(OrganizationSummary("Scouts Lebbeke", address().build(), "info@group.com"))
+        given(organizationApi.owner()).willReturn(organizationSummary().name("Scouts Lebbeke").address(address().build()).email("info@group.com").build())
         given(organizationApi.representative()).willReturn(Representative(signatory, "Voorzitter", signature()))
 
         // when

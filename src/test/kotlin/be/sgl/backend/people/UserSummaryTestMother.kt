@@ -18,6 +18,7 @@ object UserSummaryTestMother {
         private var sex = Sex.UNKNOWN
         private var ageDeviation = 0
         private var hasReduction = false
+        private var hasHandicap = false
         private var nis: String? = null
         private var homeAddress: Address? = null
         private var customerId: String? = null
@@ -40,13 +41,15 @@ object UserSummaryTestMother {
 
         fun hasReduction() = apply { this.hasReduction = true }
 
+        fun hasHandicap() = apply { this.hasHandicap = true }
+
         fun nis(nis: String) = apply { this.nis = nis }
 
         fun homeAddress(homeAddress: Address) = apply { this.homeAddress = homeAddress }
 
         fun customerId(customerId: String) = apply { this.customerId = customerId }
 
-        fun build() = UserSummary(id, username, name, firstName, email, birthdate, sex, ageDeviation, hasReduction, nis,
-            homeAddress, customerId)
+        fun build() = UserSummary(id, username, name, firstName, email, birthdate, sex, ageDeviation, hasReduction, hasHandicap,
+            nis, homeAddress, customerId)
     }
 }

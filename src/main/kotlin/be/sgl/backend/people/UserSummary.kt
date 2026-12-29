@@ -15,6 +15,7 @@ data class UserSummary(
     val sex: Sex,
     val ageDeviation: Int,
     val hasReduction: Boolean,
+    val hasHandicap: Boolean,
     val nis: String?,
     val homeAddress: Address?,
     val customerId: String?

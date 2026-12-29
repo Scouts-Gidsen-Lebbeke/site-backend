@@ -3,7 +3,7 @@ package be.sgl.backend.activity.application
 import be.sgl.backend.organization.Representative
 import be.sgl.backend.activity.domain.RegistrableTestMother.activity
 import be.sgl.backend.activity.domain.RegistrationTestMother.activityRegistration
-import be.sgl.backend.organization.OrganizationSummary
+import be.sgl.backend.organization.OrganizationSummaryTestMother.organizationSummary
 import be.sgl.backend.shared.address.AddressTestMother.address
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserSummaryTestMother.userSummary
@@ -56,7 +56,7 @@ class CreateCertificateForActivityRegistrationTest {
         val signature = File(tempDir.toFile(), "signature.png")
         ImageIO.write(BufferedImage(20, 10, BufferedImage.TYPE_INT_RGB), "png", signature)
         given(userApi.findSummary(member.id)).willReturn(member)
-        given(organizationApi.owner()).willReturn(OrganizationSummary("Scouts Lebbeke", address().build(), null))
+        given(organizationApi.owner()).willReturn(organizationSummary().name("Scouts Lebbeke").address(address().build()).build())
         given(organizationApi.representative()).willReturn(Representative("Jan Peeters", "Voorzitter", signature))
 
         // when

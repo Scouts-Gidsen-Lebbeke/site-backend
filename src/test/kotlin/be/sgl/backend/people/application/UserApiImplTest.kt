@@ -14,7 +14,11 @@ import be.sgl.backend.shared.exception.UserNotFoundException
 import be.sgl.backend.people.NewUserRegistration
 import be.sgl.backend.people.StaffMember
 import be.sgl.backend.people.UserDTO
+import be.sgl.backend.people.ContactSummary
 import be.sgl.backend.people.UserSummary
+import be.sgl.backend.people.UserSummaryTestMother.userSummary
+import be.sgl.backend.people.domain.ContactRepository
+import be.sgl.backend.people.domain.ContactTestMother.contact
 import be.sgl.backend.people.domain.SiblingRelation
 import be.sgl.backend.people.domain.SiblingRepository
 import be.sgl.backend.people.domain.User
@@ -52,6 +56,8 @@ class UserApiImplTest {
     lateinit var siblingRepository: SiblingRepository
     @Mock
     lateinit var medicalRecordRepository: MedicalRecordRepository
+    @Mock
+    lateinit var contactRepository: ContactRepository
     @Mock
     lateinit var registrationAcceptor: RegistrationAcceptor
     @Mock
@@ -138,7 +144,7 @@ class UserApiImplTest {
         // given
         val home = address().street("Kerkstraat").postalAddress().build()
         val user = user().id(3).username(USERNAME).name("Doe").firstName("John").sex(Sex.MALE)
-            .birthdate(LocalDate.of(2015, 6, 1)).ageDeviation(1).hasReduction().nis("15060112383").customerId("cust")
+            .birthdate(LocalDate.of(2015, 6, 1)).ageDeviation(1).hasReduction().hasHandicap().nis("15060112383").customerId("cust")
             .addresses(address().build(), home).build()
         given(userRepository.findById(3)).willReturn(Optional.of(user))
 
@@ -147,7 +153,7 @@ class UserApiImplTest {
 
         // then
         assertThat(result).isEqualTo(
-            UserSummary(3, USERNAME, "Doe", "John", user.email, LocalDate.of(2015, 6, 1), Sex.MALE, 1, true, "15060112383", home, "cust")
+            UserSummary(3, USERNAME, "Doe", "John", user.email, LocalDate.of(2015, 6, 1), Sex.MALE, 1, true, true, "15060112383", home, "cust")
         )
         assertThat(result!!.fullName).isEqualTo("John Doe")
     }
@@ -162,6 +168,58 @@ class UserApiImplTest {
 
         // then
         assertThat(result).isNull()
+    }
+
+    @Test
+    fun `should find summary by username when username exists`() {
+        // given
+        given(userRepository.findByUsername(USERNAME)).willReturn(user().id(7).username(USERNAME).build())
+
+        // when
+        val result = testee.findSummaryByUsername(USERNAME)
+
+        // then
+        assertThat(result).isEqualTo(userSummary().id(7).username(USERNAME).build())
+    }
+
+    @Test
+    fun `should return null summary when username is unknown`() {
+        // given
+        given(userRepository.findByUsername(USERNAME)).willReturn(null)
+
+        // when
+        val result = testee.findSummaryByUsername(USERNAME)
+
+        // then
+        assertThat(result).isNull()
+    }
+
+    @Test
+    fun `should map the contacts with a nis when the user exists`() {
+        // given
+        val user = user().id(1).build()
+        val contact = contact().user(user).nis("85031512369").build()
+        given(userRepository.findById(1)).willReturn(Optional.of(user))
+        given(contactRepository.findContactsByUserAndNisNotNull(user)).willReturn(listOf(contact))
+
+        // when
+        val result = testee.findContactsWithNis(1)
+
+        // then
+        assertThat(result).containsExactly(ContactSummary(contact.name, contact.firstName, contact.nis))
+    }
+
+    @Test
+    fun `should return no contacts with a nis when user is unknown`() {
+        // given
+        given(userRepository.findById(1)).willReturn(Optional.empty())
+
+        // when
+        val result = testee.findContactsWithNis(1)
+
+        // then
+        assertThat(result).isEmpty()
+        then(contactRepository).shouldHaveNoInteractions()
     }
 
     @Test
@@ -224,7 +282,7 @@ class UserApiImplTest {
     @Test
     fun `should compute plain age on date when calling ageOn`() {
         // given
-        val summary = UserSummary(1, null, "Doe", "John", "j@d.be", LocalDate.of(2015, 6, 1), Sex.MALE, 2, false, null, null, null)
+        val summary = userSummary().birthdate(LocalDate.of(2015, 6, 1)).ageDeviation(2).build()
 
         // when
         val before = summary.ageOn(LocalDate.of(2025, 5, 31))

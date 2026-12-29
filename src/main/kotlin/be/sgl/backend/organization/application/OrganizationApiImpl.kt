@@ -22,8 +22,11 @@ class OrganizationApiImpl(
 ) : OrganizationApi {
 
     override fun owner(): OrganizationSummary {
-        val owner = organizationProvider.getOwner()
-        return OrganizationSummary(owner.name, owner.address, owner.getEmail())
+        return toSummary(organizationProvider.getOwner())
+    }
+
+    override fun certifier(): OrganizationSummary {
+        return toSummary(organizationProvider.getCertifier())
     }
 
     override fun representative(): Representative {
@@ -47,5 +50,10 @@ class OrganizationApiImpl(
             registration.mobile?.let { contactMethods.add(ContactMethod(this, ContactMethodType.MOBILE, it)) }
         }
         organizationRepository.save(owner)
+    }
+
+    private fun toSummary(organization: Organization): OrganizationSummary {
+        return OrganizationSummary(organization.name, organization.address, organization.getEmail(),
+            organization.getMobile(), organization.kbo)
     }
 }

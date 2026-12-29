@@ -1,5 +1,6 @@
 package be.sgl.backend.people.application
 
+import be.sgl.backend.people.ContactSummary
 import be.sgl.backend.people.ExternalUserData
 import be.sgl.backend.people.ExternalUserUpdate
 import be.sgl.backend.people.MedicalStatus
@@ -10,6 +11,7 @@ import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserDTO
 import be.sgl.backend.people.UserProfile
 import be.sgl.backend.people.UserSummary
+import be.sgl.backend.people.domain.ContactRepository
 import be.sgl.backend.people.domain.MedicalRecordRepository
 import be.sgl.backend.people.domain.SiblingRepository
 import be.sgl.backend.people.domain.StaffData
@@ -31,6 +33,7 @@ class UserApiImpl(
     private val userRepository: UserRepository,
     private val siblingRepository: SiblingRepository,
     private val medicalRecordRepository: MedicalRecordRepository,
+    private val contactRepository: ContactRepository,
     private val registrationAcceptor: RegistrationAcceptor,
     private val applyExternalUserData: ApplyExternalUserData,
     private val createUserFromExternalData: CreateUserFromExternalData,
@@ -52,6 +55,11 @@ class UserApiImpl(
     @Transactional(readOnly = true)
     override fun findSummary(userId: Int): UserSummary? {
         return userRepository.findByIdOrNull(userId)?.let(::toSummary)
+    }
+
+    @Transactional(readOnly = true)
+    override fun findSummaryByUsername(username: String): UserSummary? {
+        return userRepository.findByUsername(username)?.let(::toSummary)
     }
 
     @Transactional(readOnly = true)
@@ -152,6 +160,12 @@ class UserApiImpl(
     }
 
     @Transactional(readOnly = true)
+    override fun findContactsWithNis(userId: Int): List<ContactSummary> {
+        val user = userRepository.findByIdOrNull(userId) ?: return emptyList()
+        return contactRepository.findContactsByUserAndNisNotNull(user).map { ContactSummary(it.name, it.firstName, it.nis) }
+    }
+
+    @Transactional(readOnly = true)
     override fun findMedicalStatus(userId: Int): MedicalStatus? {
         val user = userRepository.findByIdOrNull(userId) ?: return null
         val record = medicalRecordRepository.findMedicalRecordByUser(user) ?: return null
@@ -185,7 +199,7 @@ class UserApiImpl(
     private fun toSummary(user: User): UserSummary {
         return UserSummary(
             user.id!!, user.username, user.name, user.firstName, user.email, user.birthdate, user.sex,
-            user.ageDeviation, user.hasReduction, user.nis, user.getHomeAddress(), user.customerId
+            user.ageDeviation, user.hasReduction, user.hasHandicap, user.nis, user.getHomeAddress(), user.customerId
         )
     }
 

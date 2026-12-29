@@ -2,9 +2,7 @@ package be.sgl.backend.organization.application
 
 import be.sgl.backend.setting.SettingId
 import be.sgl.backend.people.UserApi
-import be.sgl.backend.people.UserSummary
-import be.sgl.backend.shared.Sex
-import java.time.LocalDate
+import be.sgl.backend.people.UserSummaryTestMother.userSummary
 import be.sgl.backend.shared.exception.IncompleteConfigurationException
 import be.sgl.backend.shared.image.ImageService
 import be.sgl.backend.shared.image.ImageService.ImageDirectory.ORGANIZATION
@@ -35,7 +33,7 @@ class GetRepresentativeForOwnerTest {
     private val defaultTitle = "Vertegenwoordiger"
     private val signatureFileName = "signature.png"
     private val userId = 5
-    private val summary = UserSummary(userId, username, "Peeters", "An", "an@corp.com", LocalDate.of(1990, 1, 1), Sex.FEMALE, 0, false, null, null, null)
+    private val summary = userSummary().id(userId).username(username).name("Peeters").firstName("An").build()
 
     private fun givenRepresentativeUser() {
         given(settingApi.get(SettingId.REPRESENTATIVE_USERNAME.name)).willReturn(username)
