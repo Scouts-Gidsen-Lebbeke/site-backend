@@ -2,6 +2,7 @@ package be.sgl.backend.membership.domain
 
 import be.sgl.backend.shared.persistence.Auditable
 import jakarta.persistence.*
+import java.util.UUID
 
 @Entity
 class Membership() : Auditable() {
@@ -18,6 +19,8 @@ class Membership() : Auditable() {
     lateinit var period: MembershipPeriod
     @Column(name = "branch_id")
     var branchId: Int = 0
+    @Column(name = "confirmation_token", unique = true, nullable = false, updatable = false, length = 36)
+    var confirmationToken: String = UUID.randomUUID().toString()
 
     constructor(userId: Int, period: MembershipPeriod, branchId: Int, price: Double) : this() {
         this.userId = userId

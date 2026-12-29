@@ -9,6 +9,7 @@ import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.payment.CheckoutRequest
 import be.sgl.backend.payment.Customer
 import be.sgl.backend.payment.PaymentApi
+import be.sgl.backend.payment.PaymentConfirmationDTO
 import be.sgl.backend.people.NewUserRegistration
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserSummary
@@ -56,8 +57,9 @@ class MembershipService(
         return toDtos(membershipRepository.getCurrentByBranchId(branchId))
     }
 
-    fun getMembershipDTOById(id: Int): MembershipDTO? {
-        return membershipRepository.findById(id).map(::toDto).orElse(null)
+    fun getConfirmation(confirmationToken: String): PaymentConfirmationDTO {
+        val membership = membershipRepository.findByConfirmationToken(confirmationToken) ?: throw MembershipNotFoundException()
+        return PaymentConfirmationDTO(membership.getDescription(), membership.price, membership.paid)
     }
 
     fun createMembershipForExistingUser(username: String): String {
@@ -114,7 +116,7 @@ class MembershipService(
         val membership = membershipRepository.save(validateAndCreateMembership.execute(currentPeriod, user))
         logger.info { "Created membership #${membership.id}" }
         val checkoutUrl = paymentApi.startCheckout(CheckoutRequest(Membership.PAYMENT_OWNER, membership.id!!, membership.price,
-            membership.getDescription(), Customer(user.fullName, user.email, user.customerId), "memberships", currentPeriod.id))
+            membership.getDescription(), Customer(user.fullName, user.email, user.customerId), "memberships", currentPeriod.id, membership.confirmationToken))
         logger.info { "Redirecting user to payment url $checkoutUrl" }
         return checkoutUrl
     }

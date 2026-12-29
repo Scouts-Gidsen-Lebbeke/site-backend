@@ -82,4 +82,15 @@ class RegistrationTest {
         assertThat(first.cancelToken).isNotNull().isNotEqualTo(second.cancelToken)
         assertThat(UUID.fromString(first.cancelToken)).isNotNull()
     }
+
+    @Test
+    fun `should give every registration its own random confirmation token when created`() {
+        // given
+
+        // when
+        val tokens = List(3) { activityRegistration().build().confirmationToken }
+
+        // then
+        assertThat(tokens).doesNotHaveDuplicates().allSatisfy { assertThat(UUID.fromString(it).version()).isEqualTo(4) }
+    }
 }

@@ -7,5 +7,6 @@ data class CheckoutRequest(
     val description: String,
     val customer: Customer,
     val domain: String,
-    val payableId: Int?
+    val payableId: Int?,
+    val confirmationToken: String
 )

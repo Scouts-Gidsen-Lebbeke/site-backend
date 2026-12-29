@@ -11,11 +11,11 @@ import java.util.UUID
 @Service
 class MockedCheckoutProvider : CheckoutProvider {
 
-    override fun createRedirectUrl(domain: String, payableId: Int?, ownerId: Int): String {
+    override fun createRedirectUrl(domain: String, payableId: Int?, confirmationToken: String): String {
         return DEFAULT_CHECKOUT_URL
     }
 
-    override fun createCheckoutUrl(customer: Customer, payment: Payment, domain: String, payableId: Int?): String {
+    override fun createCheckoutUrl(customer: Customer, payment: Payment, domain: String, payableId: Int?, confirmationToken: String): String {
         payment.providerPaymentId = "${SimplifiedPaymentStatus.PAID.name}-${UUID.randomUUID()}"
         return DEFAULT_CHECKOUT_URL
     }

@@ -76,15 +76,14 @@ class MollieCheckoutTest {
     private fun eur(value: String) = Amount.builder().currency("EUR").value(BigDecimal(value)).build()
 
     @Test
-    fun `should build the confirmation url with payable and owner id`() {
+    fun `should build the confirmation url with the payable id and the confirmation token`() {
         // given
-        val ownerId = 7
 
         // when
-        val url = testee.createRedirectUrl("activities", 3, ownerId)
+        val url = testee.createRedirectUrl("activities", 3, CONFIRMATION_TOKEN)
 
         // then
-        assertThat(url).isEqualTo("$baseUrl/activities/confirmation.html?id=3&order_id=7")
+        assertThat(url).isEqualTo("$baseUrl/activities/confirmation.html?id=3&order_id=$CONFIRMATION_TOKEN")
     }
 
     @Nested
@@ -99,7 +98,7 @@ class MollieCheckoutTest {
             given(paymentHandler.createPayment(captureValue(captor))).willReturn(paymentResponse())
 
             // when
-            val url = testee.createCheckoutUrl(Customer("Jan Peeters", "jan@corp.com", "cst_1"), payment, "activities", 3)
+            val url = testee.createCheckoutUrl(Customer("Jan Peeters", "jan@corp.com", "cst_1"), payment, "activities", 3, CONFIRMATION_TOKEN)
 
             // then
             assertThat(url).isEqualTo("https://mollie/checkout")
@@ -110,7 +109,7 @@ class MollieCheckoutTest {
             assertThat(request.amount.value).isEqualByComparingTo("12.5")
             assertThat(request.method).contains(listOf(PaymentMethod.BANCONTACT))
             assertThat(request.description).isEqualTo("Kamp")
-            assertThat(request.redirectUrl).isEqualTo("$baseUrl/activities/confirmation.html?id=3&order_id=7")
+            assertThat(request.redirectUrl).isEqualTo("$baseUrl/activities/confirmation.html?id=3&order_id=$CONFIRMATION_TOKEN")
             assertThat(request.webhookUrl).contains("$publicBaseUrl/api/payments/updatePayment")
             assertThat(request.metadata).isEqualTo(mapOf("order_id" to 7))
             then(mollieApiClient).should(never()).customers()
@@ -128,7 +127,7 @@ class MollieCheckoutTest {
             given(paymentHandler.createPayment(captureValue(paymentCaptor))).willReturn(paymentResponse())
 
             // when
-            testee.createCheckoutUrl(Customer("Jan Peeters", "jan@corp.com"), payment, "events", 3)
+            testee.createCheckoutUrl(Customer("Jan Peeters", "jan@corp.com"), payment, "events", 3, CONFIRMATION_TOKEN)
 
             // then
             assertThat(customerCaptor.value.name).contains("Jan Peeters")
@@ -299,5 +298,9 @@ class MollieCheckoutTest {
             assertThat(captor.value.amount.currency).isEqualTo("EUR")
             assertThat(captor.value.description).contains("Kamp")
         }
+    }
+
+    companion object {
+        private const val CONFIRMATION_TOKEN = "3f0c6a52-6f0e-4a55-9a55-0b8f4b0c1d2e"
     }
 }

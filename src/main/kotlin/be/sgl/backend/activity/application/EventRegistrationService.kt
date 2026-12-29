@@ -3,7 +3,9 @@ package be.sgl.backend.activity.application
 import be.sgl.backend.activity.domain.EventRegistrationRepository
 import be.sgl.backend.activity.domain.EventRepository
 import be.sgl.backend.activity.web.EventRegistrationDTO
+import be.sgl.backend.payment.PaymentConfirmationDTO
 import be.sgl.backend.shared.exception.EventNotFoundException
+import be.sgl.backend.shared.exception.EventRegistrationNotFoundException
 import org.springframework.stereotype.Service
 
 @Service
@@ -17,7 +19,8 @@ class EventRegistrationService(
         return registrationRepository.getPaidRegistrationsByEvent(event).map(EventRegistrationDTO::of)
     }
 
-    fun getEventRegistrationDTOById(id: Int): EventRegistrationDTO? {
-        return registrationRepository.findById(id).map(EventRegistrationDTO::of).orElse(null)
+    fun getConfirmation(confirmationToken: String): PaymentConfirmationDTO {
+        val registration = registrationRepository.findByConfirmationToken(confirmationToken) ?: throw EventRegistrationNotFoundException()
+        return PaymentConfirmationDTO(registration.getDescription(), registration.price, registration.paid)
     }
 }

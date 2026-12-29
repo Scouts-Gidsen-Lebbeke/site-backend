@@ -36,11 +36,12 @@ class PaymentApiImplTest {
 
     private val ownerType = "ACTIVITY_REGISTRATION"
     private val ownerId = 5
+    private val confirmationToken = "3f0c6a52-6f0e-4a55-9a55-0b8f4b0c1d2e"
     private val checkoutUrl = "https://mollie/checkout"
     private val customer = Customer("Jan Peeters", "jan@corp.com", "cst_1")
 
     private fun checkoutRequest(ownerId: Int = this.ownerId) =
-        CheckoutRequest(ownerType, ownerId, 12.5, "Kamp", customer, "activities", 3)
+        CheckoutRequest(ownerType, ownerId, 12.5, "Kamp", customer, "activities", 3, confirmationToken)
 
     private fun givenSaveReturnsArgument() {
         given(paymentRepository.save(anyValue<Payment>())).willAnswer { it.getArgument<Payment>(0) }
@@ -56,7 +57,7 @@ class PaymentApiImplTest {
             val providerPaymentId = "tr_1"
             val captor = argumentCaptor<Payment>()
             givenSaveReturnsArgument()
-            given(checkoutProvider.createCheckoutUrl(eqValue(customer), anyValue(), eqValue(request.domain), eqValue(request.payableId)))
+            given(checkoutProvider.createCheckoutUrl(eqValue(customer), anyValue(), eqValue(request.domain), eqValue(request.payableId), eqValue(confirmationToken)))
                 .willAnswer {
                     it.getArgument<Payment>(1).providerPaymentId = providerPaymentId
                     checkoutUrl
@@ -145,10 +146,10 @@ class PaymentApiImplTest {
     fun `should delegate the confirmation url to the provider when asked for one`() {
         // given
         val confirmationUrl = "https://site/activities/confirmation.html"
-        given(checkoutProvider.createRedirectUrl("activities", 3, ownerId)).willReturn(confirmationUrl)
+        given(checkoutProvider.createRedirectUrl("activities", 3, confirmationToken)).willReturn(confirmationUrl)
 
         // when
-        val result = testee.confirmationUrl("activities", 3, ownerId)
+        val result = testee.confirmationUrl("activities", 3, confirmationToken)
 
         // then
         assertThat(result).isEqualTo(confirmationUrl)

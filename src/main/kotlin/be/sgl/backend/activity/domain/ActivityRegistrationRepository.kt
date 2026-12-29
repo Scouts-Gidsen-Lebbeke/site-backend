@@ -25,4 +25,5 @@ interface ActivityRegistrationRepository : JpaRepository<ActivityRegistration, I
     @Query("select count(*) from ActivityRegistration where subscribable = :activity and restriction.branchId = :branchId")
     fun countByActivityAndBranchId(activity: Activity, branchId: Int): Int
     fun getByUserIdAndSubscribable(userId: Int, subscribable: Activity): ActivityRegistration?
+    fun findByConfirmationToken(confirmationToken: String): ActivityRegistration?
 }

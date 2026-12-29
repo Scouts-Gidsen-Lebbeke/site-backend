@@ -68,35 +68,31 @@ class MembershipControllerTest {
     }
 
     @Test
-    fun `should return membership with period branch and user when getting by id`() {
+    fun `should return only the payment status when the confirmation token is known`() {
         // given
-        val period = persistedPeriod()
-        val branch = persistedBranch("Kapoenen")
-        val member = persistedMember("member-by-id")
-        val membership = persistedMembership(period, branch, member)
+        val membership = persistedMembership(persistedPeriod(), persistedBranch("Kapoenen"), persistedMember("member-by-token"))
+
+        // when
+        val result = mockMvc.perform(get("/memberships/${membership.confirmationToken}"))
+
+        // then
+        result.andExpect(status().isOk)
+            .andExpect(jsonPath("$.length()").value(3))
+            .andExpect(jsonPath("$.description").value(membership.getDescription()))
+            .andExpect(jsonPath("$.price").value(PRICE))
+            .andExpect(jsonPath("$.paid").value(true))
+    }
+
+    @Test
+    fun `should not find the membership when it is looked up by its numeric id`() {
+        // given
+        val membership = persistedMembership(persistedPeriod(), persistedBranch("Kapoenen"), persistedMember("member-by-id"))
 
         // when
         val result = mockMvc.perform(get("/memberships/${membership.id}"))
 
         // then
-        result.andExpect(status().isOk)
-            .andExpect(jsonPath("$.id").value(membership.id))
-            .andExpect(jsonPath("$.period.id").value(period.id))
-            .andExpect(jsonPath("$.period.start").value(period.start.toString()))
-            .andExpect(jsonPath("$.period.end").value(period.end.toString()))
-            .andExpect(jsonPath("$.branch.id").value(branch.id))
-            .andExpect(jsonPath("$.branch.name").value(branch.name))
-            .andExpect(jsonPath("$.branch.image").value(branch.image))
-            .andExpect(jsonPath("$.branch.length()").value(3))
-            .andExpect(jsonPath("$.user.username").value(member.username))
-            .andExpect(jsonPath("$.user.firstName").value(member.firstName))
-            .andExpect(jsonPath("$.user.name").value(member.name))
-            .andExpect(jsonPath("$.user.email").value(member.email))
-            .andExpect(jsonPath("$.user.level").exists())
-            .andExpect(jsonPath("$.user.hasReduction").value(member.hasReduction))
-            .andExpect(jsonPath("$.price").value(PRICE))
-            .andExpect(jsonPath("$.paid").value(true))
-            .andExpect(jsonPath("$.createdDate").exists())
+        result.andExpect(status().isNotFound)
     }
 
     @Test
@@ -117,8 +113,22 @@ class MembershipControllerTest {
         result.andExpect(status().isOk)
             .andExpect(jsonPath("$.length()").value(1))
             .andExpect(jsonPath("$[0].id").value(membership.id))
+            .andExpect(jsonPath("$[0].period.id").value(period.id))
+            .andExpect(jsonPath("$[0].period.start").value(period.start.toString()))
+            .andExpect(jsonPath("$[0].period.end").value(period.end.toString()))
+            .andExpect(jsonPath("$[0].branch.id").value(branch.id))
             .andExpect(jsonPath("$[0].branch.name").value(branch.name))
+            .andExpect(jsonPath("$[0].branch.image").value(branch.image))
+            .andExpect(jsonPath("$[0].branch.length()").value(3))
             .andExpect(jsonPath("$[0].user.username").value(member.username))
+            .andExpect(jsonPath("$[0].user.firstName").value(member.firstName))
+            .andExpect(jsonPath("$[0].user.name").value(member.name))
+            .andExpect(jsonPath("$[0].user.email").value(member.email))
+            .andExpect(jsonPath("$[0].user.level").exists())
+            .andExpect(jsonPath("$[0].user.hasReduction").value(member.hasReduction))
+            .andExpect(jsonPath("$[0].price").value(PRICE))
+            .andExpect(jsonPath("$[0].paid").value(true))
+            .andExpect(jsonPath("$[0].createdDate").exists())
     }
 
     @Test

@@ -6,6 +6,7 @@ import be.sgl.backend.activity.application.CompleteEventRegistration
 import be.sgl.backend.activity.application.CancelEventRegistration
 import be.sgl.backend.shared.security.OnlyStaff
 import be.sgl.backend.shared.security.Public
+import be.sgl.backend.payment.PaymentConfirmationDTO
 import be.sgl.backend.payment.PaymentUrl
 import be.sgl.backend.activity.application.EventRegistrationService
 import io.github.wimdeblauwe.errorhandlingspringbootstarter.ApiErrorResponse
@@ -17,7 +18,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.MediaType.APPLICATION_JSON_VALUE
-import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
@@ -48,19 +48,18 @@ class EventRegistrationController(
         return registrationService.getAllRegistrationsForEvent(id)
     }
 
-    @GetMapping("/registrations/{registrationId}", produces = [APPLICATION_JSON_VALUE])
+    @GetMapping("/registrations/{confirmationToken}", produces = [APPLICATION_JSON_VALUE])
     @Public
     @Operation(
-        summary = "Get a specific event registration",
-        description = "Returns the registration identified with the given id.",
+        summary = "Get the payment status of an event registration",
+        description = "Returns the payment status of the registration identified with the confirmation token from the payment redirect. Contains no personal data.",
         responses = [
-            ApiResponse(responseCode = "200", description = "Ok", content = [Content(array = ArraySchema(schema = Schema(implementation = EventRegistrationDTO::class)))]),
-            ApiResponse(responseCode = "204", description = "Not found")
+            ApiResponse(responseCode = "200", description = "Ok", content = [Content(schema = Schema(implementation = PaymentConfirmationDTO::class))]),
+            ApiResponse(responseCode = "404", description = "Unknown token", content = [Content(schema = Schema(implementation = ApiErrorResponse::class))])
         ]
     )
-    fun getRegistration(@PathVariable registrationId: Int): ResponseEntity<EventRegistrationDTO> {
-        val registration = registrationService.getEventRegistrationDTOById(registrationId)
-        return registration?.let { ResponseEntity.ok(it) } ?: ResponseEntity.noContent().build()
+    fun getConfirmation(@PathVariable confirmationToken: String): PaymentConfirmationDTO {
+        return registrationService.getConfirmation(confirmationToken)
     }
 
     @PostMapping("/{id}/register", consumes = [APPLICATION_JSON_VALUE], produces = [APPLICATION_JSON_VALUE])

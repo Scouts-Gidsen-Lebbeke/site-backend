@@ -12,6 +12,7 @@ import be.sgl.backend.organization.BranchSummary
 import be.sgl.backend.payment.CheckoutRequest
 import be.sgl.backend.payment.Customer
 import be.sgl.backend.payment.PaymentApi
+import be.sgl.backend.payment.PaymentConfirmationDTO
 import be.sgl.backend.people.NewUserRegistration
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserDTO
@@ -209,29 +210,26 @@ class MembershipServiceTest {
         }
 
         @Test
-        fun `should return null when the membership does not exist`() {
+        fun `should return only the payment status when the confirmation token is known`() {
             // given
-            given(membershipRepository.findById(1)).willReturn(Optional.empty())
+            val owner = membership().price(PRICE).paid().build()
+            given(membershipRepository.findByConfirmationToken(owner.confirmationToken)).willReturn(owner)
 
             // when
-            val result = testee.getMembershipDTOById(1)
+            val result = testee.getConfirmation(owner.confirmationToken)
 
             // then
-            assertThat(result).isNull()
+            assertThat(result).isEqualTo(PaymentConfirmationDTO(owner.getDescription(), owner.price, true))
         }
 
         @Test
-        fun `should return the membership with its user and branch when it exists`() {
+        fun `should fail when the confirmation token is unknown`() {
             // given
-            val membership = membership().userId(userId).branchId(branch.id).build()
-            given(membershipRepository.findById(membership.id!!)).willReturn(Optional.of(membership))
-            givenDtoLookups()
+            given(membershipRepository.findByConfirmationToken(UNKNOWN_TOKEN)).willReturn(null)
 
-            // when
-            val result = testee.getMembershipDTOById(membership.id!!)
-
-            // then
-            assertThat(result).usingRecursiveComparison().isEqualTo(MembershipDTO.of(membership, userDto, branch))
+            // when / then
+            assertThatThrownBy { testee.getConfirmation(UNKNOWN_TOKEN) }
+                .isInstanceOf(MembershipNotFoundException::class.java)
         }
     }
 
@@ -276,7 +274,7 @@ class MembershipServiceTest {
             given(validateAndCreateMembership.execute(eqValue(period), eqValue(user), anyValue())).willReturn(membership)
             given(membershipRepository.save(membership)).willReturn(membership)
             val request = CheckoutRequest(Membership.PAYMENT_OWNER, membership.id!!, membership.price, membership.getDescription(),
-                Customer(user.fullName, user.email, user.customerId), "memberships", period.id)
+                Customer(user.fullName, user.email, user.customerId), "memberships", period.id, membership.confirmationToken)
             given(paymentApi.startCheckout(request)).willReturn(checkoutUrl)
 
             // when
@@ -368,7 +366,7 @@ class MembershipServiceTest {
             given(membershipPeriodRepository.getActivePeriod()).willReturn(period)
             given(validateAndCreateMembership.execute(eqValue(period), eqValue(newUser), anyValue())).willReturn(membership)
             given(membershipRepository.save(membership)).willReturn(membership)
-            given(paymentApi.startCheckout(argThatValue { it.ownerId == membership.id && it.domain == "memberships" && it.payableId == period.id }))
+            given(paymentApi.startCheckout(argThatValue { it.ownerId == membership.id && it.domain == "memberships" && it.payableId == period.id && it.confirmationToken == membership.confirmationToken }))
                 .willReturn(checkoutUrl)
 
             // when
@@ -408,5 +406,10 @@ class MembershipServiceTest {
             // then
             assertThat(result).isEqualTo(certificate)
         }
+    }
+
+    companion object {
+        private const val PRICE = 42.0
+        private const val UNKNOWN_TOKEN = "unknown-token"
     }
 }

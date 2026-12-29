@@ -30,11 +30,11 @@ class MollieCheckout : CheckoutProvider {
     @Value("\${spring.application.public-base-url}")
     private lateinit var publicBaseUrl: String
 
-    override fun createRedirectUrl(domain: String, payableId: Int?, ownerId: Int): String {
-        return appendRequestParameters("$baseUrl/$domain/confirmation.html", "id" to payableId, "order_id" to ownerId)
+    override fun createRedirectUrl(domain: String, payableId: Int?, confirmationToken: String): String {
+        return appendRequestParameters("$baseUrl/$domain/confirmation.html", "id" to payableId, "order_id" to confirmationToken)
     }
 
-    override fun createCheckoutUrl(customer: Customer, payment: Payment, domain: String, payableId: Int?): String {
+    override fun createCheckoutUrl(customer: Customer, payment: Payment, domain: String, payableId: Int?, confirmationToken: String): String {
         val customerId = customer.id ?: createCustomer(customer).id
         val request = PaymentRequest.builder()
             .customerId(Optional.ofNullable(customerId))
@@ -44,7 +44,7 @@ class MollieCheckout : CheckoutProvider {
                 .build())
             .method(Optional.of(listOf(PaymentMethod.BANCONTACT)))
             .description(payment.description)
-            .redirectUrl(createRedirectUrl(domain, payableId, payment.ownerId))
+            .redirectUrl(createRedirectUrl(domain, payableId, confirmationToken))
             .webhookUrl(Optional.of("$publicBaseUrl/api/payments/updatePayment"))
             .metadata(mapOf("order_id" to payment.ownerId))
             .build()

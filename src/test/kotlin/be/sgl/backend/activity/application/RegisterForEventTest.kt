@@ -112,7 +112,7 @@ class RegisterForEventTest {
         given(eventRepository.findById(4)).willReturn(Optional.of(event))
         given(registrationRepository.countPaidRegistrationsByEvent(event)).willReturn(event.registrationLimit!! - 1)
         givenSaveReturnsArgument()
-        given(paymentApi.confirmationUrl(eqValue("events"), eqValue(event.id), eqValue(registrationId))).willReturn("redirect")
+        given(paymentApi.confirmationUrl(eqValue("events"), eqValue(event.id), anyValue())).willReturn("redirect")
 
         // when
         val url = testee.execute(4, eventRegistrationRequest().build(), null)
@@ -128,7 +128,8 @@ class RegisterForEventTest {
         val request = eventRegistrationRequest().mobile("+32470123456").build()
         given(eventRepository.findById(4)).willReturn(Optional.of(event))
         givenSaveReturnsArgument()
-        given(paymentApi.confirmationUrl(eqValue("events"), eqValue(event.id), eqValue(registrationId))).willReturn("redirect")
+        val confirmationToken = argumentCaptor<String>()
+        given(paymentApi.confirmationUrl(eqValue("events"), eqValue(event.id), captureValue(confirmationToken))).willReturn("redirect")
         val captor = argumentCaptor<EventRegistration>()
 
         // when
@@ -138,6 +139,7 @@ class RegisterForEventTest {
         assertThat(url).isEqualTo("redirect")
         then(markEventRegistrationPaid).should().execute(captureValue(captor))
         assertThat(captor.value.mobile).isEqualTo(request.mobile)
+        assertThat(confirmationToken.value).isEqualTo(captor.value.confirmationToken)
         then(paymentApi).should(never()).startCheckout(anyValue())
     }
 
@@ -166,7 +168,7 @@ class RegisterForEventTest {
         assertThat(registration.userId).isNull()
         assertThat(registration.paid).isFalse()
         assertThat(checkoutRequest.value).isEqualTo(CheckoutRequest(EventRegistration.PAYMENT_OWNER, registrationId,
-            registration.price, registration.getDescription(), Customer("Jan Peeters", "jan@corp.com"), "events", event.id))
+            registration.price, registration.getDescription(), Customer("Jan Peeters", "jan@corp.com"), "events", event.id, registration.confirmationToken))
     }
 
     @Test

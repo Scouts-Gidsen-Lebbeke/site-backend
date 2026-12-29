@@ -15,4 +15,5 @@ interface EventRegistrationRepository : JpaRepository<EventRegistration, Int> {
     @Query("from EventRegistration where subscribable = :event")
     fun getRegistrationsByEvent(event: Event): List<EventRegistration>
     fun findByCancelToken(cancelToken: String): EventRegistration?
+    fun findByConfirmationToken(confirmationToken: String): EventRegistration?
 }

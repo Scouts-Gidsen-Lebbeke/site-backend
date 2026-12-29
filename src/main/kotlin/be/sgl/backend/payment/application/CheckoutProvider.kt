@@ -4,8 +4,8 @@ import be.sgl.backend.payment.Customer
 import be.sgl.backend.payment.domain.Payment
 
 interface CheckoutProvider {
-    fun createRedirectUrl(domain: String, payableId: Int?, ownerId: Int): String
-    fun createCheckoutUrl(customer: Customer, payment: Payment, domain: String, payableId: Int?): String
+    fun createRedirectUrl(domain: String, payableId: Int?, confirmationToken: String): String
+    fun createCheckoutUrl(customer: Customer, payment: Payment, domain: String, payableId: Int?, confirmationToken: String): String
     fun getCheckoutUrl(payment: Payment): String
     fun getPaymentStatusById(providerPaymentId: String): SimplifiedPaymentStatus
     fun refundPayment(payment: Payment): Boolean

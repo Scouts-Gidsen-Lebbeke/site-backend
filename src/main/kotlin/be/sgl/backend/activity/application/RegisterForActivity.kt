@@ -38,11 +38,11 @@ class RegisterForActivity(
         if (registration.price == 0.0) {
             logger.info { "Registration was free, marking it paid and returning redirect url immediately" }
             markActivityRegistrationPaid.execute(registration)
-            return paymentApi.confirmationUrl("activities", restriction.activity.id, registration.id!!)
+            return paymentApi.confirmationUrl("activities", restriction.activity.id, registration.confirmationToken)
         }
         logger.info { "Registration is not free, linking payment via payment provider" }
         val checkoutUrl = paymentApi.startCheckout(CheckoutRequest(ActivityRegistration.PAYMENT_OWNER, registration.id!!,
-            registration.price, registration.getDescription(), Customer(user.fullName, user.email, user.customerId), "activities", restriction.activity.id))
+            registration.price, registration.getDescription(), Customer(user.fullName, user.email, user.customerId), "activities", restriction.activity.id, registration.confirmationToken))
         logger.info { "Redirecting user to payment url $checkoutUrl" }
         return checkoutUrl
     }

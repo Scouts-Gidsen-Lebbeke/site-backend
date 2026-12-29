@@ -5,7 +5,9 @@ import be.sgl.backend.activity.domain.EventRepository
 import be.sgl.backend.activity.domain.RegistrableTestMother.event
 import be.sgl.backend.activity.domain.RegistrationTestMother.eventRegistration
 import be.sgl.backend.activity.web.EventRegistrationDTO
+import be.sgl.backend.payment.PaymentConfirmationDTO
 import be.sgl.backend.shared.exception.EventNotFoundException
+import be.sgl.backend.shared.exception.EventRegistrationNotFoundException
 import java.util.Optional
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -58,31 +60,34 @@ class EventRegistrationServiceTest {
     }
 
     @Nested
-    inner class GetEventRegistrationDTOById {
+    inner class GetConfirmation {
 
         @Test
-        fun `should return null when the registration is not found`() {
+        fun `should return only the payment status when the confirmation token is known`() {
             // given
-            given(registrationRepository.findById(1)).willReturn(Optional.empty())
+            val owner = eventRegistration().price(PRICE).paid().build()
+            given(registrationRepository.findByConfirmationToken(owner.confirmationToken)).willReturn(owner)
 
             // when
-            val result = testee.getEventRegistrationDTOById(1)
+            val result = testee.getConfirmation(owner.confirmationToken)
 
             // then
-            assertThat(result).isNull()
+            assertThat(result).isEqualTo(PaymentConfirmationDTO(owner.getDescription(), owner.price, true))
         }
 
         @Test
-        fun `should map the registration when it exists`() {
+        fun `should fail when the confirmation token is unknown`() {
             // given
-            val registration = eventRegistration().build()
-            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
+            given(registrationRepository.findByConfirmationToken(UNKNOWN_TOKEN)).willReturn(null)
 
-            // when
-            val result = testee.getEventRegistrationDTOById(1)
-
-            // then
-            assertThat(result).isEqualTo(EventRegistrationDTO.of(registration))
+            // when / then
+            assertThatThrownBy { testee.getConfirmation(UNKNOWN_TOKEN) }
+                .isInstanceOf(EventRegistrationNotFoundException::class.java)
         }
+    }
+
+    companion object {
+        private const val PRICE = 42.0
+        private const val UNKNOWN_TOKEN = "unknown-token"
     }
 }

@@ -46,12 +46,12 @@ class RegisterForEvent(
         if (registration.price == 0.0) {
             logger.info { "Registration was free, marking it paid and returning redirect url immediately" }
             markEventRegistrationPaid.execute(registration)
-            return paymentApi.confirmationUrl("events", event.id, registration.id!!)
+            return paymentApi.confirmationUrl("events", event.id, registration.confirmationToken)
         }
         logger.info { "Registration is not free, linking payment via payment provider" }
         val customer = user?.let { Customer(it.fullName, it.email, it.customerId) } ?: Customer("${registration.firstName} ${registration.name}", registration.email)
         val checkoutUrl = paymentApi.startCheckout(CheckoutRequest(EventRegistration.PAYMENT_OWNER, registration.id!!,
-            registration.price, registration.getDescription(), customer, "events", event.id))
+            registration.price, registration.getDescription(), customer, "events", event.id, registration.confirmationToken))
         logger.info { "Redirecting user to payment url $checkoutUrl" }
         return checkoutUrl
     }

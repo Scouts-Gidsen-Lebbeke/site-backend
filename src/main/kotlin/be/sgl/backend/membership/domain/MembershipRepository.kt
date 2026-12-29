@@ -29,4 +29,5 @@ interface MembershipRepository : JpaRepository<Membership, Int> {
     @Query("update Membership set registrationRequested = true, version = version + 1 where id = :id and registrationRequested = false")
     fun claimRegistrationRequest(id: Int): Int
     fun existsByPeriodAndUserId(period: MembershipPeriod, userId: Int): Boolean
+    fun findByConfirmationToken(confirmationToken: String): Membership?
 }

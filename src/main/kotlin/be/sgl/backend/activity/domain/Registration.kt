@@ -1,6 +1,7 @@
 package be.sgl.backend.activity.domain
 
 import be.sgl.backend.shared.persistence.Auditable
+import jakarta.persistence.Column
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
@@ -8,6 +9,7 @@ import jakarta.persistence.Lob
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.MappedSuperclass
 import tools.jackson.databind.json.JsonMapper
+import java.util.UUID
 
 @MappedSuperclass
 abstract class Registration<T : Registrable> : Auditable() {
@@ -21,6 +23,8 @@ abstract class Registration<T : Registrable> : Auditable() {
     var completed = false
     @Lob
     var additionalData: String? = null
+    @Column(name = "confirmation_token", unique = true, nullable = false, updatable = false, length = 36)
+    var confirmationToken: String = UUID.randomUUID().toString()
 
     fun getDescription(): String {
         return subscribable.name

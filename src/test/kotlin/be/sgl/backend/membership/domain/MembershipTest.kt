@@ -2,6 +2,7 @@ package be.sgl.backend.membership.domain
 
 import be.sgl.backend.membership.domain.MembershipTestMother.membership
 import be.sgl.backend.membership.domain.MembershipPeriodTestMother.membershipPeriod
+import java.util.UUID
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -19,5 +20,16 @@ class MembershipTest {
 
         // then
         assertThat(description).isEqualTo("Lidgeld 01/09/2025 - 31/08/2026")
+    }
+
+    @Test
+    fun `should give every membership its own random confirmation token when created`() {
+        // given
+
+        // when
+        val tokens = List(3) { membership().build().confirmationToken }
+
+        // then
+        assertThat(tokens).doesNotHaveDuplicates().allSatisfy { assertThat(UUID.fromString(it).version()).isEqualTo(4) }
     }
 }

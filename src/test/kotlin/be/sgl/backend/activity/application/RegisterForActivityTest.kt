@@ -92,7 +92,7 @@ class RegisterForActivityTest {
         given(restrictionRepository.findById(1)).willReturn(Optional.of(restriction))
         given(validateAndCreateActivityRegistration.execute(restriction, user, null)).willReturn(registration)
         given(registrationRepository.save(registration)).willReturn(registration)
-        given(paymentApi.confirmationUrl("activities", activity.id, registration.id!!)).willReturn(redirectUrl)
+        given(paymentApi.confirmationUrl("activities", activity.id, registration.confirmationToken)).willReturn(redirectUrl)
 
         // when
         val url = testee.execute(1, "member", null)
@@ -115,7 +115,7 @@ class RegisterForActivityTest {
         given(validateAndCreateActivityRegistration.execute(restriction, user, null)).willReturn(registration)
         given(registrationRepository.save(registration)).willReturn(registration)
         val request = CheckoutRequest(ActivityRegistration.PAYMENT_OWNER, registration.id!!, registration.price,
-            registration.getDescription(), Customer(user.fullName, user.email, user.customerId), "activities", activity.id)
+            registration.getDescription(), Customer(user.fullName, user.email, user.customerId), "activities", activity.id, registration.confirmationToken)
         given(paymentApi.startCheckout(request)).willReturn(checkoutUrl)
 
         // when

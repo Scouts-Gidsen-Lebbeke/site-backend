@@ -6,6 +6,7 @@ import be.sgl.backend.activity.domain.ActivityRegistration
 import be.sgl.backend.activity.web.ActivityRegistrationDTO
 import be.sgl.backend.activity.web.ActivityRegistrationStatusDTO
 import be.sgl.backend.payment.PaymentApi
+import be.sgl.backend.payment.PaymentConfirmationDTO
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.shared.exception.ActivityNotFoundException
 import be.sgl.backend.shared.exception.ActivityRegistrationNotFoundException
@@ -38,9 +39,9 @@ class ActivityRegistrationService(
         return activityDtoAssembler.toDtos(registrationRepository.getByUserId(userId))
     }
 
-    fun getActivityRegistrationDTOById(id: Int): ActivityRegistrationDTO? {
-        logger.info { "Fetching registration #$id" }
-        return registrationRepository.findById(id).map { activityDtoAssembler.toDtos(listOf(it)).single() }.orElse(null)
+    fun getConfirmation(confirmationToken: String): PaymentConfirmationDTO {
+        val registration = registrationRepository.findByConfirmationToken(confirmationToken) ?: throw ActivityRegistrationNotFoundException()
+        return PaymentConfirmationDTO(registration.getDescription(), registration.price, registration.paid)
     }
 
     fun getStatusForActivityAndUser(activityId: Int, username: String): ActivityRegistrationStatusDTO {

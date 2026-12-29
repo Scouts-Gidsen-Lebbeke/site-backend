@@ -9,11 +9,11 @@ import org.springframework.stereotype.Service
 @WhenNotBlank("payconiq.api.key")
 class PayconiqCheckout : CheckoutProvider {
 
-    override fun createRedirectUrl(domain: String, payableId: Int?, ownerId: Int): String {
+    override fun createRedirectUrl(domain: String, payableId: Int?, confirmationToken: String): String {
         TODO("Not yet implemented")
     }
 
-    override fun createCheckoutUrl(customer: Customer, payment: Payment, domain: String, payableId: Int?): String {
+    override fun createCheckoutUrl(customer: Customer, payment: Payment, domain: String, payableId: Int?, confirmationToken: String): String {
         TODO("Not yet implemented")
     }
 

@@ -9,14 +9,13 @@ import be.sgl.backend.activity.domain.RegistrationTestMother.activityRegistratio
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.organization.BranchSummary
 import be.sgl.backend.payment.PaymentApi
+import be.sgl.backend.payment.PaymentConfirmationDTO
 import be.sgl.backend.people.UserApi
-import be.sgl.backend.people.UserDTO
 import be.sgl.backend.people.UserSummaryTestMother.userSummary
 import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.shared.exception.ActivityNotFoundException
 import be.sgl.backend.shared.exception.ActivityRegistrationNotFoundException
 import be.sgl.backend.shared.exception.UserNotFoundException
-import be.sgl.backend.shared.security.RoleLevel
 import java.time.LocalDateTime
 import java.util.Optional
 import org.assertj.core.api.Assertions.assertThat
@@ -91,31 +90,26 @@ class ActivityRegistrationServiceTest {
         }
 
         @Test
-        fun `should return null when the registration is not found`() {
+        fun `should return only the payment status when the confirmation token is known`() {
             // given
-            given(registrationRepository.findById(1)).willReturn(Optional.empty())
+            val owner = activityRegistration().price(PRICE).paid().build()
+            given(registrationRepository.findByConfirmationToken(owner.confirmationToken)).willReturn(owner)
 
             // when
-            val result = testee.getActivityRegistrationDTOById(1)
+            val result = testee.getConfirmation(owner.confirmationToken)
 
             // then
-            assertThat(result).isNull()
+            assertThat(result).isEqualTo(PaymentConfirmationDTO(owner.getDescription(), owner.price, true))
         }
 
         @Test
-        fun `should fill the user of the registration from the user api when fetching a registration`() {
+        fun `should fail when the confirmation token is unknown`() {
             // given
-            val registration = activityRegistration().paid().userId(user.id).build()
-            val userDto = UserDTO.of(user().id(user.id).username(user.username!!).build(), RoleLevel.STAFF)
-            given(registrationRepository.findById(1)).willReturn(Optional.of(registration))
-            given(userApi.findUserDtos(listOf(user.id))).willReturn(mapOf(user.id to userDto))
-            given(branchApi.findSummaries(listOf(registration.restriction.branchId))).willReturn(mapOf(branch.id to branch))
+            given(registrationRepository.findByConfirmationToken(UNKNOWN_TOKEN)).willReturn(null)
 
-            // when
-            val result = testee.getActivityRegistrationDTOById(1)
-
-            // then
-            assertThat(result!!.user).isEqualTo(userDto)
+            // when / then
+            assertThatThrownBy { testee.getConfirmation(UNKNOWN_TOKEN) }
+                .isInstanceOf(ActivityRegistrationNotFoundException::class.java)
         }
 
         @Test
@@ -203,5 +197,10 @@ class ActivityRegistrationServiceTest {
             // then
             assertThat(url).isEqualTo("https://mollie/checkout")
         }
+    }
+
+    companion object {
+        private const val PRICE = 42.0
+        private const val UNKNOWN_TOKEN = "unknown-token"
     }
 }

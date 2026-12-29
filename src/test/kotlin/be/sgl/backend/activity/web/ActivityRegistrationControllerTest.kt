@@ -1,5 +1,7 @@
 package be.sgl.backend.activity.web
 
+import be.sgl.backend.access.domain.UserRoleRepository
+import be.sgl.backend.activity.domain.ActivityRegistration
 import be.sgl.backend.activity.domain.ActivityRegistrationRepository
 import be.sgl.backend.activity.domain.ActivityRepository
 import be.sgl.backend.activity.domain.ActivityRestrictionTestMother.activityRestriction
@@ -7,12 +9,15 @@ import be.sgl.backend.activity.domain.RegistrableTestMother.activity
 import be.sgl.backend.activity.domain.RegistrationTestMother.activityRegistration
 import be.sgl.backend.organization.domain.BranchRepository
 import be.sgl.backend.organization.domain.BranchTestMother.branch
+import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.shared.util.IntegrationTest
+import be.sgl.backend.shared.util.PersistedUsers
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
@@ -31,6 +36,10 @@ class ActivityRegistrationControllerTest {
     private lateinit var branchRepository: BranchRepository
     @Autowired
     private lateinit var userRepository: UserRepository
+    @Autowired
+    private lateinit var roleRepository: RoleRepository
+    @Autowired
+    private lateinit var userRoleRepository: UserRoleRepository
 
     private val cleanUps = mutableListOf<() -> Unit>()
 
@@ -40,38 +49,90 @@ class ActivityRegistrationControllerTest {
         cleanUps.clear()
     }
 
-    @Test
-    fun `should return the registration with user, restriction branch and activity when a registration is fetched`() {
-        // given
+    private fun persistedRegistration(): ActivityRegistration {
         val branch = branchRepository.save(branch().id(null).name("Welpen").image("welpen.png").build())
             .also { cleanUps += { branchRepository.deleteById(it.id!!) } }
-        val member = userRepository.save(user().id(null).username("activity-member").build())
+        val member = userRepository.save(user().id(null).username(MEMBER).build())
             .also { cleanUps += { userRepository.deleteById(it.id!!) } }
         val activity = activityRepository.save(activity().id(null).name("Zomerkamp")
             .restrictions(activityRestriction().id(null).branchId(branch.id!!).build()).build())
             .also { cleanUps += { activityRepository.deleteById(it.id!!) } }
-        val registration = registrationRepository.save(activityRegistration().id(null).paid().price(PRICE)
+        return registrationRepository.save(activityRegistration().id(null).paid().price(PRICE)
             .activity(activity).restriction(activity.restrictions.single()).userId(member.id!!).build())
             .also { cleanUps += { registrationRepository.deleteById(it.id!!) } }
+    }
+
+    @Test
+    fun `should return only the payment status when the confirmation token is known`() {
+        // given
+        val registration = persistedRegistration()
+
+        // when
+        val result = mockMvc.perform(get("/activities/registrations/${registration.confirmationToken}"))
+
+        // then
+        result.andExpect(status().isOk)
+            .andExpect(jsonPath("$.length()").value(3))
+            .andExpect(jsonPath("$.description").value(registration.getDescription()))
+            .andExpect(jsonPath("$.price").value(PRICE))
+            .andExpect(jsonPath("$.paid").value(true))
+    }
+
+    @Test
+    fun `should not find the registration when it is looked up by its numeric id`() {
+        // given
+        val registration = persistedRegistration()
 
         // when
         val result = mockMvc.perform(get("/activities/registrations/${registration.id}"))
 
         // then
+        result.andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `should list registrations with user, restriction branch and activity when staff asks for them`() {
+        // given
+        val users = PersistedUsers(userRepository, roleRepository, userRoleRepository)
+        cleanUps += { users.deleteAll() }
+        users.admin(STAFF)
+        val registration = persistedRegistration()
+        val activity = registration.subscribable
+        val branch = branchRepository.findById(registration.restriction.branchId).orElseThrow()
+
+        // when
+        val result = mockMvc.perform(get("/activities/${activity.id}/registrations").with(jwt().jwt { it.subject(STAFF) }))
+
+        // then
         result.andExpect(status().isOk)
-            .andExpect(jsonPath("$.id").value(registration.id))
-            .andExpect(jsonPath("$.user.username").value(member.username))
-            .andExpect(jsonPath("$.user.level").value("GUEST"))
-            .andExpect(jsonPath("$.restriction.branch.id").value(branch.id))
-            .andExpect(jsonPath("$.restriction.branch.name").value(branch.name))
-            .andExpect(jsonPath("$.restriction.branch.image").value(branch.image))
-            .andExpect(jsonPath("$.subscribable.id").value(activity.id))
-            .andExpect(jsonPath("$.subscribable.name").value(activity.name))
-            .andExpect(jsonPath("$.price").value(PRICE))
-            .andExpect(jsonPath("$.paid").value(true))
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].id").value(registration.id))
+            .andExpect(jsonPath("$[0].user.username").value(MEMBER))
+            .andExpect(jsonPath("$[0].user.level").value("GUEST"))
+            .andExpect(jsonPath("$[0].restriction.branch.id").value(branch.id))
+            .andExpect(jsonPath("$[0].restriction.branch.name").value(branch.name))
+            .andExpect(jsonPath("$[0].restriction.branch.image").value(branch.image))
+            .andExpect(jsonPath("$[0].subscribable.id").value(activity.id))
+            .andExpect(jsonPath("$[0].subscribable.name").value(activity.name))
+            .andExpect(jsonPath("$[0].price").value(PRICE))
+            .andExpect(jsonPath("$[0].paid").value(true))
+    }
+
+    @Test
+    fun `should refuse the registration list when the user has no role`() {
+        // given
+        val registration = persistedRegistration()
+
+        // when
+        val result = mockMvc.perform(get("/activities/${registration.subscribable.id}/registrations").with(jwt().jwt { it.subject(MEMBER) }))
+
+        // then
+        result.andExpect(status().isForbidden)
     }
 
     companion object {
+        private const val STAFF = "registration-staff"
+        private const val MEMBER = "activity-member"
         private const val PRICE = 35.0
     }
 }

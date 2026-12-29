@@ -4,6 +4,7 @@ import be.sgl.backend.shared.config.CustomUserDetails
 import be.sgl.backend.shared.security.OnlyAuthenticated
 import be.sgl.backend.shared.security.OnlyStaff
 import be.sgl.backend.shared.security.Public
+import be.sgl.backend.payment.PaymentConfirmationDTO
 import be.sgl.backend.payment.PaymentUrl
 import be.sgl.backend.membership.application.MembershipService
 import io.github.wimdeblauwe.errorhandlingspringbootstarter.ApiErrorResponse
@@ -88,19 +89,18 @@ class MembershipController(
         return membershipService.getCurrentMembershipsForBranch(branchId)
     }
 
-    @GetMapping("/{id}", produces = [APPLICATION_JSON_VALUE])
+    @GetMapping("/{confirmationToken}", produces = [APPLICATION_JSON_VALUE])
     @Public
     @Operation(
-        summary = "Get a specific membership",
-        description = "Returns the membership identified with the given id.",
+        summary = "Get the payment status of a membership",
+        description = "Returns the payment status of the membership identified with the confirmation token from the payment redirect. Contains no personal data.",
         responses = [
-            ApiResponse(responseCode = "200", description = "Ok", content = [Content(schema = Schema(implementation = MembershipDTO::class))]),
-            ApiResponse(responseCode = "204", description = "Not found")
+            ApiResponse(responseCode = "200", description = "Ok", content = [Content(schema = Schema(implementation = PaymentConfirmationDTO::class))]),
+            ApiResponse(responseCode = "404", description = "Unknown token", content = [Content(schema = Schema(implementation = ApiErrorResponse::class))])
         ]
     )
-    fun getMembershipById(@PathVariable id: Int): ResponseEntity<MembershipDTO> {
-        val membership = membershipService.getMembershipDTOById(id)
-        return membership?.let { ResponseEntity.ok(it) } ?: ResponseEntity.noContent().build()
+    fun getConfirmation(@PathVariable confirmationToken: String): PaymentConfirmationDTO {
+        return membershipService.getConfirmation(confirmationToken)
     }
 
     @PostMapping(produces = [APPLICATION_JSON_VALUE])

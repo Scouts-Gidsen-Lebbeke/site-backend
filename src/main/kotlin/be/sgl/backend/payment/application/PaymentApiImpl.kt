@@ -23,7 +23,7 @@ class PaymentApiImpl(
             "A payment already exists for ${request.ownerType} #${request.ownerId}!"
         }
         val payment = paymentRepository.save(Payment(request.ownerType, request.ownerId, request.amount, request.description))
-        val checkoutUrl = checkoutProvider.createCheckoutUrl(request.customer, payment, request.domain, request.payableId)
+        val checkoutUrl = checkoutProvider.createCheckoutUrl(request.customer, payment, request.domain, request.payableId, request.confirmationToken)
         logger.info { "${request.ownerType} #${request.ownerId} linked to payment ${payment.providerPaymentId}" }
         paymentRepository.save(payment)
         return checkoutUrl
@@ -37,8 +37,8 @@ class PaymentApiImpl(
         return checkoutProvider.getCheckoutUrl(payment)
     }
 
-    override fun confirmationUrl(domain: String, payableId: Int?, ownerId: Int): String {
-        return checkoutProvider.createRedirectUrl(domain, payableId, ownerId)
+    override fun confirmationUrl(domain: String, payableId: Int?, confirmationToken: String): String {
+        return checkoutProvider.createRedirectUrl(domain, payableId, confirmationToken)
     }
 
     @Transactional

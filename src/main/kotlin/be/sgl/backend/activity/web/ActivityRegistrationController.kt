@@ -7,6 +7,7 @@ import be.sgl.backend.activity.application.CancelActivityRegistration
 import be.sgl.backend.shared.security.OnlyAuthenticated
 import be.sgl.backend.shared.security.OnlyStaff
 import be.sgl.backend.shared.security.Public
+import be.sgl.backend.payment.PaymentConfirmationDTO
 import be.sgl.backend.payment.PaymentUrl
 import be.sgl.backend.activity.application.ActivityRegistrationService
 import io.github.wimdeblauwe.errorhandlingspringbootstarter.ApiErrorResponse
@@ -63,19 +64,18 @@ class ActivityRegistrationController(
         return ResponseEntity.ok(registrationService.getAllRegistrationsForUser(userDetails.username))
     }
 
-    @GetMapping("/registrations/{registrationId}")
+    @GetMapping("/registrations/{confirmationToken}", produces = [APPLICATION_JSON_VALUE])
     @Public
     @Operation(
-        summary = "Get a specific activity registration",
-        description = "Returns the registration identified with the given id.",
+        summary = "Get the payment status of an activity registration",
+        description = "Returns the payment status of the registration identified with the confirmation token from the payment redirect. Contains no personal data.",
         responses = [
-            ApiResponse(responseCode = "200", description = "Ok", content = [Content(mediaType = APPLICATION_JSON_VALUE, schema = Schema(implementation = ActivityRegistrationDTO::class))]),
-            ApiResponse(responseCode = "204", description = "Not found")
+            ApiResponse(responseCode = "200", description = "Ok", content = [Content(mediaType = APPLICATION_JSON_VALUE, schema = Schema(implementation = PaymentConfirmationDTO::class))]),
+            ApiResponse(responseCode = "404", description = "Unknown token", content = [Content(mediaType = APPLICATION_JSON_VALUE, schema = Schema(implementation = ApiErrorResponse::class))])
         ]
     )
-    fun getRegistration(@PathVariable registrationId: Int): ResponseEntity<ActivityRegistrationDTO> {
-        val registration = registrationService.getActivityRegistrationDTOById(registrationId)
-        return registration?.let { ResponseEntity.ok(it) } ?: ResponseEntity.noContent().build()
+    fun getConfirmation(@PathVariable confirmationToken: String): PaymentConfirmationDTO {
+        return registrationService.getConfirmation(confirmationToken)
     }
 
     @GetMapping("/{id}/status")
