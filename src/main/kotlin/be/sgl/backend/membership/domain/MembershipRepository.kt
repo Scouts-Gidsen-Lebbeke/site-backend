@@ -1,6 +1,7 @@
 package be.sgl.backend.membership.domain
 
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 
@@ -24,5 +25,8 @@ interface MembershipRepository : JpaRepository<Membership, Int> {
     fun getByPeriod(period: MembershipPeriod): List<Membership>
     @Query("select price from Membership where period = :period and paid")
     fun getPaidByPeriod(period: MembershipPeriod): List<Double>
+    @Modifying
+    @Query("update Membership set registrationRequested = true where id = :id and registrationRequested = false")
+    fun claimRegistrationRequest(id: Int): Int
     fun existsByPeriodAndUserId(period: MembershipPeriod, userId: Int): Boolean
 }

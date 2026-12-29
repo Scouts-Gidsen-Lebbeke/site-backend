@@ -9,6 +9,8 @@ class Membership() : Auditable() {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Int? = null
     var paid: Boolean = false
+    @Column(name = "registration_requested")
+    var registrationRequested: Boolean = false
     var price: Double = 0.0
     @Column(name = "user_id")
     var userId: Int = 0

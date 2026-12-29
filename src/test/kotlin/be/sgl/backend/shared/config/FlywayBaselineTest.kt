@@ -38,7 +38,7 @@ class FlywayBaselineTest {
         val info = flyway.info()
 
         // then
-        assertThat(info.applied()).extracting<String> { it.version.version }.containsExactly("1", "2", "3")
+        assertThat(info.applied()).extracting<String> { it.version.version }.containsExactly("1", "2", "3", "4")
         assertThat(info.applied()).allSatisfy { assertThat(it.type).isEqualTo(CoreMigrationType.SQL) }
         assertThat(info.pending()).isEmpty()
     }

@@ -11,8 +11,6 @@ import be.sgl.backend.payment.PaymentCompleted
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserSummary
 import be.sgl.backend.people.UserSummaryTestMother.userSummary
-import be.sgl.backend.shared.alert.AlertCode
-import be.sgl.backend.shared.alert.AlertLogger
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.eqValue
@@ -25,10 +23,8 @@ import org.mockito.Answers
 import org.mockito.ArgumentMatchers.anyInt
 import org.mockito.BDDMockito.given
 import org.mockito.BDDMockito.then
-import org.mockito.BDDMockito.willThrow
 import org.mockito.InjectMocks
 import org.mockito.Mock
-import org.mockito.Mockito.inOrder
 import org.mockito.Mockito.never
 import org.mockito.junit.jupiter.MockitoExtension
 import org.springframework.context.ApplicationEventPublisher
@@ -45,8 +41,6 @@ class MarkMembershipPaidTest {
     lateinit var branchApi: BranchApi
     @Mock
     lateinit var mailService: MailService
-    @Mock
-    lateinit var alertLogger: AlertLogger
     @Mock
     lateinit var eventPublisher: ApplicationEventPublisher
     @Mock(answer = Answers.RETURNS_SELF)
@@ -129,11 +123,10 @@ class MarkMembershipPaidTest {
             then(mailBuilder).should().subject("Bevestiging inschrijving")
             then(mailBuilder).should().template("membership-confirmation.html", params)
             then(mailBuilder).should().send()
-            then(userApi).should(never()).acceptRegistration(anyInt())
         }
 
         @Test
-        fun `should accept the registration and send the new user mail when the user has no login`() {
+        fun `should send the new user mail when the user has no login`() {
             // given
             val membership = membership().userId(newMember.id).branchId(branch.id).build()
             givenMailFor(membership, newMember)
@@ -142,42 +135,21 @@ class MarkMembershipPaidTest {
             testee.execute(membership)
 
             // then
-            then(userApi).should().acceptRegistration(newMember.id)
             then(mailBuilder).should().template(eqValue("membership-new-user-confirmation.html"), anyValue())
             then(mailBuilder).should().send()
         }
 
         @Test
-        fun `should still confirm the membership and alert when the registration request fails`() {
+        fun `should not request the registration itself when the user has no login`() {
             // given
             val membership = membership().userId(newMember.id).branchId(branch.id).build()
             givenMailFor(membership, newMember)
-            willThrow(IllegalStateException("groepsadmin down")).given(userApi).acceptRegistration(newMember.id)
 
             // when
             testee.execute(membership)
 
             // then
-            assertThat(membership.paid).isTrue()
-            then(membershipRepository).should().save(membership)
-            then(alertLogger).should().alert(eqValue(AlertCode.MEMBERSHIP_REGISTRATION_REQUEST_FAILED), anyValue<() -> String>())
-            then(mailBuilder).should().send()
-        }
-
-        @Test
-        fun `should accept the registration after saving and right before the mail when the user has no login`() {
-            // given
-            val membership = membership().userId(newMember.id).branchId(branch.id).build()
-            givenMailFor(membership, newMember)
-            val order = inOrder(membershipRepository, userApi, mailBuilder)
-
-            // when
-            testee.execute(membership)
-
-            // then
-            order.verify(membershipRepository).save(membership)
-            order.verify(userApi).acceptRegistration(newMember.id)
-            order.verify(mailBuilder).send()
+            then(userApi).should(never()).acceptRegistration(anyInt())
         }
 
         @Test

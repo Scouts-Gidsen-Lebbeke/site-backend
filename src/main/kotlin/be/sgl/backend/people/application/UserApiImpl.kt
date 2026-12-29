@@ -11,6 +11,7 @@ import be.sgl.backend.people.domain.User
 import be.sgl.backend.people.domain.UserRepository
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
 
@@ -69,7 +70,7 @@ class UserApiImpl(
         return siblingRepository.getByUser(user).map { it.sibling.id!! }
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     override fun acceptRegistration(userId: Int) {
         userDataProvider.acceptRegistration(userRepository.getReferenceById(userId))
     }
