@@ -1,8 +1,8 @@
 package be.sgl.backend.organization.application
 
-import be.sgl.backend.organization.domain.OrganizationTestMother.organization
 import be.sgl.backend.organization.domain.OrganizationType
-import be.sgl.backend.organization.domain.OrganizationRepository
+import be.sgl.backend.organization.domain.entity.OrganizationTestMother.organization
+import be.sgl.backend.organization.domain.repository.OrganizationRepository
 import be.sgl.backend.shared.exception.IncompleteConfigurationException
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy

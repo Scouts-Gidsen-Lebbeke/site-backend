@@ -1,8 +1,8 @@
 package be.sgl.backend.membership.application
 
-import be.sgl.backend.membership.domain.MembershipPeriod
-import be.sgl.backend.membership.domain.MembershipPeriodRepository
-import be.sgl.backend.membership.domain.MembershipRepository
+import be.sgl.backend.membership.domain.entity.MembershipPeriod
+import be.sgl.backend.membership.domain.repository.MembershipPeriodRepository
+import be.sgl.backend.membership.domain.repository.MembershipRepository
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserSummary
 import be.sgl.backend.shared.mail.MailService

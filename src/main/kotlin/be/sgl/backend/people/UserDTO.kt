@@ -1,8 +1,8 @@
 package be.sgl.backend.people
 
-import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.people.domain.entity.User
 import be.sgl.backend.shared.Sex
-import be.sgl.backend.people.domain.User
+import be.sgl.backend.shared.security.RoleLevel
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.LocalDate
 

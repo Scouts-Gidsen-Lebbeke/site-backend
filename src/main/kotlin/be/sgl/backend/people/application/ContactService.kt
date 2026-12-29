@@ -1,9 +1,9 @@
 package be.sgl.backend.people.application
 
-import be.sgl.backend.people.domain.Contact
-import be.sgl.backend.people.domain.ContactRepository
-import be.sgl.backend.people.domain.User
-import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.people.domain.entity.Contact
+import be.sgl.backend.people.domain.entity.User
+import be.sgl.backend.people.domain.repository.ContactRepository
+import be.sgl.backend.people.domain.repository.UserRepository
 import be.sgl.backend.people.web.dto.ContactDTO
 import be.sgl.backend.people.web.dto.CreateOrUpdateContactRequest
 import be.sgl.backend.shared.address.Address

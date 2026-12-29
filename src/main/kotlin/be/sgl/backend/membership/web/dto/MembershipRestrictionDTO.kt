@@ -1,6 +1,6 @@
 package be.sgl.backend.membership.web.dto
 
-import be.sgl.backend.membership.domain.MembershipRestriction
+import be.sgl.backend.membership.domain.entity.MembershipRestriction
 import be.sgl.backend.organization.BranchSummary
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.LocalDate

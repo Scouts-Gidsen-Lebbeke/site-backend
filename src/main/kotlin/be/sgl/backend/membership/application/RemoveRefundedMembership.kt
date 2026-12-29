@@ -1,8 +1,8 @@
 package be.sgl.backend.membership.application
 
-import be.sgl.backend.membership.domain.Membership
+import be.sgl.backend.membership.domain.entity.Membership
+import be.sgl.backend.membership.domain.repository.MembershipRepository
 import be.sgl.backend.payment.PaymentRefunded
-import be.sgl.backend.membership.domain.MembershipRepository
 import be.sgl.backend.shared.util.Usecase
 import mu.KotlinLogging
 import org.springframework.modulith.events.ApplicationModuleListener

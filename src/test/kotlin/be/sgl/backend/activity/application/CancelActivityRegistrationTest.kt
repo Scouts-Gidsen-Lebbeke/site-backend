@@ -1,11 +1,11 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.ActivityRegistrationRepository
-import be.sgl.backend.activity.domain.RegistrableTestMother.activity
-import be.sgl.backend.activity.domain.RegistrationTestMother.activityRegistration
+import be.sgl.backend.activity.domain.entity.RegistrableTestMother.activity
+import be.sgl.backend.activity.domain.entity.RegistrationTestMother.activityRegistration
+import be.sgl.backend.activity.domain.repository.ActivityRegistrationRepository
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserSummaryTestMother.userSummary
-import be.sgl.backend.people.domain.UserTestMother.user
+import be.sgl.backend.people.domain.entity.UserTestMother.user
 import be.sgl.backend.shared.exception.ActivityRegistrationNotFoundException
 import be.sgl.backend.shared.exception.LocalizedException
 import be.sgl.backend.shared.exception.UserNotFoundException

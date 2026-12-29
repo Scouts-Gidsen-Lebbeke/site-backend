@@ -3,10 +3,10 @@ package be.sgl.backend.organization.application
 import be.sgl.backend.organization.RoleApi
 import be.sgl.backend.organization.RoleDTO
 import be.sgl.backend.organization.RoleSummary
-import be.sgl.backend.organization.domain.BranchRepository
-import be.sgl.backend.organization.domain.Role
-import be.sgl.backend.organization.domain.Role.Companion.adminRole
-import be.sgl.backend.organization.domain.RoleRepository
+import be.sgl.backend.organization.domain.entity.Role
+import be.sgl.backend.organization.domain.entity.Role.Companion.adminRole
+import be.sgl.backend.organization.domain.repository.BranchRepository
+import be.sgl.backend.organization.domain.repository.RoleRepository
 import be.sgl.backend.shared.exception.BranchNotFoundException
 import be.sgl.backend.shared.exception.RoleNotFoundException
 import be.sgl.backend.shared.security.RoleLevel

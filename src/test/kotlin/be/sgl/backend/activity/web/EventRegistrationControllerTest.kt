@@ -1,9 +1,9 @@
 package be.sgl.backend.activity.web
 
-import be.sgl.backend.activity.domain.RegistrableTestMother.event
-import be.sgl.backend.activity.domain.RegistrationTestMother.eventRegistration
-import be.sgl.backend.activity.domain.EventRegistrationRepository
-import be.sgl.backend.activity.domain.EventRepository
+import be.sgl.backend.activity.domain.entity.RegistrableTestMother.event
+import be.sgl.backend.activity.domain.entity.RegistrationTestMother.eventRegistration
+import be.sgl.backend.activity.domain.repository.EventRegistrationRepository
+import be.sgl.backend.activity.domain.repository.EventRepository
 import be.sgl.backend.shared.util.IntegrationTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test

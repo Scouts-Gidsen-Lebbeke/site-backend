@@ -1,7 +1,7 @@
 package be.sgl.backend.organization.web
 
-import be.sgl.backend.organization.domain.BranchRepository
-import be.sgl.backend.organization.domain.BranchTestMother.branch
+import be.sgl.backend.organization.domain.entity.BranchTestMother.branch
+import be.sgl.backend.organization.domain.repository.BranchRepository
 import be.sgl.backend.shared.util.IntegrationTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test

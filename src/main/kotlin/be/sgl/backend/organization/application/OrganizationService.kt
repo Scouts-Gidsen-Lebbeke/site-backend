@@ -1,6 +1,6 @@
 package be.sgl.backend.organization.application
 
-import be.sgl.backend.organization.domain.OrganizationRepository
+import be.sgl.backend.organization.domain.repository.OrganizationRepository
 import be.sgl.backend.organization.web.dto.OrganizationDTO
 import be.sgl.backend.shared.address.AddressRepository
 import be.sgl.backend.shared.exception.OrganizationNotFoundException

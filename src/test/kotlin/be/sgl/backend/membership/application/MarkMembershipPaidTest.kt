@@ -1,10 +1,10 @@
 package be.sgl.backend.membership.application
 
-import be.sgl.backend.activity.domain.ActivityRegistration
+import be.sgl.backend.activity.domain.entity.ActivityRegistration
 import be.sgl.backend.membership.MembershipPaid
-import be.sgl.backend.membership.domain.Membership
-import be.sgl.backend.membership.domain.MembershipRepository
-import be.sgl.backend.membership.domain.MembershipTestMother.membership
+import be.sgl.backend.membership.domain.entity.Membership
+import be.sgl.backend.membership.domain.entity.MembershipTestMother.membership
+import be.sgl.backend.membership.domain.repository.MembershipRepository
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.organization.BranchSummary
 import be.sgl.backend.payment.PaymentCompleted

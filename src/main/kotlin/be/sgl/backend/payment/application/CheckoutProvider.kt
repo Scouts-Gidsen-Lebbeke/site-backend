@@ -1,7 +1,7 @@
 package be.sgl.backend.payment.application
 
 import be.sgl.backend.payment.Customer
-import be.sgl.backend.payment.domain.Payment
+import be.sgl.backend.payment.domain.entity.Payment
 
 interface CheckoutProvider {
     fun createRedirectUrl(domain: String, payableId: Int?, confirmationToken: String): String

@@ -1,8 +1,8 @@
 package be.sgl.backend.access.application
 
-import be.sgl.backend.access.domain.UserRoleRepository
-import be.sgl.backend.organization.domain.RoleRepository
-import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.access.domain.repository.UserRoleRepository
+import be.sgl.backend.organization.domain.repository.RoleRepository
+import be.sgl.backend.people.domain.repository.UserRepository
 import be.sgl.backend.shared.config.CustomUserDetailsTestMother.userDetails
 import be.sgl.backend.shared.security.RoleLevel
 import be.sgl.backend.shared.security.UserLevelProvider

@@ -1,6 +1,6 @@
 package be.sgl.backend.membership.application
 
-import be.sgl.backend.membership.domain.MembershipRepository
+import be.sgl.backend.membership.domain.repository.MembershipRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith

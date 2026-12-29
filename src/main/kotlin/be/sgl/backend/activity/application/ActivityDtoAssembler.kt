@@ -1,7 +1,7 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.Activity
-import be.sgl.backend.activity.domain.ActivityRegistration
+import be.sgl.backend.activity.domain.entity.Activity
+import be.sgl.backend.activity.domain.entity.ActivityRegistration
 import be.sgl.backend.activity.web.dto.ActivityDTO
 import be.sgl.backend.activity.web.dto.ActivityRegistrationDTO
 import be.sgl.backend.activity.web.dto.ActivityRegistrationStatusDTO

@@ -1,10 +1,10 @@
 package be.sgl.backend.activity.web
 
-import be.sgl.backend.access.domain.UserRoleRepository
-import be.sgl.backend.activity.domain.EventRepository
+import be.sgl.backend.access.domain.repository.UserRoleRepository
+import be.sgl.backend.activity.domain.repository.EventRepository
 import be.sgl.backend.activity.web.dto.CreateOrUpdateEventRequestTestMother.eventRequest
-import be.sgl.backend.organization.domain.RoleRepository
-import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.organization.domain.repository.RoleRepository
+import be.sgl.backend.people.domain.repository.UserRepository
 import be.sgl.backend.shared.util.IntegrationTest
 import be.sgl.backend.shared.util.PersistedUsers
 import org.junit.jupiter.api.AfterEach

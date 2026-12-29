@@ -1,8 +1,8 @@
 package be.sgl.backend.setting.application
 
-import be.sgl.backend.setting.domain.Setting
-import be.sgl.backend.setting.domain.SettingRepository
 import be.sgl.backend.setting.SettingApi
+import be.sgl.backend.setting.domain.entity.Setting
+import be.sgl.backend.setting.domain.repository.SettingRepository
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
 

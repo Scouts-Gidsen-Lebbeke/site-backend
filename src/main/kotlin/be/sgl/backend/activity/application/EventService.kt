@@ -1,7 +1,7 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.EventRegistrationRepository
-import be.sgl.backend.activity.domain.EventRepository
+import be.sgl.backend.activity.domain.repository.EventRegistrationRepository
+import be.sgl.backend.activity.domain.repository.EventRepository
 import be.sgl.backend.activity.web.dto.EventBaseDTO
 import be.sgl.backend.activity.web.dto.EventDTO
 import be.sgl.backend.activity.web.dto.EventResult

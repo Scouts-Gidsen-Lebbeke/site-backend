@@ -1,7 +1,7 @@
 package be.sgl.backend.people.application
 
 import be.sgl.backend.people.UserProfileTestMother.userProfile
-import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.people.domain.repository.UserRepository
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith

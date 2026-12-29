@@ -1,6 +1,6 @@
 package be.sgl.backend.access.application
 
-import be.sgl.backend.access.domain.UserRoleRepository
+import be.sgl.backend.access.domain.repository.UserRoleRepository
 import be.sgl.backend.membership.MembershipApi
 import be.sgl.backend.organization.RoleApi
 import be.sgl.backend.shared.util.ForInternalOrganization

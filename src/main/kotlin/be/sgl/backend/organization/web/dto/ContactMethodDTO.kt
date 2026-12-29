@@ -1,8 +1,8 @@
 package be.sgl.backend.organization.web.dto
 
-import be.sgl.backend.organization.domain.ContactMethod
 import be.sgl.backend.organization.domain.ContactMethodType
-import be.sgl.backend.organization.domain.Organization
+import be.sgl.backend.organization.domain.entity.ContactMethod
+import be.sgl.backend.organization.domain.entity.Organization
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotNull
 

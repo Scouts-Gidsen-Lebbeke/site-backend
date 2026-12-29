@@ -1,6 +1,6 @@
 package be.sgl.backend.access.application
 
-import be.sgl.backend.access.domain.UserRoleRepository
+import be.sgl.backend.access.domain.repository.UserRoleRepository
 import be.sgl.backend.people.UserDeleting
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith

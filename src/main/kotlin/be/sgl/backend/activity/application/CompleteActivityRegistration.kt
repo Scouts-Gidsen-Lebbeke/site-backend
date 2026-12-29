@@ -1,6 +1,6 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.ActivityRegistrationRepository
+import be.sgl.backend.activity.domain.repository.ActivityRegistrationRepository
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.shared.exception.ActivityRegistrationNotFoundException
 import be.sgl.backend.shared.exception.UserNotFoundException

@@ -1,6 +1,6 @@
 package be.sgl.backend.membership.web.dto
 
-import be.sgl.backend.membership.domain.MembershipPeriod
+import be.sgl.backend.membership.domain.entity.MembershipPeriod
 import java.time.LocalDate
 
 data class MembershipPeriodResult(

@@ -1,6 +1,6 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.Event
+import be.sgl.backend.activity.domain.entity.Event
 import mu.KotlinLogging
 
 private val logger = KotlinLogging.logger {}

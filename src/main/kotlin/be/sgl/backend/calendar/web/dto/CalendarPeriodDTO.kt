@@ -1,6 +1,6 @@
 package be.sgl.backend.calendar.web.dto
 
-import be.sgl.backend.calendar.domain.CalendarPeriod
+import be.sgl.backend.calendar.domain.entity.CalendarPeriod
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.LocalDate
 

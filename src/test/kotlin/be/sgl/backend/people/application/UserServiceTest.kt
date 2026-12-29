@@ -1,16 +1,16 @@
 package be.sgl.backend.people.application
 
 import be.sgl.backend.people.CheckForInitialRun
+import be.sgl.backend.people.domain.entity.SiblingRelationTestMother.siblingRelation
+import be.sgl.backend.people.domain.entity.UserTestMother.user
+import be.sgl.backend.people.domain.repository.SiblingRepository
+import be.sgl.backend.people.domain.repository.UserRepository
 import be.sgl.backend.shared.config.CustomUserDetailsTestMother.userDetails
-import be.sgl.backend.people.domain.SiblingRelationTestMother.siblingRelation
-import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.shared.exception.UserNotFoundException
-import be.sgl.backend.people.domain.SiblingRepository
-import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.image.ImageService
+import be.sgl.backend.shared.image.ImageService.ImageDirectory.PROFILE_PICTURE
 import be.sgl.backend.shared.security.RoleLevel
 import be.sgl.backend.shared.security.UserLevelProvider
-import be.sgl.backend.shared.image.ImageService.ImageDirectory.PROFILE_PICTURE
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Nested

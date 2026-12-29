@@ -1,8 +1,8 @@
 package be.sgl.backend.organization.application
 
-import be.sgl.backend.organization.domain.Organization
 import be.sgl.backend.organization.domain.OrganizationType
-import be.sgl.backend.organization.domain.OrganizationRepository
+import be.sgl.backend.organization.domain.entity.Organization
+import be.sgl.backend.organization.domain.repository.OrganizationRepository
 import be.sgl.backend.shared.exception.IncompleteConfigurationException
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Service

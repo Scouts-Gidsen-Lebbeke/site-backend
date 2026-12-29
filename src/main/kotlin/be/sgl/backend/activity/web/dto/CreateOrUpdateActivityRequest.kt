@@ -1,6 +1,6 @@
 package be.sgl.backend.activity.web.dto
 
-import be.sgl.backend.activity.domain.Activity
+import be.sgl.backend.activity.domain.entity.Activity
 import be.sgl.backend.shared.address.AddressDTO
 import jakarta.validation.constraints.*
 import java.time.LocalDateTime

@@ -1,6 +1,6 @@
 package be.sgl.backend.activity.web.dto
 
-import be.sgl.backend.activity.domain.EventRegistration
+import be.sgl.backend.activity.domain.entity.EventRegistration
 import be.sgl.backend.shared.util.PhoneNumber
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank

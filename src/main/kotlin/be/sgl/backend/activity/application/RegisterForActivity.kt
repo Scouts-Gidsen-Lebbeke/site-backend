@@ -1,10 +1,10 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.ActivityRegistration
-import be.sgl.backend.activity.domain.ActivityRegistrationRepository
-import be.sgl.backend.activity.domain.ActivityRestrictionRepository
 import be.sgl.backend.activity.domain.RegistrableStatus
 import be.sgl.backend.activity.domain.RegistrableStatus.Companion.getStatus
+import be.sgl.backend.activity.domain.entity.ActivityRegistration
+import be.sgl.backend.activity.domain.repository.ActivityRegistrationRepository
+import be.sgl.backend.activity.domain.repository.ActivityRestrictionRepository
 import be.sgl.backend.payment.CheckoutRequest
 import be.sgl.backend.payment.Customer
 import be.sgl.backend.payment.PaymentApi

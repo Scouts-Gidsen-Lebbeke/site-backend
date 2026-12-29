@@ -1,8 +1,8 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.Event
-import be.sgl.backend.activity.domain.EventRepository
-import be.sgl.backend.activity.domain.RegistrableTestMother.event
+import be.sgl.backend.activity.domain.entity.Event
+import be.sgl.backend.activity.domain.entity.RegistrableTestMother.event
+import be.sgl.backend.activity.domain.repository.EventRepository
 import be.sgl.backend.activity.web.dto.CreateOrUpdateEventRequestTestMother.eventRequest
 import be.sgl.backend.shared.util.anyValue
 import java.time.LocalDateTime

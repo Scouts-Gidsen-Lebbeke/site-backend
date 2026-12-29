@@ -1,10 +1,10 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.Activity
-import be.sgl.backend.activity.domain.ActivityRegistrationRepository
-import be.sgl.backend.activity.domain.ActivityRepository
 import be.sgl.backend.activity.domain.RegistrableStatus.*
 import be.sgl.backend.activity.domain.RegistrableStatus.Companion.getStatus
+import be.sgl.backend.activity.domain.entity.Activity
+import be.sgl.backend.activity.domain.repository.ActivityRegistrationRepository
+import be.sgl.backend.activity.domain.repository.ActivityRepository
 import be.sgl.backend.shared.exception.ActivityNotFoundException
 import be.sgl.backend.shared.util.Usecase
 import mu.KotlinLogging

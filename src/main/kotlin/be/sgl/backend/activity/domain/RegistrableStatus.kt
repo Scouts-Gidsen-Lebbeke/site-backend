@@ -1,5 +1,6 @@
 package be.sgl.backend.activity.domain
 
+import be.sgl.backend.activity.domain.entity.Registrable
 import java.time.LocalDateTime
 
 enum class RegistrableStatus {

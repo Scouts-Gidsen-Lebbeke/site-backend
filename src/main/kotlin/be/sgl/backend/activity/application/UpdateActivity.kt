@@ -1,10 +1,10 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.ActivityRegistrationRepository
-import be.sgl.backend.activity.domain.ActivityRepository
-import be.sgl.backend.activity.domain.ActivityRestrictionRepository
 import be.sgl.backend.activity.domain.RegistrableStatus.*
 import be.sgl.backend.activity.domain.RegistrableStatus.Companion.getStatus
+import be.sgl.backend.activity.domain.repository.ActivityRegistrationRepository
+import be.sgl.backend.activity.domain.repository.ActivityRepository
+import be.sgl.backend.activity.domain.repository.ActivityRestrictionRepository
 import be.sgl.backend.activity.web.dto.ActivityDTO
 import be.sgl.backend.activity.web.dto.CreateOrUpdateActivityRequest
 import be.sgl.backend.organization.BranchApi

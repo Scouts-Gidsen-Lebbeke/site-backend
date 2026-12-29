@@ -1,16 +1,16 @@
 package be.sgl.backend.membership.application
 
 import be.sgl.backend.membership.MembershipPaid
-import be.sgl.backend.membership.domain.Membership
-import be.sgl.backend.membership.domain.MembershipPeriodRepository
-import be.sgl.backend.membership.domain.MembershipPeriodTestMother.membershipPeriod
-import be.sgl.backend.membership.domain.MembershipRepository
-import be.sgl.backend.membership.domain.MembershipTestMother.membership
-import be.sgl.backend.organization.domain.BranchRepository
-import be.sgl.backend.organization.domain.BranchTestMother.branch
-import be.sgl.backend.people.domain.User
-import be.sgl.backend.people.domain.UserRepository
-import be.sgl.backend.people.domain.UserTestMother.user
+import be.sgl.backend.membership.domain.entity.Membership
+import be.sgl.backend.membership.domain.entity.MembershipPeriodTestMother.membershipPeriod
+import be.sgl.backend.membership.domain.entity.MembershipTestMother.membership
+import be.sgl.backend.membership.domain.repository.MembershipPeriodRepository
+import be.sgl.backend.membership.domain.repository.MembershipRepository
+import be.sgl.backend.organization.domain.entity.BranchTestMother.branch
+import be.sgl.backend.organization.domain.repository.BranchRepository
+import be.sgl.backend.people.domain.entity.User
+import be.sgl.backend.people.domain.entity.UserTestMother.user
+import be.sgl.backend.people.domain.repository.UserRepository
 import be.sgl.backend.shared.util.IntegrationTest
 import org.assertj.core.api.Assertions.assertThat
 import org.awaitility.Awaitility.await

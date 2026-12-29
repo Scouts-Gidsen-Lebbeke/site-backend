@@ -1,10 +1,10 @@
 package be.sgl.backend.news.web
 
-import be.sgl.backend.access.domain.UserRoleRepository
-import be.sgl.backend.news.domain.NewsItemRepository
-import be.sgl.backend.news.domain.NewsItemTestMother.newsItem
-import be.sgl.backend.organization.domain.RoleRepository
-import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.access.domain.repository.UserRoleRepository
+import be.sgl.backend.news.domain.entity.NewsItemTestMother.newsItem
+import be.sgl.backend.news.domain.repository.NewsItemRepository
+import be.sgl.backend.organization.domain.repository.RoleRepository
+import be.sgl.backend.people.domain.repository.UserRepository
 import be.sgl.backend.shared.util.IntegrationTest
 import be.sgl.backend.shared.util.PersistedUsers
 import org.assertj.core.api.Assertions.assertThat

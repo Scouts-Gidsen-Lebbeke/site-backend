@@ -1,6 +1,6 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.EventRegistrationRepository
+import be.sgl.backend.activity.domain.repository.EventRegistrationRepository
 import be.sgl.backend.shared.exception.EventRegistrationNotFoundException
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.util.Usecase

@@ -1,6 +1,6 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.Registrable
+import be.sgl.backend.activity.domain.entity.Registrable
 import com.dashjoin.jsonata.Jsonata.jsonata
 import org.springframework.stereotype.Component
 import tools.jackson.databind.json.JsonMapper

@@ -1,6 +1,6 @@
 package be.sgl.backend.organization
 
-import be.sgl.backend.organization.domain.Role
+import be.sgl.backend.organization.domain.entity.Role
 import be.sgl.backend.shared.security.RoleLevel
 import io.swagger.v3.oas.annotations.media.Schema
 

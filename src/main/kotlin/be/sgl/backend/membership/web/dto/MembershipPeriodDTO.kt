@@ -1,6 +1,6 @@
 package be.sgl.backend.membership.web.dto
 
-import be.sgl.backend.membership.domain.MembershipPeriod
+import be.sgl.backend.membership.domain.entity.MembershipPeriod
 import be.sgl.backend.organization.BranchSummary
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.LocalDate

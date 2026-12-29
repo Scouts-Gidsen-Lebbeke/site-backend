@@ -1,13 +1,13 @@
 package be.sgl.backend.calendar.application
 
-import be.sgl.backend.calendar.domain.Calendar
-import be.sgl.backend.calendar.domain.CalendarItemRepository
-import be.sgl.backend.calendar.domain.CalendarItemTestMother.calendarItem
-import be.sgl.backend.calendar.domain.CalendarPeriod
-import be.sgl.backend.calendar.domain.CalendarPeriodRepository
-import be.sgl.backend.calendar.domain.CalendarPeriodTestMother.calendarPeriod
-import be.sgl.backend.calendar.domain.CalendarRepository
-import be.sgl.backend.calendar.domain.CalendarTestMother.calendar
+import be.sgl.backend.calendar.domain.entity.Calendar
+import be.sgl.backend.calendar.domain.entity.CalendarItemTestMother.calendarItem
+import be.sgl.backend.calendar.domain.entity.CalendarPeriod
+import be.sgl.backend.calendar.domain.entity.CalendarPeriodTestMother.calendarPeriod
+import be.sgl.backend.calendar.domain.entity.CalendarTestMother.calendar
+import be.sgl.backend.calendar.domain.repository.CalendarItemRepository
+import be.sgl.backend.calendar.domain.repository.CalendarPeriodRepository
+import be.sgl.backend.calendar.domain.repository.CalendarRepository
 import be.sgl.backend.calendar.web.dto.CalendarRequestTestMother.calendarPeriodRequest
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.organization.BranchSummary

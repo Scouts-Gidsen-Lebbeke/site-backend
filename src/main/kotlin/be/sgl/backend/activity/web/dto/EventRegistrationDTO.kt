@@ -1,6 +1,6 @@
 package be.sgl.backend.activity.web.dto
 
-import be.sgl.backend.activity.domain.EventRegistration
+import be.sgl.backend.activity.domain.entity.EventRegistration
 import io.swagger.v3.oas.annotations.media.Schema
 
 @Schema(name = "EventRegistration")

@@ -1,14 +1,14 @@
 package be.sgl.backend.activity.web
 
-import be.sgl.backend.access.domain.UserRoleRepository
-import be.sgl.backend.activity.domain.ActivityRepository
-import be.sgl.backend.activity.domain.ActivityRestrictionTestMother.activityRestriction
-import be.sgl.backend.activity.domain.RegistrableTestMother.activity
+import be.sgl.backend.access.domain.repository.UserRoleRepository
+import be.sgl.backend.activity.domain.entity.ActivityRestrictionTestMother.activityRestriction
+import be.sgl.backend.activity.domain.entity.RegistrableTestMother.activity
+import be.sgl.backend.activity.domain.repository.ActivityRepository
 import be.sgl.backend.activity.web.dto.CreateOrUpdateActivityRequestTestMother.activityRequest
-import be.sgl.backend.organization.domain.BranchRepository
-import be.sgl.backend.organization.domain.BranchTestMother.branch
-import be.sgl.backend.organization.domain.RoleRepository
-import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.organization.domain.entity.BranchTestMother.branch
+import be.sgl.backend.organization.domain.repository.BranchRepository
+import be.sgl.backend.organization.domain.repository.RoleRepository
+import be.sgl.backend.people.domain.repository.UserRepository
 import be.sgl.backend.shared.util.IntegrationTest
 import be.sgl.backend.shared.util.PersistedUsers
 import org.assertj.core.api.Assertions.assertThat

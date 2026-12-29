@@ -1,16 +1,16 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.RegistrableTestMother.activity
-import be.sgl.backend.activity.domain.RegistrationTestMother.activityRegistration
-import be.sgl.backend.membership.domain.Membership
-import be.sgl.backend.activity.domain.ActivityRegistration
-import be.sgl.backend.activity.domain.ActivityRestrictionTestMother.activityRestriction
+import be.sgl.backend.activity.domain.entity.ActivityRegistration
+import be.sgl.backend.activity.domain.entity.ActivityRestrictionTestMother.activityRestriction
+import be.sgl.backend.activity.domain.entity.RegistrableTestMother.activity
+import be.sgl.backend.activity.domain.entity.RegistrationTestMother.activityRegistration
+import be.sgl.backend.activity.domain.repository.ActivityRegistrationRepository
+import be.sgl.backend.membership.domain.entity.Membership
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.organization.BranchSummary
 import be.sgl.backend.payment.PaymentCompleted
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserSummaryTestMother.userSummary
-import be.sgl.backend.activity.domain.ActivityRegistrationRepository
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.util.anyValue
 import org.assertj.core.api.Assertions.assertThat

@@ -1,14 +1,14 @@
 package be.sgl.backend.membership.application
 
-import be.sgl.backend.membership.domain.MembershipPeriod
-import be.sgl.backend.membership.domain.MembershipPeriodTestMother.membershipPeriod
-import be.sgl.backend.membership.domain.MembershipRestrictionTestMother.membershipRestriction
-import be.sgl.backend.shared.Sex
+import be.sgl.backend.membership.domain.entity.MembershipPeriod
+import be.sgl.backend.membership.domain.entity.MembershipPeriodTestMother.membershipPeriod
+import be.sgl.backend.membership.domain.entity.MembershipRestrictionTestMother.membershipRestriction
+import be.sgl.backend.membership.domain.repository.MembershipRepository
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserSummary
 import be.sgl.backend.people.UserSummaryTestMother.userSummary
-import be.sgl.backend.membership.domain.MembershipRepository
+import be.sgl.backend.shared.Sex
 import be.sgl.backend.shared.util.reducePrice
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy

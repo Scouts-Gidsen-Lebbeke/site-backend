@@ -1,6 +1,6 @@
 package be.sgl.backend.organization
 
-import be.sgl.backend.organization.domain.Branch
+import be.sgl.backend.organization.domain.entity.Branch
 import be.sgl.backend.shared.Sex
 import io.swagger.v3.oas.annotations.media.Schema
 

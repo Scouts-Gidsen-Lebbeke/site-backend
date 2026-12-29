@@ -1,8 +1,8 @@
 package be.sgl.backend.membership.application
 
 import be.sgl.backend.membership.MembershipPaid
-import be.sgl.backend.membership.domain.Membership
-import be.sgl.backend.membership.domain.MembershipRepository
+import be.sgl.backend.membership.domain.entity.Membership
+import be.sgl.backend.membership.domain.repository.MembershipRepository
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.payment.PaymentCompleted
 import be.sgl.backend.people.UserApi

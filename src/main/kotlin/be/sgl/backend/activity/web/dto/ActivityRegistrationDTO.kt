@@ -1,6 +1,6 @@
 package be.sgl.backend.activity.web.dto
 
-import be.sgl.backend.activity.domain.ActivityRegistration
+import be.sgl.backend.activity.domain.entity.ActivityRegistration
 import be.sgl.backend.organization.BranchSummary
 import be.sgl.backend.people.UserDTO
 import io.swagger.v3.oas.annotations.media.Schema

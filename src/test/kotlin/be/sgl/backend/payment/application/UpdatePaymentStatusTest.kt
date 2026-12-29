@@ -3,9 +3,9 @@ package be.sgl.backend.payment.application
 import be.sgl.backend.payment.PaymentCanceled
 import be.sgl.backend.payment.PaymentCompleted
 import be.sgl.backend.payment.PaymentRefunded
-import be.sgl.backend.payment.domain.PaymentRepository
 import be.sgl.backend.payment.domain.PaymentStatus
-import be.sgl.backend.payment.domain.PaymentTestMother.payment
+import be.sgl.backend.payment.domain.entity.PaymentTestMother.payment
+import be.sgl.backend.payment.domain.repository.PaymentRepository
 import be.sgl.backend.shared.util.anyValue
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy

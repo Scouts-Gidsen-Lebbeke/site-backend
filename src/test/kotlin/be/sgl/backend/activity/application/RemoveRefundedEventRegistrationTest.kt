@@ -1,11 +1,11 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.RegistrableTestMother.event
-import be.sgl.backend.activity.domain.RegistrationTestMother.eventRegistration
-import be.sgl.backend.activity.domain.ActivityRegistration
-import be.sgl.backend.activity.domain.EventRegistration
+import be.sgl.backend.activity.domain.entity.ActivityRegistration
+import be.sgl.backend.activity.domain.entity.EventRegistration
+import be.sgl.backend.activity.domain.entity.RegistrableTestMother.event
+import be.sgl.backend.activity.domain.entity.RegistrationTestMother.eventRegistration
+import be.sgl.backend.activity.domain.repository.EventRegistrationRepository
 import be.sgl.backend.payment.PaymentRefunded
-import be.sgl.backend.activity.domain.EventRegistrationRepository
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.util.anyValue
 import org.junit.jupiter.api.Test

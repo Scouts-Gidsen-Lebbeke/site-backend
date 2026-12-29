@@ -1,12 +1,12 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.ActivityRegistration
-import be.sgl.backend.activity.domain.ActivityRegistrationRepository
-import be.sgl.backend.activity.domain.RegistrableTestMother.activity
-import be.sgl.backend.activity.domain.RegistrationTestMother.activityRegistration
+import be.sgl.backend.activity.domain.entity.ActivityRegistration
+import be.sgl.backend.activity.domain.entity.RegistrableTestMother.activity
+import be.sgl.backend.activity.domain.entity.RegistrationTestMother.activityRegistration
+import be.sgl.backend.activity.domain.repository.ActivityRegistrationRepository
 import be.sgl.backend.payment.PaymentApi
 import be.sgl.backend.people.UserSummaryTestMother.userSummary
-import be.sgl.backend.people.domain.UserTestMother.user
+import be.sgl.backend.people.domain.entity.UserTestMother.user
 import be.sgl.backend.shared.alert.AlertCode
 import be.sgl.backend.shared.alert.AlertLogger
 import be.sgl.backend.shared.util.anyValue

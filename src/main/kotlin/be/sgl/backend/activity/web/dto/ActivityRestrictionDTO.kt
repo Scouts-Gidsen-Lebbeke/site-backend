@@ -1,6 +1,6 @@
 package be.sgl.backend.activity.web.dto
 
-import be.sgl.backend.activity.domain.ActivityRestriction
+import be.sgl.backend.activity.domain.entity.ActivityRestriction
 import be.sgl.backend.organization.BranchSummary
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.LocalDateTime

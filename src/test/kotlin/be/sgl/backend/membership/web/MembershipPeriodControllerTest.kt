@@ -1,13 +1,13 @@
 package be.sgl.backend.membership.web
 
-import be.sgl.backend.access.domain.UserRoleRepository
-import be.sgl.backend.membership.domain.MembershipPeriodRepository
-import be.sgl.backend.membership.domain.MembershipPeriodTestMother.membershipPeriod
-import be.sgl.backend.membership.domain.MembershipRestrictionTestMother.membershipRestriction
-import be.sgl.backend.organization.domain.BranchRepository
-import be.sgl.backend.organization.domain.BranchTestMother.branch
-import be.sgl.backend.organization.domain.RoleRepository
-import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.access.domain.repository.UserRoleRepository
+import be.sgl.backend.membership.domain.entity.MembershipPeriodTestMother.membershipPeriod
+import be.sgl.backend.membership.domain.entity.MembershipRestrictionTestMother.membershipRestriction
+import be.sgl.backend.membership.domain.repository.MembershipPeriodRepository
+import be.sgl.backend.organization.domain.entity.BranchTestMother.branch
+import be.sgl.backend.organization.domain.repository.BranchRepository
+import be.sgl.backend.organization.domain.repository.RoleRepository
+import be.sgl.backend.people.domain.repository.UserRepository
 import be.sgl.backend.shared.util.IntegrationTest
 import be.sgl.backend.shared.util.PersistedUsers
 import org.assertj.core.api.Assertions.assertThat

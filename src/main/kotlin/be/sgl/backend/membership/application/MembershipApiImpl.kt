@@ -2,9 +2,9 @@ package be.sgl.backend.membership.application
 
 import be.sgl.backend.membership.MembershipApi
 import be.sgl.backend.membership.MembershipSummary
-import be.sgl.backend.membership.domain.Membership
-import be.sgl.backend.membership.domain.MembershipPeriodRepository
-import be.sgl.backend.membership.domain.MembershipRepository
+import be.sgl.backend.membership.domain.entity.Membership
+import be.sgl.backend.membership.domain.repository.MembershipPeriodRepository
+import be.sgl.backend.membership.domain.repository.MembershipRepository
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 

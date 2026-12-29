@@ -2,7 +2,7 @@ package be.sgl.backend.payment.application
 
 import be.sgl.backend.payment.Customer
 import be.sgl.backend.payment.domain.PaymentStatus as OwnPaymentStatus
-import be.sgl.backend.payment.domain.PaymentTestMother.payment
+import be.sgl.backend.payment.domain.entity.PaymentTestMother.payment
 import be.sgl.backend.shared.util.argumentCaptor
 import be.sgl.backend.shared.util.captureValue
 import be.sgl.backend.shared.util.eqValue

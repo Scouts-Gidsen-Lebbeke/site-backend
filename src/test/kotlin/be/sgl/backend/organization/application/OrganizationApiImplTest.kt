@@ -2,21 +2,21 @@ package be.sgl.backend.organization.application
 
 import be.sgl.backend.organization.OrganizationSummary
 import be.sgl.backend.organization.OwnerRegistration
+import be.sgl.backend.organization.RepresentativeTestMother.representative
 import be.sgl.backend.organization.domain.ContactMethodType
-import be.sgl.backend.organization.domain.Organization
-import be.sgl.backend.organization.domain.OrganizationRepository
 import be.sgl.backend.organization.domain.OrganizationType
+import be.sgl.backend.organization.domain.entity.Organization
+import be.sgl.backend.organization.domain.entity.OrganizationTestMother.organization
+import be.sgl.backend.organization.domain.repository.OrganizationRepository
 import be.sgl.backend.shared.address.Address
 import be.sgl.backend.shared.address.AddressDTO
 import be.sgl.backend.shared.address.AddressRepository
+import be.sgl.backend.shared.address.AddressTestMother.address
+import be.sgl.backend.shared.exception.IncompleteConfigurationException
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.argumentCaptor
 import be.sgl.backend.shared.util.captureValue
 import org.mockito.BDDMockito.then
-import be.sgl.backend.organization.RepresentativeTestMother.representative
-import be.sgl.backend.organization.domain.OrganizationTestMother.organization
-import be.sgl.backend.shared.address.AddressTestMother.address
-import be.sgl.backend.shared.exception.IncompleteConfigurationException
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test

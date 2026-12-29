@@ -1,9 +1,9 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.ActivityRegistration
+import be.sgl.backend.activity.domain.entity.ActivityRegistration
+import be.sgl.backend.activity.domain.repository.ActivityRegistrationRepository
 import be.sgl.backend.payment.PaymentRefunded
 import be.sgl.backend.people.UserApi
-import be.sgl.backend.activity.domain.ActivityRegistrationRepository
 import be.sgl.backend.shared.exception.UserNotFoundException
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.util.Usecase

@@ -2,12 +2,12 @@ package be.sgl.backend.organization.application
 
 import be.sgl.backend.organization.RoleDTO
 import be.sgl.backend.organization.RoleDeleting
-import be.sgl.backend.organization.domain.Branch
-import be.sgl.backend.organization.domain.BranchRepository
-import be.sgl.backend.organization.domain.Role
-import be.sgl.backend.organization.domain.Role.Companion.memberRole
-import be.sgl.backend.organization.domain.Role.Companion.staffRole
-import be.sgl.backend.organization.domain.RoleRepository
+import be.sgl.backend.organization.domain.entity.Branch
+import be.sgl.backend.organization.domain.entity.Role
+import be.sgl.backend.organization.domain.entity.Role.Companion.memberRole
+import be.sgl.backend.organization.domain.entity.Role.Companion.staffRole
+import be.sgl.backend.organization.domain.repository.BranchRepository
+import be.sgl.backend.organization.domain.repository.RoleRepository
 import be.sgl.backend.organization.web.dto.MemberRoleChangeRequest
 import be.sgl.backend.organization.web.dto.StaffRoleChangeRequest
 import be.sgl.backend.shared.exception.BranchNotFoundException

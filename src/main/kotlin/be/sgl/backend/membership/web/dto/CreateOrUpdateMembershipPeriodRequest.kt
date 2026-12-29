@@ -1,6 +1,6 @@
 package be.sgl.backend.membership.web.dto
 
-import be.sgl.backend.membership.domain.MembershipPeriod
+import be.sgl.backend.membership.domain.entity.MembershipPeriod
 import be.sgl.backend.shared.util.StartEndDate
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Positive

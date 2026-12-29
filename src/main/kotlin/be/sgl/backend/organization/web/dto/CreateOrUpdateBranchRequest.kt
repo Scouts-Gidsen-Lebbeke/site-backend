@@ -1,7 +1,7 @@
 package be.sgl.backend.organization.web.dto
 
 import be.sgl.backend.organization.BranchStatus
-import be.sgl.backend.organization.domain.Branch
+import be.sgl.backend.organization.domain.entity.Branch
 import be.sgl.backend.shared.Sex
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank

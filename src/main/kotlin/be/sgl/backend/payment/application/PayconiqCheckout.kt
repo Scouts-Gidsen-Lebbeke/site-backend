@@ -1,7 +1,7 @@
 package be.sgl.backend.payment.application
 
 import be.sgl.backend.payment.Customer
-import be.sgl.backend.payment.domain.Payment
+import be.sgl.backend.payment.domain.entity.Payment
 import be.sgl.backend.shared.util.WhenNotBlank
 import org.springframework.stereotype.Service
 

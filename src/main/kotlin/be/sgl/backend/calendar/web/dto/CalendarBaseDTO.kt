@@ -1,6 +1,6 @@
 package be.sgl.backend.calendar.web.dto
 
-import be.sgl.backend.calendar.domain.Calendar
+import be.sgl.backend.calendar.domain.entity.Calendar
 import be.sgl.backend.organization.BranchSummary
 import io.swagger.v3.oas.annotations.media.Schema
 

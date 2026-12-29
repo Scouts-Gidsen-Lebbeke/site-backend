@@ -1,12 +1,12 @@
 package be.sgl.backend.membership.application
 
-import be.sgl.backend.shared.config.LocaleConfig.Companion.BE_NL
-import be.sgl.backend.membership.domain.MembershipTestMother.membership
-import be.sgl.backend.membership.domain.MembershipPeriodTestMother.membershipPeriod
+import be.sgl.backend.membership.domain.entity.MembershipPeriodTestMother.membershipPeriod
+import be.sgl.backend.membership.domain.entity.MembershipTestMother.membership
+import be.sgl.backend.membership.domain.repository.MembershipPeriodRepository
+import be.sgl.backend.membership.domain.repository.MembershipRepository
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserSummaryTestMother.userSummary
-import be.sgl.backend.membership.domain.MembershipPeriodRepository
-import be.sgl.backend.membership.domain.MembershipRepository
+import be.sgl.backend.shared.config.LocaleConfig.Companion.BE_NL
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.util.I18nUtil
 import be.sgl.backend.shared.util.anyValue

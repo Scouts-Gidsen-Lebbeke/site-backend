@@ -2,9 +2,9 @@ package be.sgl.backend.payment.application
 
 import be.sgl.backend.payment.CheckoutRequest
 import be.sgl.backend.payment.PaymentApi
-import be.sgl.backend.payment.domain.Payment
-import be.sgl.backend.payment.domain.PaymentRepository
 import be.sgl.backend.payment.domain.PaymentStatus
+import be.sgl.backend.payment.domain.entity.Payment
+import be.sgl.backend.payment.domain.repository.PaymentRepository
 import mu.KotlinLogging
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional

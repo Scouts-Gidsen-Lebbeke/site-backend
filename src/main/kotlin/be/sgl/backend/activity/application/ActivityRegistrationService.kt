@@ -1,8 +1,8 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.ActivityRegistration
-import be.sgl.backend.activity.domain.ActivityRegistrationRepository
-import be.sgl.backend.activity.domain.ActivityRepository
+import be.sgl.backend.activity.domain.entity.ActivityRegistration
+import be.sgl.backend.activity.domain.repository.ActivityRegistrationRepository
+import be.sgl.backend.activity.domain.repository.ActivityRepository
 import be.sgl.backend.activity.web.dto.ActivityRegistrationDTO
 import be.sgl.backend.activity.web.dto.ActivityRegistrationStatusDTO
 import be.sgl.backend.payment.PaymentApi

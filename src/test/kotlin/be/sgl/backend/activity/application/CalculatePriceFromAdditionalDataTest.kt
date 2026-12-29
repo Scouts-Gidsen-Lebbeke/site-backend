@@ -1,6 +1,6 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.RegistrableTestMother.event
+import be.sgl.backend.activity.domain.entity.RegistrableTestMother.event
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import tools.jackson.databind.json.JsonMapper

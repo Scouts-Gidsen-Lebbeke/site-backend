@@ -1,7 +1,7 @@
 package be.sgl.backend.access.application
 
-import be.sgl.backend.access.domain.UserRole
-import be.sgl.backend.access.domain.UserRoleRepository
+import be.sgl.backend.access.domain.entity.UserRole
+import be.sgl.backend.access.domain.repository.UserRoleRepository
 import be.sgl.backend.organization.RoleApi
 import be.sgl.backend.shared.exception.UserRoleNotFoundException
 import be.sgl.backend.shared.util.Usecase

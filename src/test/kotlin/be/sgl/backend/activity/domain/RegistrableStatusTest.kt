@@ -1,7 +1,7 @@
 package be.sgl.backend.activity.domain
 
-import be.sgl.backend.activity.domain.RegistrableTestMother.activity
 import be.sgl.backend.activity.domain.RegistrableStatus.Companion.getStatus
+import be.sgl.backend.activity.domain.entity.RegistrableTestMother.activity
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime

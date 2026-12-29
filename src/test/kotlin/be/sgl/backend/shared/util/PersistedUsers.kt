@@ -1,11 +1,11 @@
 package be.sgl.backend.shared.util
 
-import be.sgl.backend.access.domain.UserRoleRepository
-import be.sgl.backend.access.domain.UserRoleTestMother.userRole
-import be.sgl.backend.people.domain.UserTestMother.user
-import be.sgl.backend.organization.domain.RoleRepository
-import be.sgl.backend.organization.domain.RoleTestMother.adminRole
-import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.access.domain.entity.UserRoleTestMother.userRole
+import be.sgl.backend.access.domain.repository.UserRoleRepository
+import be.sgl.backend.organization.domain.entity.RoleTestMother.adminRole
+import be.sgl.backend.organization.domain.repository.RoleRepository
+import be.sgl.backend.people.domain.entity.UserTestMother.user
+import be.sgl.backend.people.domain.repository.UserRepository
 
 class PersistedUsers(
     private val userRepository: UserRepository,

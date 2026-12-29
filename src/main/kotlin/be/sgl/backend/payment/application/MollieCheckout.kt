@@ -1,8 +1,8 @@
 package be.sgl.backend.payment.application
 
 import be.sgl.backend.payment.Customer
-import be.sgl.backend.payment.domain.Payment
 import be.sgl.backend.payment.domain.PaymentStatus as OwnPaymentStatus
+import be.sgl.backend.payment.domain.entity.Payment
 import be.sgl.backend.shared.util.appendRequestParameters
 import be.woutschoovaerts.mollie.Client
 import be.woutschoovaerts.mollie.data.common.Amount

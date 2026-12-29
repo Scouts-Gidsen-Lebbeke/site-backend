@@ -2,8 +2,8 @@ package be.sgl.backend.activity.application
 
 import be.sgl.backend.activity.ActivityApi
 import be.sgl.backend.activity.ActivityRegistrationSummary
-import be.sgl.backend.activity.domain.ActivityRegistration
-import be.sgl.backend.activity.domain.ActivityRegistrationRepository
+import be.sgl.backend.activity.domain.entity.ActivityRegistration
+import be.sgl.backend.activity.domain.repository.ActivityRegistrationRepository
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime

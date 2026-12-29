@@ -1,6 +1,6 @@
 package be.sgl.backend.calendar.web.dto
 
-import be.sgl.backend.calendar.domain.CalendarPeriod
+import be.sgl.backend.calendar.domain.entity.CalendarPeriod
 import be.sgl.backend.shared.util.StartEndDate
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull

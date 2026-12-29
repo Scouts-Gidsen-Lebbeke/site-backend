@@ -1,19 +1,19 @@
 package be.sgl.backend.people.application
 
-import be.sgl.backend.shared.config.CustomUserDetails
+import be.sgl.backend.people.CheckForInitialRun
 import be.sgl.backend.people.UserDTO
+import be.sgl.backend.people.domain.entity.User
+import be.sgl.backend.people.domain.repository.SiblingRepository
+import be.sgl.backend.people.domain.repository.UserRepository
+import be.sgl.backend.shared.config.CustomUserDetails
+import be.sgl.backend.shared.exception.UserNotFoundException
 import be.sgl.backend.shared.image.ImageService
-import be.sgl.backend.people.domain.SiblingRepository
-import be.sgl.backend.people.domain.User
-import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.shared.image.ImageService.ImageDirectory.PROFILE_PICTURE
 import be.sgl.backend.shared.security.RoleLevel
 import be.sgl.backend.shared.security.UserLevelProvider
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
-import be.sgl.backend.shared.image.ImageService.ImageDirectory.PROFILE_PICTURE
-import be.sgl.backend.shared.exception.UserNotFoundException
-import be.sgl.backend.people.CheckForInitialRun
 import java.nio.file.Path
 
 @Service

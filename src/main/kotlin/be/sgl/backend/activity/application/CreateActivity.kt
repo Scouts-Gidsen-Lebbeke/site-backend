@@ -1,6 +1,6 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.ActivityRepository
+import be.sgl.backend.activity.domain.repository.ActivityRepository
 import be.sgl.backend.activity.web.dto.ActivityDTO
 import be.sgl.backend.activity.web.dto.CreateOrUpdateActivityRequest
 import be.sgl.backend.organization.BranchApi

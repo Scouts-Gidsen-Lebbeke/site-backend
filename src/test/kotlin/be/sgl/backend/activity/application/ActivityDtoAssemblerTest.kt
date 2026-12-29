@@ -1,15 +1,15 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.ActivityRestrictionTestMother.activityRestriction
-import be.sgl.backend.activity.domain.RegistrableTestMother.activity
-import be.sgl.backend.activity.domain.RegistrationTestMother.activityRegistration
+import be.sgl.backend.activity.domain.entity.ActivityRestrictionTestMother.activityRestriction
+import be.sgl.backend.activity.domain.entity.RegistrableTestMother.activity
+import be.sgl.backend.activity.domain.entity.RegistrationTestMother.activityRegistration
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.organization.BranchSummary
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserDTO
-import be.sgl.backend.people.domain.UserTestMother.user
-import be.sgl.backend.shared.security.RoleLevel
+import be.sgl.backend.people.domain.entity.UserTestMother.user
 import be.sgl.backend.shared.exception.BranchNotFoundException
+import be.sgl.backend.shared.security.RoleLevel
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test

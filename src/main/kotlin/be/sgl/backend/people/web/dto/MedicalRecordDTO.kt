@@ -1,7 +1,7 @@
 package be.sgl.backend.people.web.dto
 
 import be.sgl.backend.people.domain.BloodGroup
-import be.sgl.backend.people.domain.MedicalRecord
+import be.sgl.backend.people.domain.entity.MedicalRecord
 import io.swagger.v3.oas.annotations.media.Schema
 
 @Schema(name = "MedicalRecord")

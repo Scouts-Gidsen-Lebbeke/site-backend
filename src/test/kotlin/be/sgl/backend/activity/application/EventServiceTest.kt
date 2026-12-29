@@ -1,9 +1,9 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.Event
-import be.sgl.backend.activity.domain.EventRegistrationRepository
-import be.sgl.backend.activity.domain.EventRepository
-import be.sgl.backend.activity.domain.RegistrableTestMother.event
+import be.sgl.backend.activity.domain.entity.Event
+import be.sgl.backend.activity.domain.entity.RegistrableTestMother.event
+import be.sgl.backend.activity.domain.repository.EventRegistrationRepository
+import be.sgl.backend.activity.domain.repository.EventRepository
 import be.sgl.backend.shared.exception.EventNotFoundException
 import java.util.Optional
 import org.assertj.core.api.Assertions.assertThat

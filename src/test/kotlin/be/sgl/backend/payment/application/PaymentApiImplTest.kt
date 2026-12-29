@@ -2,10 +2,10 @@ package be.sgl.backend.payment.application
 
 import be.sgl.backend.payment.CheckoutRequest
 import be.sgl.backend.payment.Customer
-import be.sgl.backend.payment.domain.Payment
-import be.sgl.backend.payment.domain.PaymentRepository
 import be.sgl.backend.payment.domain.PaymentStatus
-import be.sgl.backend.payment.domain.PaymentTestMother.payment
+import be.sgl.backend.payment.domain.entity.Payment
+import be.sgl.backend.payment.domain.entity.PaymentTestMother.payment
+import be.sgl.backend.payment.domain.repository.PaymentRepository
 import be.sgl.backend.shared.config.MockedCheckoutProvider
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.argumentCaptor

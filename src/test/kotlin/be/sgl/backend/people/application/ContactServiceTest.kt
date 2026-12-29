@@ -1,11 +1,11 @@
 package be.sgl.backend.people.application
 
 import be.sgl.backend.people.ContactRole
-import be.sgl.backend.people.domain.Contact
-import be.sgl.backend.people.domain.ContactRepository
-import be.sgl.backend.people.domain.ContactTestMother.contact
-import be.sgl.backend.people.domain.UserRepository
-import be.sgl.backend.people.domain.UserTestMother.user
+import be.sgl.backend.people.domain.entity.Contact
+import be.sgl.backend.people.domain.entity.ContactTestMother.contact
+import be.sgl.backend.people.domain.entity.UserTestMother.user
+import be.sgl.backend.people.domain.repository.ContactRepository
+import be.sgl.backend.people.domain.repository.UserRepository
 import be.sgl.backend.people.web.dto.CreateOrUpdateContactRequestTestMother.contactRequest
 import be.sgl.backend.shared.address.AddressRepository
 import be.sgl.backend.shared.address.AddressTestMother.address

@@ -1,13 +1,13 @@
 package be.sgl.backend.access.application
 
-import be.sgl.backend.access.domain.UserRole
-import be.sgl.backend.access.domain.UserRoleRepository
-import be.sgl.backend.access.domain.UserRoleTestMother.userRole
-import be.sgl.backend.organization.domain.RoleRepository
-import be.sgl.backend.organization.domain.RoleTestMother.adminRole
+import be.sgl.backend.access.domain.entity.UserRole
+import be.sgl.backend.access.domain.entity.UserRoleTestMother.userRole
+import be.sgl.backend.access.domain.repository.UserRoleRepository
+import be.sgl.backend.organization.domain.entity.RoleTestMother.adminRole
+import be.sgl.backend.organization.domain.repository.RoleRepository
 import be.sgl.backend.people.UserApi
-import be.sgl.backend.people.domain.UserRepository
-import be.sgl.backend.people.domain.UserTestMother.user
+import be.sgl.backend.people.domain.entity.UserTestMother.user
+import be.sgl.backend.people.domain.repository.UserRepository
 import be.sgl.backend.shared.util.IntegrationTest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach

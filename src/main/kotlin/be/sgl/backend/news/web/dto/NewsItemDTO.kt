@@ -1,6 +1,6 @@
 package be.sgl.backend.news.web.dto
 
-import be.sgl.backend.news.domain.NewsItem
+import be.sgl.backend.news.domain.entity.NewsItem
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.LocalDateTime
 

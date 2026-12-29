@@ -1,8 +1,8 @@
 package be.sgl.backend.membership.application
 
-import be.sgl.backend.membership.domain.MembershipPeriod
-import be.sgl.backend.membership.domain.MembershipPeriodRepository
-import be.sgl.backend.membership.domain.MembershipRestriction
+import be.sgl.backend.membership.domain.entity.MembershipPeriod
+import be.sgl.backend.membership.domain.entity.MembershipRestriction
+import be.sgl.backend.membership.domain.repository.MembershipPeriodRepository
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.util.I18nUtil
 import be.sgl.backend.shared.util.Usecase

@@ -4,11 +4,11 @@ import be.sgl.backend.organization.OrganizationApi
 import be.sgl.backend.organization.OrganizationSummary
 import be.sgl.backend.organization.OwnerRegistration
 import be.sgl.backend.organization.Representative
-import be.sgl.backend.organization.domain.ContactMethod
 import be.sgl.backend.organization.domain.ContactMethodType
-import be.sgl.backend.organization.domain.Organization
-import be.sgl.backend.organization.domain.OrganizationRepository
 import be.sgl.backend.organization.domain.OrganizationType
+import be.sgl.backend.organization.domain.entity.ContactMethod
+import be.sgl.backend.organization.domain.entity.Organization
+import be.sgl.backend.organization.domain.repository.OrganizationRepository
 import be.sgl.backend.shared.address.AddressRepository
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional

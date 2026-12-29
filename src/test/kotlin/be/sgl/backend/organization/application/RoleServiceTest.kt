@@ -1,13 +1,13 @@
 package be.sgl.backend.organization.application
 
 import be.sgl.backend.organization.RoleDeleting
-import be.sgl.backend.organization.domain.BranchRepository
-import be.sgl.backend.organization.domain.BranchTestMother.branch
-import be.sgl.backend.organization.domain.Role
-import be.sgl.backend.organization.domain.RoleRepository
-import be.sgl.backend.organization.domain.RoleTestMother.adminRole
-import be.sgl.backend.organization.domain.RoleTestMother.memberRole
-import be.sgl.backend.organization.domain.RoleTestMother.staffRole
+import be.sgl.backend.organization.domain.entity.BranchTestMother.branch
+import be.sgl.backend.organization.domain.entity.Role
+import be.sgl.backend.organization.domain.entity.RoleTestMother.adminRole
+import be.sgl.backend.organization.domain.entity.RoleTestMother.memberRole
+import be.sgl.backend.organization.domain.entity.RoleTestMother.staffRole
+import be.sgl.backend.organization.domain.repository.BranchRepository
+import be.sgl.backend.organization.domain.repository.RoleRepository
 import be.sgl.backend.organization.web.dto.RoleChangeRequestTestMother.memberRoleChangeRequest
 import be.sgl.backend.organization.web.dto.RoleChangeRequestTestMother.staffRoleChangeRequest
 import be.sgl.backend.shared.exception.BranchNotFoundException

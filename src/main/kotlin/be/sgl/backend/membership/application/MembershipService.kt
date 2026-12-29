@@ -1,8 +1,8 @@
 package be.sgl.backend.membership.application
 
-import be.sgl.backend.membership.domain.Membership
-import be.sgl.backend.membership.domain.MembershipPeriodRepository
-import be.sgl.backend.membership.domain.MembershipRepository
+import be.sgl.backend.membership.domain.entity.Membership
+import be.sgl.backend.membership.domain.repository.MembershipPeriodRepository
+import be.sgl.backend.membership.domain.repository.MembershipRepository
 import be.sgl.backend.membership.web.dto.MembershipDTO
 import be.sgl.backend.membership.web.dto.UserRegistrationDTO
 import be.sgl.backend.organization.BranchApi

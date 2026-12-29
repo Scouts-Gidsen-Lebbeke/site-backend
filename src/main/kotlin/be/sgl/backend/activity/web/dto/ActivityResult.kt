@@ -1,8 +1,8 @@
 package be.sgl.backend.activity.web.dto
 
-import be.sgl.backend.activity.domain.Activity
 import be.sgl.backend.activity.domain.RegistrableStatus
 import be.sgl.backend.activity.domain.RegistrableStatus.Companion.getStatus
+import be.sgl.backend.activity.domain.entity.Activity
 import java.time.LocalDateTime
 
 data class ActivityResult(

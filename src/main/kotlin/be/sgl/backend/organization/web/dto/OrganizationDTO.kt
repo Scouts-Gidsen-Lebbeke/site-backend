@@ -1,7 +1,7 @@
 package be.sgl.backend.organization.web.dto
 
-import be.sgl.backend.organization.domain.Organization
 import be.sgl.backend.organization.domain.OrganizationType
+import be.sgl.backend.organization.domain.entity.Organization
 import be.sgl.backend.shared.address.AddressDTO
 import io.swagger.v3.oas.annotations.media.Schema
 

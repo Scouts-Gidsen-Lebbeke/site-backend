@@ -1,8 +1,8 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.Activity
-import be.sgl.backend.activity.domain.ActivityRegistrationRepository
-import be.sgl.backend.activity.domain.ActivityRestriction
+import be.sgl.backend.activity.domain.entity.Activity
+import be.sgl.backend.activity.domain.entity.ActivityRestriction
+import be.sgl.backend.activity.domain.repository.ActivityRegistrationRepository
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserSummary

@@ -1,11 +1,11 @@
 package be.sgl.backend.people.application
 
 import be.sgl.backend.people.domain.BloodGroup
-import be.sgl.backend.people.domain.MedicalRecordTestMother.medicalRecord
-import be.sgl.backend.people.domain.UserTestMother.user
+import be.sgl.backend.people.domain.entity.MedicalRecordTestMother.medicalRecord
+import be.sgl.backend.people.domain.entity.UserTestMother.user
+import be.sgl.backend.people.domain.repository.MedicalRecordRepository
+import be.sgl.backend.people.domain.repository.UserRepository
 import be.sgl.backend.shared.exception.UserNotFoundException
-import be.sgl.backend.people.domain.MedicalRecordRepository
-import be.sgl.backend.people.domain.UserRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test

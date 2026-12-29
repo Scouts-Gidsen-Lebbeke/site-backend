@@ -3,9 +3,9 @@ package be.sgl.backend.payment.application
 import be.sgl.backend.payment.PaymentCanceled
 import be.sgl.backend.payment.PaymentCompleted
 import be.sgl.backend.payment.PaymentRefunded
-import be.sgl.backend.payment.domain.Payment
-import be.sgl.backend.payment.domain.PaymentRepository
 import be.sgl.backend.payment.domain.PaymentStatus
+import be.sgl.backend.payment.domain.entity.Payment
+import be.sgl.backend.payment.domain.repository.PaymentRepository
 import be.sgl.backend.shared.util.Usecase
 import mu.KotlinLogging
 import org.springframework.context.ApplicationEventPublisher

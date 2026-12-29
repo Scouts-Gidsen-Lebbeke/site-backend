@@ -1,10 +1,10 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.RegistrationTestMother.activityRegistration
-import be.sgl.backend.activity.domain.ActivityRegistration
-import be.sgl.backend.activity.domain.EventRegistration
+import be.sgl.backend.activity.domain.entity.ActivityRegistration
+import be.sgl.backend.activity.domain.entity.EventRegistration
+import be.sgl.backend.activity.domain.entity.RegistrationTestMother.activityRegistration
+import be.sgl.backend.activity.domain.repository.ActivityRegistrationRepository
 import be.sgl.backend.payment.PaymentCanceled
-import be.sgl.backend.activity.domain.ActivityRegistrationRepository
 import be.sgl.backend.shared.util.anyValue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith

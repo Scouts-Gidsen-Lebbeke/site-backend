@@ -1,10 +1,10 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.Event
-import be.sgl.backend.activity.domain.EventRegistrationRepository
-import be.sgl.backend.activity.domain.EventRepository
 import be.sgl.backend.activity.domain.RegistrableStatus.*
 import be.sgl.backend.activity.domain.RegistrableStatus.Companion.getStatus
+import be.sgl.backend.activity.domain.entity.Event
+import be.sgl.backend.activity.domain.repository.EventRegistrationRepository
+import be.sgl.backend.activity.domain.repository.EventRepository
 import be.sgl.backend.activity.web.dto.CreateOrUpdateEventRequest
 import be.sgl.backend.activity.web.dto.EventDTO
 import be.sgl.backend.shared.exception.EventNotFoundException

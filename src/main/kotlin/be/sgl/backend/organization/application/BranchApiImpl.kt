@@ -2,10 +2,10 @@ package be.sgl.backend.organization.application
 
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.organization.BranchDTO
-import be.sgl.backend.organization.BranchSummary
-import be.sgl.backend.organization.domain.Branch
-import be.sgl.backend.organization.domain.BranchRepository
 import be.sgl.backend.organization.BranchStatus
+import be.sgl.backend.organization.BranchSummary
+import be.sgl.backend.organization.domain.entity.Branch
+import be.sgl.backend.organization.domain.repository.BranchRepository
 import be.sgl.backend.shared.Sex
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component

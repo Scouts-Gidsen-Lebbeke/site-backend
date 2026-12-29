@@ -1,9 +1,9 @@
 package be.sgl.backend.membership.application
 
-import be.sgl.backend.membership.domain.Membership
-import be.sgl.backend.membership.domain.MembershipPeriod
-import be.sgl.backend.membership.domain.MembershipRepository
-import be.sgl.backend.membership.domain.MembershipRestriction
+import be.sgl.backend.membership.domain.entity.Membership
+import be.sgl.backend.membership.domain.entity.MembershipPeriod
+import be.sgl.backend.membership.domain.entity.MembershipRestriction
+import be.sgl.backend.membership.domain.repository.MembershipRepository
 import be.sgl.backend.organization.BranchApi
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserSummary

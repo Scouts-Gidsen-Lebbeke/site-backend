@@ -1,9 +1,9 @@
 package be.sgl.backend.membership.application
 
-import be.sgl.backend.membership.domain.MembershipPeriod
-import be.sgl.backend.membership.domain.MembershipPeriodRepository
-import be.sgl.backend.membership.domain.MembershipRepository
-import be.sgl.backend.membership.domain.MembershipRestriction
+import be.sgl.backend.membership.domain.entity.MembershipPeriod
+import be.sgl.backend.membership.domain.entity.MembershipRestriction
+import be.sgl.backend.membership.domain.repository.MembershipPeriodRepository
+import be.sgl.backend.membership.domain.repository.MembershipRepository
 import be.sgl.backend.membership.web.dto.CreateOrUpdateMembershipPeriodRequest
 import be.sgl.backend.membership.web.dto.MembershipPeriodDTO
 import be.sgl.backend.membership.web.dto.MembershipPeriodResult

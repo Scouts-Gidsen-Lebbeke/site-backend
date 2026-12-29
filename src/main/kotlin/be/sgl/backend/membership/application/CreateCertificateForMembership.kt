@@ -1,6 +1,6 @@
 package be.sgl.backend.membership.application
 
-import be.sgl.backend.membership.domain.Membership
+import be.sgl.backend.membership.domain.entity.Membership
 import be.sgl.backend.organization.OrganizationApi
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.shared.util.*

@@ -1,7 +1,7 @@
 package be.sgl.backend.activity.web.dto
 
-import be.sgl.backend.activity.domain.ActivityRestriction
-import be.sgl.backend.activity.domain.ActivityRestrictionTestMother
+import be.sgl.backend.activity.domain.entity.ActivityRestriction
+import be.sgl.backend.activity.domain.entity.ActivityRestrictionTestMother
 import be.sgl.backend.organization.BranchSummary
 import be.sgl.backend.shared.address.AddressDTO
 import java.time.LocalDateTime

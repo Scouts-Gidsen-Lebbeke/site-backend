@@ -3,8 +3,8 @@ package be.sgl.backend.shared.config
 import be.sgl.backend.payment.Customer
 import be.sgl.backend.payment.application.CheckoutProvider
 import be.sgl.backend.payment.application.SimplifiedPaymentStatus
-import be.sgl.backend.payment.domain.Payment
 import be.sgl.backend.payment.domain.PaymentStatus
+import be.sgl.backend.payment.domain.entity.Payment
 import org.springframework.stereotype.Service
 import java.util.UUID
 

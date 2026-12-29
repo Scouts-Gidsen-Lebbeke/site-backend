@@ -1,9 +1,9 @@
 package be.sgl.backend.organization.application
 
-import be.sgl.backend.organization.domain.BranchRepository
-import be.sgl.backend.organization.domain.BranchTestMother.branch
 import be.sgl.backend.organization.BranchDTO
 import be.sgl.backend.organization.BranchSummary
+import be.sgl.backend.organization.domain.entity.BranchTestMother.branch
+import be.sgl.backend.organization.domain.repository.BranchRepository
 import be.sgl.backend.shared.Sex
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

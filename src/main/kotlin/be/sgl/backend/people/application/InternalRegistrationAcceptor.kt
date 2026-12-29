@@ -2,7 +2,7 @@ package be.sgl.backend.people.application
 
 import be.sgl.backend.people.RegistrationAcceptor
 import be.sgl.backend.people.UserProfile
-import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.people.domain.repository.UserRepository
 import be.sgl.backend.shared.util.ForInternalOrganization
 import mu.KotlinLogging
 import org.springframework.stereotype.Service

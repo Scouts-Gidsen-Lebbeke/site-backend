@@ -1,7 +1,7 @@
 package be.sgl.backend.people.application
 
-import be.sgl.backend.people.domain.MedicalRecordRepository
-import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.people.domain.repository.MedicalRecordRepository
+import be.sgl.backend.people.domain.repository.UserRepository
 import be.sgl.backend.people.web.dto.MedicalRecordDTO
 import be.sgl.backend.shared.exception.UserNotFoundException
 import org.springframework.stereotype.Service

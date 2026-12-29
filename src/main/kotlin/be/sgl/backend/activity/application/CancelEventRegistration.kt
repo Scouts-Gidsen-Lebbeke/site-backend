@@ -1,9 +1,9 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.EventRegistration
-import be.sgl.backend.activity.domain.EventRegistrationRepository
 import be.sgl.backend.activity.domain.RegistrableStatus
 import be.sgl.backend.activity.domain.RegistrableStatus.Companion.getStatus
+import be.sgl.backend.activity.domain.entity.EventRegistration
+import be.sgl.backend.activity.domain.repository.EventRegistrationRepository
 import be.sgl.backend.shared.exception.EventRegistrationNotFoundException
 import be.sgl.backend.shared.exception.LocalizedException
 import be.sgl.backend.shared.util.Usecase

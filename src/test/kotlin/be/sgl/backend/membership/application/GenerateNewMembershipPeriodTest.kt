@@ -1,10 +1,10 @@
 package be.sgl.backend.membership.application
 
+import be.sgl.backend.membership.domain.entity.MembershipPeriod
+import be.sgl.backend.membership.domain.entity.MembershipPeriodTestMother.membershipPeriod
+import be.sgl.backend.membership.domain.entity.MembershipRestrictionTestMother.membershipRestriction
+import be.sgl.backend.membership.domain.repository.MembershipPeriodRepository
 import be.sgl.backend.shared.config.LocaleConfig.Companion.BE_NL
-import be.sgl.backend.membership.domain.MembershipPeriod
-import be.sgl.backend.membership.domain.MembershipPeriodTestMother.membershipPeriod
-import be.sgl.backend.membership.domain.MembershipRestrictionTestMother.membershipRestriction
-import be.sgl.backend.membership.domain.MembershipPeriodRepository
 import be.sgl.backend.shared.mail.MailService
 import be.sgl.backend.shared.util.I18nUtil
 import be.sgl.backend.shared.util.anyValue

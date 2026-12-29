@@ -1,8 +1,8 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.activity.domain.EventRegistration
+import be.sgl.backend.activity.domain.entity.EventRegistration
+import be.sgl.backend.activity.domain.repository.EventRegistrationRepository
 import be.sgl.backend.payment.PaymentCanceled
-import be.sgl.backend.activity.domain.EventRegistrationRepository
 import be.sgl.backend.shared.util.Usecase
 import mu.KotlinLogging
 import org.springframework.modulith.events.ApplicationModuleListener

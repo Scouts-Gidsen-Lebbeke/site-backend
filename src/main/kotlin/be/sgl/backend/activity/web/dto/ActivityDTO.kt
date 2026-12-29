@@ -1,6 +1,6 @@
 package be.sgl.backend.activity.web.dto
 
-import be.sgl.backend.activity.domain.Activity
+import be.sgl.backend.activity.domain.entity.Activity
 import be.sgl.backend.organization.BranchSummary
 import be.sgl.backend.shared.address.AddressDTO
 import io.swagger.v3.oas.annotations.media.Schema

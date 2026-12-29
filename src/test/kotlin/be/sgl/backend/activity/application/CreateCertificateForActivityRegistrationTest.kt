@@ -1,13 +1,13 @@
 package be.sgl.backend.activity.application
 
-import be.sgl.backend.organization.Representative
-import be.sgl.backend.activity.domain.RegistrableTestMother.activity
-import be.sgl.backend.activity.domain.RegistrationTestMother.activityRegistration
+import be.sgl.backend.activity.domain.entity.RegistrableTestMother.activity
+import be.sgl.backend.activity.domain.entity.RegistrationTestMother.activityRegistration
+import be.sgl.backend.organization.OrganizationApi
 import be.sgl.backend.organization.OrganizationSummaryTestMother.organizationSummary
-import be.sgl.backend.shared.address.AddressTestMother.address
+import be.sgl.backend.organization.Representative
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserSummaryTestMother.userSummary
-import be.sgl.backend.organization.OrganizationApi
+import be.sgl.backend.shared.address.AddressTestMother.address
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.text.PDFTextStripper
 import org.assertj.core.api.Assertions.assertThat

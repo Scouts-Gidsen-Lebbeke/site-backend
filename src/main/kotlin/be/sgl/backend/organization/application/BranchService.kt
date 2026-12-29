@@ -1,8 +1,8 @@
 package be.sgl.backend.organization.application
 
 import be.sgl.backend.organization.BranchDTO
-import be.sgl.backend.organization.domain.Branch
-import be.sgl.backend.organization.domain.BranchRepository
+import be.sgl.backend.organization.domain.entity.Branch
+import be.sgl.backend.organization.domain.repository.BranchRepository
 import be.sgl.backend.organization.web.dto.CreateOrUpdateBranchRequest
 import be.sgl.backend.shared.exception.BranchNotFoundException
 import be.sgl.backend.shared.image.ImageService

@@ -1,12 +1,12 @@
 package be.sgl.backend.membership.application
 
-import be.sgl.backend.organization.Representative
-import be.sgl.backend.membership.domain.MembershipTestMother.membership
+import be.sgl.backend.membership.domain.entity.MembershipTestMother.membership
+import be.sgl.backend.organization.OrganizationApi
 import be.sgl.backend.organization.OrganizationSummaryTestMother.organizationSummary
-import be.sgl.backend.shared.address.AddressTestMother.address
+import be.sgl.backend.organization.Representative
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserSummaryTestMother.userSummary
-import be.sgl.backend.organization.OrganizationApi
+import be.sgl.backend.shared.address.AddressTestMother.address
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.text.PDFTextStripper
 import org.assertj.core.api.Assertions.assertThat
