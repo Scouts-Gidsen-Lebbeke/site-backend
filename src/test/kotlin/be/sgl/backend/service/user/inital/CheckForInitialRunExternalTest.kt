@@ -6,7 +6,6 @@ import be.sgl.backend.organization.domain.Organization
 import be.sgl.backend.organization.domain.OrganizationTestMother.organization
 import be.sgl.backend.organization.domain.OrganizationType
 import be.sgl.backend.organization.domain.Role
-import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.shared.exception.IncompleteConfigurationException
 import be.sgl.backend.groepsadmin.client.api.GroepenApi
 import be.sgl.backend.groepsadmin.client.api.LedenApi
@@ -88,17 +87,16 @@ class CheckForInitialRunExternalTest {
             // given
             startInitialRun()
             val details = userDetails().externalId("ext-1").build()
-            val createdUser = user().externalId("ext-1").build()
             given(organizationRepository.getByType(OrganizationType.OWNER)).willReturn(organization().owner().build())
             given(ledenApi.getLid("ext-1")).willReturn(lid().id("ext-1").functies(functie().functie(VGA_FUNCTION).build()).build())
             given(roleRepository.count()).willReturn(1L)
-            given(createUserForExternalMember.execute("ext-1")).willReturn(createdUser)
+            given(createUserForExternalMember.execute("ext-1")).willReturn(CREATED_USER_ID)
 
             // when
             val result = testee.execute(details)
 
             // then
-            assertThat(result).isSameAs(createdUser)
+            assertThat(result).isEqualTo(CREATED_USER_ID)
         }
 
         @Test
@@ -109,7 +107,7 @@ class CheckForInitialRunExternalTest {
             given(organizationRepository.getByType(OrganizationType.OWNER)).willReturn(organization().owner().build())
             given(ledenApi.getLid("ext-1")).willReturn(lid().id("ext-1").functies(functie().functie(VGA_FUNCTION).build()).build())
             given(roleRepository.count()).willReturn(1L)
-            given(createUserForExternalMember.execute("ext-1")).willReturn(user().build())
+            given(createUserForExternalMember.execute("ext-1")).willReturn(CREATED_USER_ID)
             testee.execute(details)
 
             // when
@@ -236,5 +234,9 @@ class CheckForInitialRunExternalTest {
             then(roleRepository).should().save(argThatValue<Role> {
                 it.adminRole && it.externalId == VGA_FUNCTION && it.backupExternalId == AVGA_FUNCTION })
         }
+    }
+
+    companion object {
+        private const val CREATED_USER_ID = 7
     }
 }

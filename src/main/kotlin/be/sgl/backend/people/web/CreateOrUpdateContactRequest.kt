@@ -1,7 +1,7 @@
 package be.sgl.backend.people.web
 
 import be.sgl.backend.people.domain.Contact
-import be.sgl.backend.people.domain.ContactRole
+import be.sgl.backend.people.ContactRole
 import be.sgl.backend.shared.util.Nis
 import be.sgl.backend.shared.util.PhoneNumber
 import jakarta.validation.constraints.Email

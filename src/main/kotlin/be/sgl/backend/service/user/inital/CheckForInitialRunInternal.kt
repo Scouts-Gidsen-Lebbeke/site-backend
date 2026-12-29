@@ -5,7 +5,7 @@ import be.sgl.backend.shared.config.CustomUserDetails
 import be.sgl.backend.organization.domain.Role
 import be.sgl.backend.organization.domain.Role.Companion.adminRole
 import be.sgl.backend.shared.security.RoleLevel
-import be.sgl.backend.people.application.CheckForInitialRun
+import be.sgl.backend.people.CheckForInitialRun
 import be.sgl.backend.people.domain.User
 import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.people.domain.UserRepository
@@ -33,7 +33,7 @@ class CheckForInitialRunInternal(
     }
 
     @Transactional
-    override fun execute(userDetails: CustomUserDetails): User? {
+    override fun execute(userDetails: CustomUserDetails): Int? {
         if (!isInitialRun) return null
         val adminRole = createAdminRoleIfNeeded()
         var user = User().apply {
@@ -51,7 +51,7 @@ class CheckForInitialRunInternal(
             entityManager.refresh(user)
         }
         isInitialRun = false
-        return user
+        return user.id
     }
 
     /**

@@ -5,7 +5,7 @@ import be.sgl.backend.shared.address.AddressTestMother.address
 import be.sgl.backend.shared.security.RoleLevel
 import be.sgl.backend.shared.security.UserLevelProvider
 import be.sgl.backend.people.domain.Contact
-import be.sgl.backend.people.domain.ContactRole
+import be.sgl.backend.people.ContactRole
 import be.sgl.backend.people.domain.ContactTestMother.contact
 import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.shared.exception.AddressNotFoundException

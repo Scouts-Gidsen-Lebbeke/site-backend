@@ -2,7 +2,7 @@ package be.sgl.backend.people.web
 
 import be.sgl.backend.shared.address.AddressDTO
 import be.sgl.backend.people.domain.Contact
-import be.sgl.backend.people.domain.ContactRole
+import be.sgl.backend.people.ContactRole
 import be.sgl.backend.shared.util.Nis
 import be.sgl.backend.shared.util.PhoneNumber
 import io.swagger.v3.oas.annotations.media.Schema

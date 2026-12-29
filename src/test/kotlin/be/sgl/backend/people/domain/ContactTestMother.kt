@@ -1,6 +1,7 @@
 package be.sgl.backend.people.domain
 
 import be.sgl.backend.shared.address.Address
+import be.sgl.backend.people.ContactRole
 
 object ContactTestMother {
 

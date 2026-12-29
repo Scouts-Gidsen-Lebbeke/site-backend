@@ -10,6 +10,8 @@ import be.sgl.backend.organization.domain.RoleRepository
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.argThatValue
+import be.sgl.backend.shared.util.argumentCaptor
+import be.sgl.backend.shared.util.captureValue
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import jakarta.persistence.EntityManager
@@ -58,14 +60,17 @@ class CheckForInitialRunInternalTest {
         val details = userDetails().username("jdoe").firstName("John").lastName("Doe").email("john@doe.com").build()
         given(userRepository.count()).willReturn(0L)
         given(roleRepository.count()).willReturn(1L)
-        given(userRepository.save(anyValue<User>())).willAnswer { it.arguments[0] }
+        given(userRepository.save(anyValue<User>())).willAnswer { (it.arguments[0] as User).apply { id = USER_ID } }
+        val captor = argumentCaptor<User>()
         testee.checkInitialRun()
 
         // when
         val result = testee.execute(details)
 
         // then
-        assertThat(result).extracting("username", "firstName", "name", "email")
+        assertThat(result).isEqualTo(USER_ID)
+        then(userRepository).should().save(captureValue(captor))
+        assertThat(captor.value).extracting("username", "firstName", "name", "email")
             .containsExactly("jdoe", "John", "Doe", "john@doe.com")
     }
 
@@ -108,13 +113,13 @@ class CheckForInitialRunInternalTest {
         testee.checkInitialRun()
 
         // when
-        val result = testee.execute(userDetails().build())
+        testee.execute(userDetails().build())
 
         // then
         val order = inOrder(accessApi, entityManager)
         order.verify(accessApi).assign(USER_ID, ADMIN_ROLE_ID)
         order.verify(entityManager).flush()
-        order.verify(entityManager).refresh(result)
+        order.verify(entityManager).refresh(argThatValue<User> { it.id == USER_ID })
     }
 
     @Test

@@ -1,5 +1,6 @@
 package be.sgl.backend.people.application
 
+import be.sgl.backend.people.CheckForInitialRun
 import be.sgl.backend.shared.config.CustomUserDetailsTestMother.userDetails
 import be.sgl.backend.people.domain.SiblingRelationTestMother.siblingRelation
 import be.sgl.backend.people.domain.UserTestMother.user
@@ -25,6 +26,7 @@ import org.mockito.Mockito.never
 import org.mockito.junit.jupiter.MockitoExtension
 import org.springframework.web.multipart.MultipartFile
 import java.nio.file.Path
+import java.util.Optional
 
 @ExtendWith(MockitoExtension::class)
 class UserServiceTest {
@@ -85,10 +87,11 @@ class UserServiceTest {
         fun `should return the user created by the initial run when no user is found`() {
             // given
             val details = userDetails().username("jdoe").build()
-            val initialUser = user().username("jdoe").build()
+            val initialUser = user().id(5).username("jdoe").build()
             given(userRepository.findByUsername("jdoe")).willReturn(null)
             given(userRepository.findByNameAndFirstNameAndEmail(details.lastName, details.firstName, details.email)).willReturn(null)
-            given(checkForInitialRun.execute(details)).willReturn(initialUser)
+            given(checkForInitialRun.execute(details)).willReturn(initialUser.id)
+            given(userRepository.findById(initialUser.id!!)).willReturn(Optional.of(initialUser))
 
             // when
             val result = testee.getUserWithDetails(details)
@@ -96,6 +99,19 @@ class UserServiceTest {
             // then
             assertThat(result.username).isEqualTo("jdoe")
             then(userRepository).should(never()).updateUsername(anyInt(), anyString())
+        }
+
+        @Test
+        fun `should throw when the user created by the initial run cannot be loaded`() {
+            // given
+            val details = userDetails().username("jdoe").build()
+            given(userRepository.findByUsername("jdoe")).willReturn(null)
+            given(userRepository.findByNameAndFirstNameAndEmail(details.lastName, details.firstName, details.email)).willReturn(null)
+            given(checkForInitialRun.execute(details)).willReturn(5)
+            given(userRepository.findById(5)).willReturn(Optional.empty())
+
+            // when / then
+            assertThatThrownBy { testee.getUserWithDetails(details) }.isInstanceOf(UserNotFoundException::class.java)
         }
 
         @Test

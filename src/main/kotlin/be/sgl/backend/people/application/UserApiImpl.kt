@@ -1,16 +1,22 @@
 package be.sgl.backend.people.application
 
+import be.sgl.backend.people.ExternalUserData
+import be.sgl.backend.people.ExternalUserUpdate
 import be.sgl.backend.people.MedicalStatus
 import be.sgl.backend.people.NewUserRegistration
+import be.sgl.backend.people.RegistrationAcceptor
 import be.sgl.backend.people.StaffMember
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserDTO
+import be.sgl.backend.people.UserProfile
 import be.sgl.backend.people.UserSummary
 import be.sgl.backend.people.domain.MedicalRecordRepository
 import be.sgl.backend.people.domain.SiblingRepository
 import be.sgl.backend.people.domain.StaffData
 import be.sgl.backend.people.domain.User
 import be.sgl.backend.people.domain.UserRepository
+import be.sgl.backend.shared.config.CustomUserDetails
+import be.sgl.backend.shared.exception.UserNotFoundException
 import be.sgl.backend.shared.security.RoleLevel
 import be.sgl.backend.shared.security.UserLevelProvider
 import org.springframework.context.annotation.Lazy
@@ -25,7 +31,9 @@ class UserApiImpl(
     private val userRepository: UserRepository,
     private val siblingRepository: SiblingRepository,
     private val medicalRecordRepository: MedicalRecordRepository,
-    private val userDataProvider: UserDataProvider,
+    private val registrationAcceptor: RegistrationAcceptor,
+    private val applyExternalUserData: ApplyExternalUserData,
+    private val createUserFromExternalData: CreateUserFromExternalData,
     @Lazy private val userLevelProvider: UserLevelProvider
 ) : UserApi {
 
@@ -59,6 +67,31 @@ class UserApiImpl(
         return userRepository.findByNameAndFirstNameAndBirthdate(name, firstName, birthdate)?.let(::toSummary)
     }
 
+    @Transactional(readOnly = true)
+    override fun findProfile(userId: Int): UserProfile? {
+        return userRepository.findByIdOrNull(userId)?.let(::toProfile)
+    }
+
+    @Transactional(readOnly = true)
+    override fun findProfileByUsername(username: String): UserProfile? {
+        return userRepository.findByUsername(username)?.let(::toProfile)
+    }
+
+    @Transactional(readOnly = true)
+    override fun findProfiles(userIds: Collection<Int>): Map<Int, UserProfile> {
+        return userRepository.findAllById(userIds).map(::toProfile).associateBy(UserProfile::id)
+    }
+
+    @Transactional(readOnly = true)
+    override fun findAllProfiles(): List<UserProfile> {
+        return userRepository.findAll().map(::toProfile)
+    }
+
+    @Transactional(readOnly = true)
+    override fun findIdByNameFirstNameAndEmail(name: String, firstName: String, email: String): Int? {
+        return userRepository.findByNameAndFirstNameAndEmail(name, firstName, email)?.id
+    }
+
     @Transactional
     override fun register(registration: NewUserRegistration): Int {
         val user = User()
@@ -71,6 +104,41 @@ class UserApiImpl(
         user.hasReduction = registration.hasReduction
         user.addresses.add(registration.address.toEntity())
         return userRepository.save(user).id!!
+    }
+
+    @Transactional
+    override fun createFromExternal(data: ExternalUserData): Int {
+        return createUserFromExternalData.execute(data)
+    }
+
+    @Transactional
+    override fun createFromLogin(userDetails: CustomUserDetails): Int {
+        val user = User()
+        user.name = userDetails.lastName
+        user.firstName = userDetails.firstName
+        user.email = userDetails.email
+        user.username = userDetails.username
+        user.birthdate = LocalDate.now()
+        return userRepository.save(user).id!!
+    }
+
+    @Transactional
+    override fun applyExternalData(userId: Int, update: ExternalUserUpdate) {
+        applyExternalUserData.execute(userId, update)
+    }
+
+    @Transactional
+    override fun linkExternalId(userId: Int, externalId: String) {
+        val user = getUser(userId)
+        user.externalId = externalId
+        userRepository.save(user)
+    }
+
+    @Transactional
+    override fun setMemberId(userId: Int, memberId: String) {
+        val user = getUser(userId)
+        user.memberId = memberId
+        userRepository.save(user)
     }
 
     @Transactional(readOnly = true)
@@ -88,7 +156,7 @@ class UserApiImpl(
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     override fun acceptRegistration(userId: Int) {
-        userDataProvider.acceptRegistration(userRepository.getReferenceById(userId))
+        registrationAcceptor.accept(findProfile(userId)!!)
     }
 
     @Transactional
@@ -96,6 +164,18 @@ class UserApiImpl(
         val user = userRepository.getReferenceById(userId)
         check(user.username == null) { "User $userId has a username and cannot be deleted" }
         userRepository.delete(user)
+    }
+
+    private fun getUser(userId: Int): User {
+        return userRepository.findByIdOrNull(userId) ?: throw UserNotFoundException(userId.toString())
+    }
+
+    private fun toProfile(user: User): UserProfile {
+        return UserProfile(
+            user.id!!, user.username, user.externalId, user.memberId, user.name, user.firstName, user.email,
+            user.birthdate, user.sex, user.mobile, user.accountNo, user.nis, user.hasHandicap, user.hasReduction,
+            user.addresses.map { it.toExternalAddress() }
+        )
     }
 
     private fun toSummary(user: User): UserSummary {

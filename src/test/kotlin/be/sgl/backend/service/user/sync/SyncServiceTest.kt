@@ -6,6 +6,8 @@ import be.sgl.backend.dto.user.ExternalMember
 import be.sgl.backend.dto.user.ExternalMemberTestMother.externalMember
 import be.sgl.backend.membership.MembershipApi
 import be.sgl.backend.membership.MembershipSummary
+import be.sgl.backend.people.UserApi
+import be.sgl.backend.people.UserProfileTestMother.userProfile
 import be.sgl.backend.people.domain.User
 import be.sgl.backend.people.domain.UserTestMother.user
 import be.sgl.backend.shared.exception.UserNotFoundException
@@ -55,6 +57,8 @@ class SyncServiceTest {
     @Mock
     lateinit var userRepository: UserRepository
     @Mock
+    lateinit var userApi: UserApi
+    @Mock
     lateinit var alertLogger: AlertLogger
     @Mock
     lateinit var sseEmitter: SseEmitter
@@ -85,20 +89,20 @@ class SyncServiceTest {
         @Test
         fun `should fetch the external data of the user`() {
             // given
-            val user = user().username("jdoe").build()
-            given(userRepository.findByUsername("jdoe")).willReturn(user)
+            val profile = userProfile().username("jdoe").build()
+            given(userApi.findProfileByUsername("jdoe")).willReturn(profile)
 
             // when
             testee.syncUser("jdoe")
 
             // then
-            then(fetchExternalData).should().execute(user)
+            then(fetchExternalData).should().execute(profile)
         }
 
         @Test
         fun `should throw when the user does not exist`() {
             // given
-            given(userRepository.findByUsername("jdoe")).willReturn(null)
+            given(userApi.findProfileByUsername("jdoe")).willReturn(null)
 
             // when / then
             assertThatThrownBy { testee.syncUser("jdoe") }
@@ -110,10 +114,10 @@ class SyncServiceTest {
     @Test
     fun `should update known users and create users for unknown external members when syncing users`() {
         // given
-        val linked = user().id(1).externalId("e1").build()
-        val unlinked = user().id(2).build()
+        val linked = userProfile().id(1).externalId("e1").build()
+        val unlinked = userProfile().id(2).build()
         givenExternalMembers(externalMember().externalId("e1").build(), externalMember().externalId("e2").build())
-        given(userRepository.findAll()).willReturn(listOf(linked, unlinked))
+        given(userApi.findAllProfiles()).willReturn(listOf(linked, unlinked))
 
         // when
         testee.syncUsers(sseEmitter)

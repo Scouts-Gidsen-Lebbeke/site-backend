@@ -8,11 +8,12 @@ import be.sgl.backend.people.domain.User
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.security.RoleLevel
 import be.sgl.backend.shared.security.UserLevelProvider
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 import be.sgl.backend.shared.image.ImageService.ImageDirectory.PROFILE_PICTURE
 import be.sgl.backend.shared.exception.UserNotFoundException
-import be.sgl.backend.people.application.CheckForInitialRun
+import be.sgl.backend.people.CheckForInitialRun
 import java.nio.file.Path
 
 @Service
@@ -32,7 +33,7 @@ class UserService(
         val user = userRepository.findByUsername(userDetails.username)
             ?: userRepository.findByNameAndFirstNameAndEmail(userDetails.lastName, userDetails.firstName, userDetails.email)
                 ?.takeIf { it.username == null }
-            ?: checkForInitialRun.execute(userDetails)
+            ?: checkForInitialRun.execute(userDetails)?.let(userRepository::findByIdOrNull)
             ?: throw UserNotFoundException(userDetails.username)
         if (user.username == null) {
             userRepository.updateUsername(user.id!!, userDetails.username)

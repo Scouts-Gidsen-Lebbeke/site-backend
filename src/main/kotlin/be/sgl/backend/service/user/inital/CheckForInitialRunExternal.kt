@@ -7,8 +7,7 @@ import be.sgl.backend.organization.domain.ContactMethodType
 import be.sgl.backend.organization.domain.Organization
 import be.sgl.backend.organization.domain.OrganizationType
 import be.sgl.backend.organization.domain.Role.Companion.adminRole
-import be.sgl.backend.people.application.CheckForInitialRun
-import be.sgl.backend.people.domain.User
+import be.sgl.backend.people.CheckForInitialRun
 import be.sgl.backend.groepsadmin.client.api.GroepenApi
 import be.sgl.backend.groepsadmin.client.api.LedenApi
 import be.sgl.backend.groepsadmin.client.model.Groep
@@ -40,15 +39,15 @@ class CheckForInitialRunExternal(
         isInitialRun = userRepository.count() == 0L
     }
 
-    override fun execute(userDetails: CustomUserDetails): User? {
+    override fun execute(userDetails: CustomUserDetails): Int? {
         if (!isInitialRun) return null
         createOrganizationIfNeeded()
         val externalUser = ledenApi.getLid(userDetails.externalId)
         if (externalUser != null && externalUser.functies.any { it.groep == externalOrganizationId && it.functie == VGA_FUNCTION }) {
             createAdminRoleIfNeeded(true)
-            val user = createUserForExternalMember.execute(externalUser.id)
+            val userId = createUserForExternalMember.execute(externalUser.id)
             isInitialRun = false
-            return user
+            return userId
         }
         return null
     }

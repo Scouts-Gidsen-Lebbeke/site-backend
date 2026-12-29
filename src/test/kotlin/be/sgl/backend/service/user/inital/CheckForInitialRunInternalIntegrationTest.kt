@@ -42,6 +42,7 @@ class CheckForInitialRunInternalIntegrationTest {
         val result = testee.execute(userDetails().username("first").build())
 
         // then
-        assertThat(userLevelProvider.levelOf(result!!.username!!)).isEqualTo(RoleLevel.ADMIN)
+        assertThat(userRepository.findByUsername("first")?.id).isEqualTo(result)
+        assertThat(userLevelProvider.levelOf("first")).isEqualTo(RoleLevel.ADMIN)
     }
 }

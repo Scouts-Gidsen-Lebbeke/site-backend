@@ -8,7 +8,8 @@ import be.sgl.backend.groepsadmin.client.api.LedenApi
 import be.sgl.backend.groepsadmin.client.api.LidaanvragenApi
 import be.sgl.backend.groepsadmin.client.model.FunctieInstantie
 import be.sgl.backend.people.domain.UserRepository
-import be.sgl.backend.service.user.ExternalUserDataProvider.Companion.toDto
+import be.sgl.backend.groepsadmin.application.GroepsadminRegistrationAcceptor.Companion.toLid
+import be.sgl.backend.people.UserApi
 import mu.KotlinLogging
 import org.springframework.beans.factory.annotation.Value
 import java.time.OffsetDateTime
@@ -18,6 +19,7 @@ class AcceptExternalMembershipRequest(
     @Value("\${organization.external.id}")
     private val externalOrganizationId: String,
     private val userRepository: UserRepository,
+    private val userApi: UserApi,
     private val lidaanvragenApi: LidaanvragenApi,
     private val ledenApi: LedenApi,
     private val createExternalFunctions: CreateExternalFunctions,
@@ -45,7 +47,7 @@ class AcceptExternalMembershipRequest(
 
     private fun createExternalMemberForUser(user: User, newRole: RoleSummary): String {
         logger.info { "Translating internal user #${user.id} into an external user..." }
-        var newLid = user.toDto(emptyList())
+        var newLid = userApi.findProfile(user.id!!)!!.toLid()
         newLid.functies = listOf(
             FunctieInstantie().apply {
                 groep = externalOrganizationId

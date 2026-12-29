@@ -1,6 +1,6 @@
 package be.sgl.backend.people.web
 
-import be.sgl.backend.people.domain.ContactRole
+import be.sgl.backend.people.ContactRole
 
 object CreateOrUpdateContactRequestTestMother {
 

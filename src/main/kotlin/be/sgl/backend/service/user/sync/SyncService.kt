@@ -5,6 +5,7 @@ import be.sgl.backend.shared.alert.AlertLogger
 import be.sgl.backend.dto.user.ExternalMember
 import be.sgl.backend.membership.MembershipApi
 import be.sgl.backend.membership.MembershipSummary
+import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.domain.User
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.exception.UserNotFoundException
@@ -27,23 +28,24 @@ class SyncService(
     private val removeAllExternalFunctions: RemoveAllExternalFunctions,
     private val checkOutOfSyncExternalFunctions: CheckOutOfSyncExternalFunctions,
     private val userRepository: UserRepository,
+    private val userApi: UserApi,
     private val alertLogger: AlertLogger
 ) {
 
     private val logger = KotlinLogging.logger {}
 
     fun syncUser(username: String) {
-        val user = userRepository.findByUsername(username) ?: throw UserNotFoundException(username)
-        fetchExternalData.execute(user)
+        val profile = userApi.findProfileByUsername(username) ?: throw UserNotFoundException(username)
+        fetchExternalData.execute(profile)
     }
 
     fun syncUsers(sseEmitter: SseEmitter) {
         logger.info { "Syncing users..." }
         val externalMembers = fetchExternalMembersById.execute()
-        userRepository.findAll().forEach { user ->
-            sseEmitter.send(i18n("sync.users.update.user", user.id))
-            fetchExternalData.execute(user)
-            user.externalId?.let(externalMembers::remove)
+        userApi.findAllProfiles().forEach { profile ->
+            sseEmitter.send(i18n("sync.users.update.user", profile.id))
+            fetchExternalData.execute(profile)
+            profile.externalId?.let(externalMembers::remove)
         }
         externalMembers.forEach { (externalId, _) ->
             sseEmitter.send(i18n("sync.users.create.user", externalId))

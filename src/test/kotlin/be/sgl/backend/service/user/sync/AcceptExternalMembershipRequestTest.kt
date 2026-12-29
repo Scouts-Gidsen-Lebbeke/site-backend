@@ -11,6 +11,8 @@ import be.sgl.backend.groepsadmin.client.api.LidaanvragenApi
 import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.EXTERNAL_ORGANIZATION_ID
 import be.sgl.backend.groepsadmin.client.model.GroepsadminTestMother.lid
 import be.sgl.backend.groepsadmin.client.model.Lid
+import be.sgl.backend.people.UserApi
+import be.sgl.backend.people.UserProfileTestMother.userProfile
 import be.sgl.backend.people.domain.UserRepository
 import be.sgl.backend.shared.util.anyValue
 import be.sgl.backend.shared.util.argumentCaptor
@@ -32,6 +34,8 @@ class AcceptExternalMembershipRequestTest {
     @Mock
     lateinit var userRepository: UserRepository
     @Mock
+    lateinit var userApi: UserApi
+    @Mock
     lateinit var lidaanvragenApi: LidaanvragenApi
     @Mock
     lateinit var ledenApi: LedenApi
@@ -46,7 +50,7 @@ class AcceptExternalMembershipRequestTest {
 
     @BeforeEach
     fun setUp() {
-        testee = AcceptExternalMembershipRequest(EXTERNAL_ORGANIZATION_ID, userRepository, lidaanvragenApi, ledenApi, createExternalFunctions, roleApi, accessApi)
+        testee = AcceptExternalMembershipRequest(EXTERNAL_ORGANIZATION_ID, userRepository, userApi, lidaanvragenApi, ledenApi, createExternalFunctions, roleApi, accessApi)
     }
 
     private val userId = 1
@@ -76,7 +80,8 @@ class AcceptExternalMembershipRequestTest {
     @Test
     fun `should create the external member with the member function and accept the request`() {
         // given
-        val user = user().firstName("John").build()
+        val user = user().id(userId).build()
+        given(userApi.findProfile(userId)).willReturn(userProfile().id(userId).firstName("John").build())
         givenRoles(memberRoleSummary(branchId).externalId("member").build())
         val captor = argumentCaptor<Lid>()
         given(ledenApi.postLid(eqValue(false), captureValue(captor), isNull())).willReturn(lid().id("new-ext").build())
@@ -97,7 +102,8 @@ class AcceptExternalMembershipRequestTest {
     @Test
     fun `should add the backup function afterwards when the role has one`() {
         // given
-        val user = user().build()
+        val user = user().id(userId).build()
+        given(userApi.findProfile(userId)).willReturn(userProfile().id(userId).build())
         givenRoles(memberRoleSummary(branchId).externalId("member").backupExternalId("backup").build())
         given(ledenApi.postLid(eqValue(false), anyValue(), isNull())).willReturn(lid().id("new-ext").build())
 

@@ -3,7 +3,14 @@ package be.sgl.backend.people.application
 import java.time.LocalDateTime
 import be.sgl.backend.people.domain.MedicalRecordTestMother.medicalRecord
 import be.sgl.backend.people.domain.MedicalRecordRepository
+import be.sgl.backend.people.ExternalAddress
+import be.sgl.backend.people.ExternalUserDataTestMother.externalUserData
+import be.sgl.backend.people.ExternalUserUpdateTestMother.externalUserUpdate
 import be.sgl.backend.people.MedicalStatus
+import be.sgl.backend.people.RegistrationAcceptor
+import be.sgl.backend.people.UserProfile
+import be.sgl.backend.shared.config.CustomUserDetailsTestMother.userDetails
+import be.sgl.backend.shared.exception.UserNotFoundException
 import be.sgl.backend.people.NewUserRegistration
 import be.sgl.backend.people.StaffMember
 import be.sgl.backend.people.UserDTO
@@ -19,6 +26,7 @@ import be.sgl.backend.shared.address.AddressTestMother.address
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.mockito.BDDMockito.never
 import be.sgl.backend.shared.util.anyValue
+import be.sgl.backend.shared.util.argThatValue
 import be.sgl.backend.shared.util.argumentCaptor
 import be.sgl.backend.shared.util.captureValue
 import java.time.LocalDate
@@ -45,7 +53,11 @@ class UserApiImplTest {
     @Mock
     lateinit var medicalRecordRepository: MedicalRecordRepository
     @Mock
-    lateinit var userDataProvider: UserDataProvider
+    lateinit var registrationAcceptor: RegistrationAcceptor
+    @Mock
+    lateinit var applyExternalUserData: ApplyExternalUserData
+    @Mock
+    lateinit var createUserFromExternalData: CreateUserFromExternalData
     @Mock
     lateinit var userLevelProvider: UserLevelProvider
     @InjectMocks
@@ -271,16 +283,199 @@ class UserApiImplTest {
     }
 
     @Test
-    fun `should delegate registration acceptance to user data provider`() {
+    fun `should pass the user profile to the registration acceptor when accepting a registration`() {
         // given
-        val user = user().id(1).build()
-        given(userRepository.getReferenceById(1)).willReturn(user)
+        val user = user().id(1).name("Doe").build()
+        given(userRepository.findById(1)).willReturn(Optional.of(user))
 
         // when
         testee.acceptRegistration(1)
 
         // then
-        then(userDataProvider).should().acceptRegistration(user)
+        then(registrationAcceptor).should().accept(argThatValue<UserProfile> { it.id == 1 && it.name == "Doe" })
+    }
+
+    @Test
+    fun `should map every profile field and address when finding a profile`() {
+        // given
+        val home = address().externalId("a-1").subPremise("b").description("home").postalAddress().build()
+        val user = user().id(3).username(USERNAME).externalId("ext-1").memberId("123").name("Doe").firstName("John")
+            .email("j@d.be").birthdate(LocalDate.of(2015, 6, 1)).sex(Sex.MALE).mobile("0470").accountNo("BE00")
+            .nis("15060112383").hasHandicap().hasReduction().addresses(home).build()
+        given(userRepository.findById(3)).willReturn(Optional.of(user))
+
+        // when
+        val result = testee.findProfile(3)
+
+        // then
+        assertThat(result).isEqualTo(UserProfile(
+            3, USERNAME, "ext-1", "123", "Doe", "John", "j@d.be", LocalDate.of(2015, 6, 1), Sex.MALE, "0470", "BE00",
+            "15060112383", true, true,
+            listOf(ExternalAddress("a-1", home.street, home.number, "b", home.zipcode, home.town, home.country, true, "home"))
+        ))
+    }
+
+    @Test
+    fun `should return null profile when user is unknown`() {
+        // given
+        given(userRepository.findById(99)).willReturn(Optional.empty())
+
+        // when
+        val result = testee.findProfile(99)
+
+        // then
+        assertThat(result).isNull()
+    }
+
+    @Test
+    fun `should find profile by username when username exists`() {
+        // given
+        given(userRepository.findByUsername(USERNAME)).willReturn(user().id(3).username(USERNAME).build())
+
+        // when
+        val result = testee.findProfileByUsername(USERNAME)
+
+        // then
+        assertThat(result!!.id).isEqualTo(3)
+    }
+
+    @Test
+    fun `should return null profile when username is unknown`() {
+        // given
+        given(userRepository.findByUsername(USERNAME)).willReturn(null)
+
+        // when
+        val result = testee.findProfileByUsername(USERNAME)
+
+        // then
+        assertThat(result).isNull()
+    }
+
+    @Test
+    fun `should key profiles by id when finding several`() {
+        // given
+        given(userRepository.findAllById(listOf(1, 2))).willReturn(listOf(user().id(1).build(), user().id(2).build()))
+
+        // when
+        val result = testee.findProfiles(listOf(1, 2))
+
+        // then
+        assertThat(result).containsOnlyKeys(1, 2)
+    }
+
+    @Test
+    fun `should map every user when finding all profiles`() {
+        // given
+        given(userRepository.findAll()).willReturn(listOf(user().id(1).build(), user().id(2).build()))
+
+        // when
+        val result = testee.findAllProfiles()
+
+        // then
+        assertThat(result).extracting("id").containsExactly(1, 2)
+    }
+
+    @Test
+    fun `should return id when name, first name and email match`() {
+        // given
+        given(userRepository.findByNameAndFirstNameAndEmail("Doe", "John", "j@d.be")).willReturn(user().id(3).build())
+
+        // when
+        val result = testee.findIdByNameFirstNameAndEmail("Doe", "John", "j@d.be")
+
+        // then
+        assertThat(result).isEqualTo(3)
+    }
+
+    @Test
+    fun `should return null id when name, first name and email match nobody`() {
+        // given
+        given(userRepository.findByNameAndFirstNameAndEmail("Doe", "John", "j@d.be")).willReturn(null)
+
+        // when
+        val result = testee.findIdByNameFirstNameAndEmail("Doe", "John", "j@d.be")
+
+        // then
+        assertThat(result).isNull()
+    }
+
+    @Test
+    fun `should return the created id when created from external data`() {
+        // given
+        val data = externalUserData().build()
+        given(createUserFromExternalData.execute(data)).willReturn(11)
+
+        // when
+        val result = testee.createFromExternal(data)
+
+        // then
+        assertThat(result).isEqualTo(11)
+    }
+
+    @Test
+    fun `should save user with login names and today as birthdate when created from login`() {
+        // given
+        val details = userDetails().username("jdoe").firstName("John").lastName("Doe").email("john@doe.com").build()
+        given(userRepository.save(anyValue())).willAnswer { (it.arguments[0] as User).also { user -> user.id = 11 } }
+
+        // when
+        val result = testee.createFromLogin(details)
+
+        // then
+        assertThat(result).isEqualTo(11)
+        val captor = argumentCaptor<User>()
+        then(userRepository).should().save(captureValue(captor))
+        assertThat(captor.value).extracting("name", "firstName", "email", "username", "birthdate")
+            .containsExactly("Doe", "John", "john@doe.com", "jdoe", LocalDate.now())
+    }
+
+    @Test
+    fun `should delegate to apply external user data when applying external data`() {
+        // given
+        val update = externalUserUpdate().mobile("0470").build()
+
+        // when
+        testee.applyExternalData(3, update)
+
+        // then
+        then(applyExternalUserData).should().execute(3, update)
+    }
+
+    @Test
+    fun `should save the external id when linking an external id`() {
+        // given
+        val user = user().id(3).build()
+        given(userRepository.findById(3)).willReturn(Optional.of(user))
+
+        // when
+        testee.linkExternalId(3, "ext-1")
+
+        // then
+        assertThat(user.externalId).isEqualTo("ext-1")
+        then(userRepository).should().save(user)
+    }
+
+    @Test
+    fun `should fail when linking an external id to an unknown user`() {
+        // given
+        given(userRepository.findById(3)).willReturn(Optional.empty())
+
+        // when / then
+        assertThatThrownBy { testee.linkExternalId(3, "ext-1") }.isInstanceOf(UserNotFoundException::class.java)
+    }
+
+    @Test
+    fun `should save the member id when setting a member id`() {
+        // given
+        val user = user().id(3).memberId("old").build()
+        given(userRepository.findById(3)).willReturn(Optional.of(user))
+
+        // when
+        testee.setMemberId(3, "new")
+
+        // then
+        assertThat(user.memberId).isEqualTo("new")
+        then(userRepository).should().save(user)
     }
 
     @Test
