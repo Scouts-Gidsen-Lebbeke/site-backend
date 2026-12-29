@@ -1,0 +1,8 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`be.sgl.backend.calendar`
+|Bean references
+|* `b.s.b.o.BranchApi` (in Organization)
+* `b.s.b.s.image.ImageService` (in Shared)
+|===

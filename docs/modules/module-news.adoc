@@ -1,0 +1,7 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`be.sgl.backend.news`
+|Bean references
+|* `b.s.b.s.image.ImageService` (in Shared)
+|===

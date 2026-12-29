@@ -1,0 +1,7 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`be.sgl.backend.setting`
+|Spring components
+|* `b.s.b.s.SettingApi` (via `b.s.b.s.application.SettingService`)
+|===

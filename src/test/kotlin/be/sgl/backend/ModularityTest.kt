@@ -1,38 +1,52 @@
 package be.sgl.backend
 
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatCode
 import org.junit.jupiter.api.Test
+import org.springframework.modulith.ApplicationModule
 import org.springframework.modulith.core.ApplicationModules
+import org.springframework.modulith.docs.Documenter
 
 class ModularityTest {
 
     private val modules = ApplicationModules.of(SiteBackendApplication::class.java)
 
     @Test
-    fun `should know every strict module when listing application modules`() {
+    fun `should report no violations when verifying all modules`() {
+        // given
+
+        // when / then
+        assertThatCode { modules.verify() }.doesNotThrowAnyException()
+    }
+
+    @Test
+    fun `should have a module declaration when a package is an application module`() {
         // given
         val names = modules.map { it.identifier.toString() }
 
         // when
-        val unknown = STRICT_MODULES - names.toSet()
+        val undeclared = names.filterNot(::hasModuleDeclaration)
 
         // then
-        assertThat(unknown).isEmpty()
+        assertThat(names).isNotEmpty()
+        assertThat(undeclared).isEmpty()
     }
 
     @Test
-    fun `should report no violations when a strict module is the source`() {
+    fun `should write the module documentation when the modules are valid`() {
         // given
-        val messages = modules.detectViolations().messages
+        val testee = Documenter(modules, Documenter.Options.defaults().withOutputFolder(DOCUMENTATION_FOLDER))
 
-        // when
-        val offending = messages.filter { message -> ViolationFilter.isOffending(message, STRICT_MODULES) }
+        // when / then
+        assertThatCode { testee.writeDocumentation() }.doesNotThrowAnyException()
+    }
 
-        // then
-        assertThat(offending).withFailMessage(offending.joinToString("\n\n")).isEmpty()
+    private fun hasModuleDeclaration(name: String): Boolean {
+        val declaration = "${javaClass.packageName}.$name.${name.replaceFirstChar(Char::uppercase)}Module"
+        return runCatching { Class.forName(declaration) }.getOrNull()?.isAnnotationPresent(ApplicationModule::class.java) ?: false
     }
 
     companion object {
-        val STRICT_MODULES = listOf("shared", "setting", "news", "organization", "access", "calendar", "shop", "people", "payment", "membership", "activity", "groepsadmin")
+        private const val DOCUMENTATION_FOLDER = "docs/modules"
     }
 }
