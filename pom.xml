@@ -39,6 +39,7 @@
         <kotlin.logging.version>3.0.5</kotlin.logging.version>
         <logstash.logback.version>8.1</logstash.logback.version>
         <mariadb-testcontainer.version>1.21.4</mariadb-testcontainer.version>
+        <json-schema-validator.version>3.0.9</json-schema-validator.version>
         <jaxb.maven.plugin.version>3.3.0</jaxb.maven.plugin.version>
         <openapi-generator.version>7.21.0</openapi-generator.version>
     </properties>
@@ -143,6 +144,17 @@
             <groupId>com.dashjoin</groupId>
             <artifactId>jsonata</artifactId>
             <version>${jsonata.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>${json-schema-validator.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>tools.jackson.dataformat</groupId>
+                    <artifactId>jackson-dataformat-yaml</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>
