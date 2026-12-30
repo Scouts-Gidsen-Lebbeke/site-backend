@@ -21,6 +21,8 @@ data class DeclarationForm(
         get() = activity1.start.year.toString()
     val id: String
         get() = "${user.name[0]}${user.firstName[0]}${user.birthdate.format(ID_DATE_FORMAT)}-$year-${index + 1}"
+    val reference: String
+        get() = "F86-$year-${user.id}-${index + 1}"
     val totalPrice: Double
         get() = activity1.price + (activity2?.price ?: 0.0) + (activity3?.price ?: 0.0) + (activity4?.price ?: 0.0)
 

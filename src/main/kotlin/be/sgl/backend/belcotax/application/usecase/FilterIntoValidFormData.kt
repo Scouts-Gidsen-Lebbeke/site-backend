@@ -17,6 +17,7 @@ class FilterIntoValidFormData(
 
     fun execute(user: UserSummary, registrations: List<ActivityRegistrationSummary>): List<DeclarationForm> {
         val forms = mutableListOf<DeclarationForm>()
+        if (registrations.isEmpty()) return forms
         if (user.nis == null) {
             logger.debug { "User has no nis configured, no forms can be made." }
             return forms
@@ -31,9 +32,10 @@ class FilterIntoValidFormData(
             logger.debug { "User has no linked parent with a configured nis, no forms can be made." }
             return forms
         }
-        val yearOfActivities = registrations.first().start.year
+        val orderedRegistrations = registrations.sortedWith(compareBy({ it.start }, { it.id }))
+        val yearOfActivities = orderedRegistrations.first().start.year
         val rate = getDispatchRateForYear(yearOfActivities)
-        for ((index, chunk) in registrations.chunked(4).withIndex()) {
+        for ((index, chunk) in orderedRegistrations.chunked(4).withIndex()) {
             val firstRegistration = chunk.first()
             val secondRegistration = chunk.getOrNull(1)
             val thirdRegistration = chunk.getOrNull(2)
@@ -46,10 +48,11 @@ class FilterIntoValidFormData(
     }
 
     private fun getDispatchRateForYear(year: Int): Double {
-        return settingApi.getOrDefault("DISPATCH_RATE_$year", DEFAULT_DISPATCH_RATE)
+        return settingApi.getOrDefault("DISPATCH_RATE_$year", DEFAULT_DISPATCH_RATES[year] ?: DEFAULT_DISPATCH_RATE)
     }
 
     companion object {
         private const val DEFAULT_DISPATCH_RATE = 14.4
+        private val DEFAULT_DISPATCH_RATES = mapOf(2026 to 17.3)
     }
 }

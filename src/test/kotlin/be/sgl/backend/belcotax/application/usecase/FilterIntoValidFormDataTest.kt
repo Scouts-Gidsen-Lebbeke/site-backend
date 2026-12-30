@@ -7,7 +7,6 @@ import be.sgl.backend.people.UserSummaryTestMother.userSummary
 import be.sgl.backend.setting.SettingApi
 import be.sgl.backend.shared.address.AddressTestMother.address
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -158,16 +157,47 @@ class FilterIntoValidFormDataTest {
         }
 
         @Test
-        @Disabled("Possible bug: registrations.first() throws NoSuchElementException for an empty list instead of returning no forms")
         fun `should return no forms when there are no registrations`() {
             // given
-            given(userApi.findContactsWithNis(user.id)).willReturn(listOf(parent))
 
             // when
             val forms = testee.execute(user, emptyList())
 
             // then
             assertThat(forms).isEmpty()
+            then(settingApi).shouldHaveNoInteractions()
+        }
+
+        @Test
+        fun `should order the activities by start when registrations are unordered`() {
+            // given
+            val registrations = registrations(3)
+            given(userApi.findContactsWithNis(user.id)).willReturn(listOf(parent))
+            given(settingApi.getOrDefault("DISPATCH_RATE_$year", defaultRate)).willReturn(defaultRate)
+
+            // when
+            val forms = testee.execute(user, registrations.reversed())
+
+            // then
+            assertThat(forms).singleElement().satisfies({ form ->
+                assertThat(listOf(form.activity1, form.activity2, form.activity3)).isEqualTo(registrations)
+            })
+        }
+
+        @Test
+        fun `should use the 2026 default rate when none is configured`() {
+            // given
+            val defaultRateOf2026 = 17.3
+            val start = LocalDateTime.of(2026, 7, 1, 10, 0)
+            val registration = activityRegistrationSummary().start(start).end(start.plusDays(2)).build()
+            given(userApi.findContactsWithNis(user.id)).willReturn(listOf(parent))
+            given(settingApi.getOrDefault("DISPATCH_RATE_2026", defaultRateOf2026)).willReturn(defaultRateOf2026)
+
+            // when
+            val forms = testee.execute(user, listOf(registration))
+
+            // then
+            assertThat(forms).singleElement().extracting { it.rate }.isEqualTo(defaultRateOf2026)
         }
     }
 }
