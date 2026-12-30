@@ -76,6 +76,12 @@ organization:
 belcotax:
   api:
     private-key: ${BELCOTAX_PRIVATE_KEY:}
+    client-id: ${BELCOTAX_CLIENT_ID:}
+    environment: ${BELCOTAX_ENVIRONMENT:}
+    auth-url:
+    api-url: ${BELCOTAX_API_URL:}
+    redirect-uri: ${BELCOTAX_REDIRECT_URI:${spring.application.public-base-url}/api/belcotax/oauth/callback}
+    return-url: ${BELCOTAX_RETURN_URL:${spring.application.base-url}/belcotax}
 
 error:
   handling:

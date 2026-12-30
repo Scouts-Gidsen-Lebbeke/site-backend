@@ -29,6 +29,10 @@ logging:
     root: INFO
     be.sgl.backend: TRACE
 
+belcotax:
+  api:
+    redirect-uri: http://localhost:8080/api/belcotax/oauth/callback
+
 organization:
   api-key:
     mollie: "invalid-key"
