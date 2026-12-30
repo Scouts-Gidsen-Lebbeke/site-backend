@@ -15,7 +15,7 @@ There is no `mvnw` script (only `.mvn/wrapper`), so use a system `mvn`.
 
 ## Configuration
 - Application YAML lives in `src/main/resources_filtered/` (Maven-filtered, so `@project.version@` is substituted). Profiles: `local`, `dev`, `prod`; tests use `test` (`src/test/resources/application-test.yml`).
-- Base config leaves secrets blank and expects env vars: `SPRING_DATASOURCE_*`, `SPRING_MAIL_*`, `SPRING_APPLICATION_BASE-URL`, `KEYCLOAK_RESOURCE`, `ORGANIZATION_EXTERNAL_ID`, `ORGANIZATION_API-KEY_MOLLIE`.
+- Base config leaves secrets blank and expects env vars: `SPRING_DATASOURCE_*`, `SPRING_MAIL_*`, `SPRING_APPLICATION_BASE-URL`, `KEYCLOAK_RESOURCE`, `ORGANIZATION_EXTERNAL_ID`, `ORGANIZATION_API-KEY_MOLLIE`, `BELCOTAX_PRIVATE_KEY` (base64 PKCS#8 RSA key; when set, its public key is served at `/api/belcotax/oauth/jwks`).
 - **Feature switching by property presence** (`shared/util/Conditionals.kt`): `@WhenNotBlank("prop")` registers a bean only when the property is set. Two modes are built on it:
   - `@ForExternalOrganization` (when `organization.external.id` is set): Groepsadmin (Scouts en Gidsen Vlaanderen) is the master of user data. The `groepsadmin` module plugs into three SPIs in other modules' root packages, and its sync use cases in `groepsadmin/application/usecase` are annotated `@ExternalUsecase`:
     - people `RegistrationAcceptor`: `GroepsadminRegistrationAcceptor` (external), `InternalRegistrationAcceptor` (internal)

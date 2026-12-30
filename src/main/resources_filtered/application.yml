@@ -73,6 +73,10 @@ organization:
     mollie: # Pass as an environment variable if Mollie payments should be enabled
     payconiq: # Pass as an environment variable if Payconiq payments should be enabled (ignored if Mollie is present)
 
+belcotax:
+  api:
+    private-key: ${BELCOTAX_PRIVATE_KEY:}
+
 error:
   handling:
     search-super-class-hierarchy: true
