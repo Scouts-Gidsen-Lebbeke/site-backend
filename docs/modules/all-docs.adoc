@@ -1,0 +1,55 @@
+== SiteBackendApplication
+plantuml::components.puml[,,format=svg]
+
+== Shared
+plantuml::module-shared.puml[,,format=svg]
+include::module-shared.adoc[]
+
+== News
+plantuml::module-news.puml[,,format=svg]
+include::module-news.adoc[]
+
+== Payment
+plantuml::module-payment.puml[,,format=svg]
+include::module-payment.adoc[]
+
+== People
+plantuml::module-people.puml[,,format=svg]
+include::module-people.adoc[]
+
+== Setting
+plantuml::module-setting.puml[,,format=svg]
+include::module-setting.adoc[]
+
+== Shop
+plantuml::module-shop.puml[,,format=svg]
+include::module-shop.adoc[]
+
+== Organization
+plantuml::module-organization.puml[,,format=svg]
+include::module-organization.adoc[]
+
+== Calendar
+plantuml::module-calendar.puml[,,format=svg]
+include::module-calendar.adoc[]
+
+== Membership
+plantuml::module-membership.puml[,,format=svg]
+include::module-membership.adoc[]
+
+== Access
+plantuml::module-access.puml[,,format=svg]
+include::module-access.adoc[]
+
+== Activity
+plantuml::module-activity.puml[,,format=svg]
+include::module-activity.adoc[]
+
+== Belcotax
+plantuml::module-belcotax.puml[,,format=svg]
+include::module-belcotax.adoc[]
+
+== Groepsadmin
+plantuml::module-groepsadmin.puml[,,format=svg]
+include::module-groepsadmin.adoc[]
+

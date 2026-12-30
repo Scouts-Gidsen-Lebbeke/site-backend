@@ -1,0 +1,51 @@
+@startuml
+title <size:24>Groepsadmin</size>
+
+set separator none
+top to bottom direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Component>
+
+System_Boundary("SiteBackendApplication_boundary", "SiteBackendApplication", $tags="") {
+  Container_Boundary("SiteBackendApplication.SiteBackendApplication_boundary", "SiteBackendApplication", $tags="") {
+    Component(SiteBackendApplication.SiteBackendApplication.Membership, "Membership", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.Access, "Access", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.Groepsadmin, "Groepsadmin", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.Shared, "Shared", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.People, "People", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.Organization, "Organization", $techn="Module", $descr="", $tags="", $link="")
+  }
+
+}
+
+Rel(SiteBackendApplication.SiteBackendApplication.People, SiteBackendApplication.SiteBackendApplication.Shared, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Organization, SiteBackendApplication.SiteBackendApplication.Shared, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Organization, SiteBackendApplication.SiteBackendApplication.People, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Membership, SiteBackendApplication.SiteBackendApplication.Organization, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Membership, SiteBackendApplication.SiteBackendApplication.People, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Membership, SiteBackendApplication.SiteBackendApplication.Shared, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.Membership, "listens to", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.Organization, "listens to", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.People, "listens to", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.Shared, "depends on", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.People, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.Organization, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.Membership, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Groepsadmin, SiteBackendApplication.SiteBackendApplication.People, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Groepsadmin, SiteBackendApplication.SiteBackendApplication.Organization, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Groepsadmin, SiteBackendApplication.SiteBackendApplication.Access, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Groepsadmin, SiteBackendApplication.SiteBackendApplication.Shared, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Groepsadmin, SiteBackendApplication.SiteBackendApplication.Membership, "uses", $techn="", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

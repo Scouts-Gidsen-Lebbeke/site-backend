@@ -1,0 +1,14 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`be.sgl.backend.organization`
+|Spring components
+|* `b.s.b.o.BranchApi` (via `b.s.b.o.application.BranchApiImpl`)
+* `b.s.b.o.OrganizationApi` (via `b.s.b.o.application.OrganizationApiImpl`)
+* `b.s.b.o.RoleApi` (via `b.s.b.o.application.RoleApiImpl`)
+|Bean references
+|* `b.s.b.s.image.ImageService` (in Shared)
+* `b.s.b.s.address.AddressRepository` (in Shared)
+* `b.s.b.s.SettingApi` (in Setting)
+* `b.s.b.p.UserApi` (in People)
+|===

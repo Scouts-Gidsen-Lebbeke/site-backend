@@ -1,0 +1,12 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`be.sgl.backend.belcotax`
+|Bean references
+|* `b.s.b.p.UserApi` (in People)
+* `b.s.b.o.OrganizationApi` (in Organization)
+* `b.s.b.s.SettingApi` (in Setting)
+* `b.s.b.a.ActivityApi` (in Activity)
+* `b.s.b.s.mail.MailService` (in Shared)
+* `b.s.b.s.sse.SseService` (in Shared)
+|===

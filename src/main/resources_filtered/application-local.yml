@@ -7,7 +7,7 @@ spring:
     password: secret
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: validate
   mail:
     host: localhost
     port: 1025
@@ -28,6 +28,10 @@ logging:
   level:
     root: INFO
     be.sgl.backend: TRACE
+
+belcotax:
+  api:
+    redirect-uri: http://localhost:8080/api/belcotax/oauth/callback
 
 organization:
   api-key:

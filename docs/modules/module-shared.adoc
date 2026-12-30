@@ -1,0 +1,51 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`be.sgl.backend.shared`
+|Spring components
+|_Controllers_
+
+* `b.s.b.s.image.BackgroundController`
+* `b.s.b.s.image.ImageController`
+* `b.s.b.s.mail.MailController`
+* `b.s.b.s.sse.SseController`
+
+_Services_
+
+* `b.s.b.s.alert.AlertLogger`
+* `b.s.b.s.image.ImageService`
+* `b.s.b.s.mail.MailService`
+
+_Repositories_
+
+* `b.s.b.s.address.AddressRepository`
+
+_Configuration properties_
+
+* `b.s.b.s.alert.AlertProperties`
+
+_Others_
+
+* `b.s.b.s.config.AppConfig`
+* `b.s.b.s.config.LocaleConfig`
+* `b.s.b.s.config.LocalizedExceptionHandler`
+* `b.s.b.s.config.OpenApiConfig`
+* `b.s.b.s.config.SpringSecurityAuditorAware`
+* `b.s.b.s.config.WebConfig`
+* `b.s.b.s.event.ResubmitIncompletePublications`
+* `b.s.b.s.mail.SendBulkMail`
+* `b.s.b.s.security.BearerTokenFilter`
+* `b.s.b.s.security.LevelSecurityService`
+* `b.s.b.s.security.SecurityConfig`
+* `b.s.b.s.sse.SseService`
+* `b.s.b.s.util.CountryCodeValidator`
+* `b.s.b.s.util.I18nUtil`
+* `b.s.b.s.util.KboValidator`
+* `b.s.b.s.util.NisValidator`
+* `b.s.b.s.util.PhoneNumberValidator`
+* `b.s.b.s.util.StartEndDateValidator`
+* `b.s.b.s.util.StartEndTimeValidator`
+|Aggregate roots
+|* `b.s.b.s.persistence.Auditable`
+* `b.s.b.s.address.Address`
+|===

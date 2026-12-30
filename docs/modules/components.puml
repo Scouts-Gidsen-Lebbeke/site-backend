@@ -1,0 +1,79 @@
+@startuml
+title <size:24>SiteBackendApplication</size>
+
+set separator none
+top to bottom direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Component>
+
+System_Boundary("SiteBackendApplication_boundary", "SiteBackendApplication", $tags="") {
+  Container_Boundary("SiteBackendApplication.SiteBackendApplication_boundary", "SiteBackendApplication", $tags="") {
+    Component(SiteBackendApplication.SiteBackendApplication.Calendar, "Calendar", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.Membership, "Membership", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.Access, "Access", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.Activity, "Activity", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.Belcotax, "Belcotax", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.Groepsadmin, "Groepsadmin", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.Shared, "Shared", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.News, "News", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.Payment, "Payment", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.People, "People", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.Setting, "Setting", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.Shop, "Shop", $techn="Module", $descr="", $tags="", $link="")
+    Component(SiteBackendApplication.SiteBackendApplication.Organization, "Organization", $techn="Module", $descr="", $tags="", $link="")
+  }
+
+}
+
+Rel(SiteBackendApplication.SiteBackendApplication.News, SiteBackendApplication.SiteBackendApplication.Shared, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Payment, SiteBackendApplication.SiteBackendApplication.Shared, "depends on", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.People, SiteBackendApplication.SiteBackendApplication.Shared, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Setting, SiteBackendApplication.SiteBackendApplication.Shared, "depends on", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Shop, SiteBackendApplication.SiteBackendApplication.Shared, "depends on", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Organization, SiteBackendApplication.SiteBackendApplication.Shared, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Organization, SiteBackendApplication.SiteBackendApplication.Setting, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Organization, SiteBackendApplication.SiteBackendApplication.People, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Calendar, SiteBackendApplication.SiteBackendApplication.Organization, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Calendar, SiteBackendApplication.SiteBackendApplication.Shared, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Membership, SiteBackendApplication.SiteBackendApplication.Payment, "listens to", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Membership, SiteBackendApplication.SiteBackendApplication.Organization, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Membership, SiteBackendApplication.SiteBackendApplication.People, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Membership, SiteBackendApplication.SiteBackendApplication.Shared, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Membership, SiteBackendApplication.SiteBackendApplication.Payment, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.Membership, "listens to", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.Organization, "listens to", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.People, "listens to", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.Shared, "depends on", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.People, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.Organization, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.Membership, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Access, SiteBackendApplication.SiteBackendApplication.Setting, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Activity, SiteBackendApplication.SiteBackendApplication.Payment, "listens to", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Activity, SiteBackendApplication.SiteBackendApplication.People, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Activity, SiteBackendApplication.SiteBackendApplication.Organization, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Activity, SiteBackendApplication.SiteBackendApplication.Payment, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Activity, SiteBackendApplication.SiteBackendApplication.Shared, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Activity, SiteBackendApplication.SiteBackendApplication.Membership, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Belcotax, SiteBackendApplication.SiteBackendApplication.People, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Belcotax, SiteBackendApplication.SiteBackendApplication.Organization, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Belcotax, SiteBackendApplication.SiteBackendApplication.Setting, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Belcotax, SiteBackendApplication.SiteBackendApplication.Activity, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Belcotax, SiteBackendApplication.SiteBackendApplication.Shared, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Groepsadmin, SiteBackendApplication.SiteBackendApplication.People, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Groepsadmin, SiteBackendApplication.SiteBackendApplication.Organization, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Groepsadmin, SiteBackendApplication.SiteBackendApplication.Access, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Groepsadmin, SiteBackendApplication.SiteBackendApplication.Shared, "uses", $techn="", $tags="", $link="")
+Rel(SiteBackendApplication.SiteBackendApplication.Groepsadmin, SiteBackendApplication.SiteBackendApplication.Membership, "uses", $techn="", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

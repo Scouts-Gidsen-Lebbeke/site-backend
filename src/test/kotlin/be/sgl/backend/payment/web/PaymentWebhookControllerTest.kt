@@ -1,0 +1,193 @@
+package be.sgl.backend.payment.web
+
+import be.sgl.backend.access.domain.repository.UserRoleRepository
+import be.sgl.backend.activity.domain.entity.ActivityRegistration
+import be.sgl.backend.activity.domain.entity.ActivityRestrictionTestMother.activityRestriction
+import be.sgl.backend.activity.domain.entity.EventRegistration
+import be.sgl.backend.activity.domain.entity.RegistrableTestMother.activity
+import be.sgl.backend.activity.domain.entity.RegistrationTestMother.activityRegistration
+import be.sgl.backend.activity.domain.repository.ActivityRegistrationRepository
+import be.sgl.backend.activity.domain.repository.ActivityRepository
+import be.sgl.backend.activity.domain.repository.ActivityRestrictionRepository
+import be.sgl.backend.membership.domain.entity.Membership
+import be.sgl.backend.membership.domain.entity.MembershipPeriodTestMother.membershipPeriod
+import be.sgl.backend.membership.domain.entity.MembershipTestMother.membership
+import be.sgl.backend.membership.domain.repository.MembershipPeriodRepository
+import be.sgl.backend.membership.domain.repository.MembershipRepository
+import be.sgl.backend.organization.domain.OrganizationType
+import be.sgl.backend.organization.domain.entity.Branch
+import be.sgl.backend.organization.domain.entity.BranchTestMother.branch
+import be.sgl.backend.organization.domain.entity.OrganizationTestMother.organization
+import be.sgl.backend.organization.domain.entity.RoleTestMother.memberRole
+import be.sgl.backend.organization.domain.repository.BranchRepository
+import be.sgl.backend.organization.domain.repository.OrganizationRepository
+import be.sgl.backend.organization.domain.repository.RoleRepository
+import be.sgl.backend.payment.domain.PaymentStatus
+import be.sgl.backend.payment.domain.entity.Payment
+import be.sgl.backend.payment.domain.entity.PaymentTestMother.payment
+import be.sgl.backend.payment.domain.repository.PaymentRepository
+import be.sgl.backend.people.domain.entity.UserTestMother.user
+import be.sgl.backend.people.domain.repository.UserRepository
+import be.sgl.backend.shared.address.AddressRepository
+import be.sgl.backend.shared.address.AddressTestMother.address
+import be.sgl.backend.shared.util.IntegrationTest
+import org.assertj.core.api.Assertions.assertThat
+import org.awaitility.Awaitility.await
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.http.MediaType.APPLICATION_FORM_URLENCODED
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import java.time.Duration
+import java.util.UUID
+
+@IntegrationTest
+class PaymentWebhookControllerTest {
+
+    @Autowired
+    private lateinit var mockMvc: MockMvc
+    @Autowired
+    private lateinit var paymentRepository: PaymentRepository
+    @Autowired
+    private lateinit var branchRepository: BranchRepository
+    @Autowired
+    private lateinit var userRepository: UserRepository
+    @Autowired
+    private lateinit var activityRepository: ActivityRepository
+    @Autowired
+    private lateinit var restrictionRepository: ActivityRestrictionRepository
+    @Autowired
+    private lateinit var activityRegistrationRepository: ActivityRegistrationRepository
+    @Autowired
+    private lateinit var membershipPeriodRepository: MembershipPeriodRepository
+    @Autowired
+    private lateinit var membershipRepository: MembershipRepository
+    @Autowired
+    private lateinit var addressRepository: AddressRepository
+    @Autowired
+    private lateinit var organizationRepository: OrganizationRepository
+    @Autowired
+    private lateinit var roleRepository: RoleRepository
+    @Autowired
+    private lateinit var userRoleRepository: UserRoleRepository
+
+    private val cleanUps = mutableListOf<() -> Unit>()
+
+    @BeforeEach
+    fun persistOwnerOrganization() {
+        if (organizationRepository.getByType(OrganizationType.OWNER) != null) return
+        val address = addressRepository.save(address().build())
+            .also { cleanUps += { addressRepository.delete(it) } }
+        organizationRepository.save(organization().id(null).owner().address(address).email("info@corp.com").build())
+            .also { cleanUps += { organizationRepository.deleteById(it.id!!) } }
+    }
+
+    @AfterEach
+    fun cleanUp() {
+        cleanUps.reversed().forEach { it() }
+        cleanUps.clear()
+    }
+
+    private fun persistedUser() = userRepository.save(user().id(null).username("payer-${UUID.randomUUID()}").build())
+        .also { cleanUps += { userRepository.delete(it) } }
+
+    private fun persistedBranch() = branchRepository.save(branch().id(null).build())
+        .also { cleanUps += { branchRepository.delete(it) } }
+
+    private fun persistedOpenPayment(ownerType: String, ownerId: Int = Int.MAX_VALUE): Payment {
+        val providerPaymentId = "PAID-${UUID.randomUUID()}"
+        return paymentRepository.save(payment().ownerType(ownerType).ownerId(ownerId).providerPaymentId(providerPaymentId).build())
+            .also { cleanUps += { paymentRepository.deleteById(it.id!!) } }
+    }
+
+    private fun persistedActivityRegistration(): ActivityRegistration {
+        val user = persistedUser()
+        val branch = persistedBranch()
+        val activity = activityRepository.save(activity().id(null).sendConfirmation(false).build())
+            .also { cleanUps += { activityRepository.deleteById(it.id!!) } }
+        val restriction = restrictionRepository.save(activityRestriction().id(null).activity(activity).branchId(branch.id!!).build())
+            .also { cleanUps += { restrictionRepository.deleteById(it.id!!) } }
+        return activityRegistrationRepository.save(activityRegistration().id(null).paid(false).price(12.5)
+            .activity(activity).restriction(restriction).userId(user.id!!).build())
+            .also { cleanUps += { activityRegistrationRepository.deleteById(it.id!!) } }
+    }
+
+    private fun persistedMembership(branch: Branch = persistedBranch()): Membership {
+        val user = persistedUser()
+        val period = membershipPeriodRepository.save(membershipPeriod().id(null).build())
+            .also { cleanUps += { membershipPeriodRepository.deleteById(it.id!!) } }
+        return membershipRepository.save(membership().id(null).paid(false).price(45.0).userId(user.id!!).branchId(branch.id!!).period(period).build())
+            .also { cleanUps += { membershipRepository.deleteById(it.id!!) } }
+    }
+
+    @Test
+    fun `should mark activity registration paid when legacy activities path reports paid`() {
+        // given
+        val registration = persistedActivityRegistration()
+        val payment = persistedOpenPayment(ActivityRegistration.PAYMENT_OWNER, registration.id!!)
+
+        // when
+        val result = mockMvc.perform(post("/activities/updatePayment").contentType(APPLICATION_FORM_URLENCODED).param("id", payment.providerPaymentId!!))
+
+        // then
+        result.andExpect(status().isOk).andExpect(content().string(""))
+        await().atMost(Duration.ofSeconds(10)).untilAsserted {
+            assertThat(activityRegistrationRepository.findById(registration.id!!).get().paid).isTrue()
+        }
+    }
+
+    @Test
+    fun `should mark membership paid when payments path reports paid`() {
+        // given
+        val membership = persistedMembership()
+        val payment = persistedOpenPayment(Membership.PAYMENT_OWNER, membership.id!!)
+
+        // when
+        val result = mockMvc.perform(post("/payments/updatePayment").contentType(APPLICATION_FORM_URLENCODED).param("id", payment.providerPaymentId!!))
+
+        // then
+        result.andExpect(status().isOk)
+        assertThat(paymentRepository.findById(payment.id!!).get().status).isEqualTo(PaymentStatus.PAID)
+        await().atMost(Duration.ofSeconds(10)).untilAsserted {
+            assertThat(membershipRepository.findById(membership.id!!).get().paid).isTrue()
+        }
+    }
+
+    @Test
+    fun `should assign member role when membership payment completes`() {
+        // given
+        val branch = persistedBranch()
+        val role = roleRepository.save(memberRole(branch).id(null).build())
+            .also { cleanUps += { roleRepository.deleteById(it.id!!) } }
+        val membership = persistedMembership(branch)
+        cleanUps += { userRoleRepository.deleteAll(userRoleRepository.findByRoleId(role.id!!)) }
+        val payment = persistedOpenPayment(Membership.PAYMENT_OWNER, membership.id!!)
+
+        // when
+        val result = mockMvc.perform(post("/payments/updatePayment").contentType(APPLICATION_FORM_URLENCODED).param("id", payment.providerPaymentId!!))
+
+        // then
+        result.andExpect(status().isOk)
+        await().atMost(Duration.ofSeconds(10)).untilAsserted {
+            assertThat(userRoleRepository.findByUserId(membership.userId)).extracting<Int> { it.roleId }.containsExactly(role.id)
+        }
+    }
+
+    @Test
+    fun `should return 200 and change no payment when provider id is unknown`() {
+        // given
+        val existing = persistedOpenPayment(EventRegistration.PAYMENT_OWNER)
+        val unknownProviderPaymentId = "PAID-${UUID.randomUUID()}"
+
+        // when
+        val result = mockMvc.perform(post("/events/updatePayment").contentType(APPLICATION_FORM_URLENCODED).param("id", unknownProviderPaymentId))
+
+        // then
+        result.andExpect(status().isOk)
+        assertThat(paymentRepository.findById(existing.id!!).get().status).isEqualTo(PaymentStatus.OPEN)
+    }
+}

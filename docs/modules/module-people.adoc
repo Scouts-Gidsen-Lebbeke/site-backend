@@ -1,0 +1,17 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`be.sgl.backend.people`
+|Spring components
+|_Services_
+
+* `b.s.b.p.RegistrationAcceptor` (via `b.s.b.p.application.InternalRegistrationAcceptor`)
+
+_Others_
+
+* `b.s.b.p.UserApi` (via `b.s.b.p.application.UserApiImpl`)
+|Bean references
+|* `b.s.b.s.address.AddressRepository` (in Shared)
+* `b.s.b.s.security.UserLevelProvider` (in Shared)
+* `b.s.b.s.image.ImageService` (in Shared)
+|===

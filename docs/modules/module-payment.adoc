@@ -1,0 +1,7 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`be.sgl.backend.payment`
+|Spring components
+|* `b.s.b.p.PaymentApi` (via `b.s.b.p.application.PaymentApiImpl`)
+|===

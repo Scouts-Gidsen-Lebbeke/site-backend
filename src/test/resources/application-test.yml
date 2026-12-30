@@ -7,7 +7,7 @@ spring:
     password: # dynamic
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: validate
   mail:
     host: # dynamic
     port: # dynamic
@@ -18,3 +18,10 @@ spring:
 sgl:
   alert:
     environment: TEST
+
+belcotax:
+  api:
+    client-id: clientId
+    private-key: unusedInTests
+    redirect-uri: https://site.test/api/belcotax/oauth/callback
+    return-url: https://site.test/belcotax

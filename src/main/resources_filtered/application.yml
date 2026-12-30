@@ -8,8 +8,15 @@ spring:
     url: # TODO: pass as an environment variable
     username: # TODO: pass as an environment variable
     password: # TODO: pass as an environment variable
+  jpa:
+    hibernate:
+      ddl-auto: validate
   messages:
     fallback-to-system-locale: false
+  modulith:
+    events:
+      republish-outstanding-events-on-restart: true
+      completion-mode: delete
   servlet:
     multipart:
       max-file-size: 5MB
@@ -65,6 +72,16 @@ organization:
   api-key:
     mollie: # Pass as an environment variable if Mollie payments should be enabled
     payconiq: # Pass as an environment variable if Payconiq payments should be enabled (ignored if Mollie is present)
+
+belcotax:
+  api:
+    private-key: ${BELCOTAX_PRIVATE_KEY:}
+    client-id: ${BELCOTAX_CLIENT_ID:}
+    environment: ${BELCOTAX_ENVIRONMENT:}
+    auth-url:
+    api-url: ${BELCOTAX_API_URL:}
+    redirect-uri: ${BELCOTAX_REDIRECT_URI:${spring.application.public-base-url}/api/belcotax/oauth/callback}
+    return-url: ${BELCOTAX_RETURN_URL:${spring.application.base-url}/belcotax}
 
 error:
   handling:

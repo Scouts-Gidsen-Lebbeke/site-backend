@@ -29,6 +29,7 @@
     </scm>
     <properties>
         <java.version>21</java.version>
+        <spring-modulith.version>2.1.3</spring-modulith.version>
         <kotlin.version>2.1.21</kotlin.version>
         <org.apache.pdfbox.version>3.0.7</org.apache.pdfbox.version>
         <org.springdoc.version>3.0.2</org.springdoc.version>
@@ -38,7 +39,7 @@
         <kotlin.logging.version>3.0.5</kotlin.logging.version>
         <logstash.logback.version>8.1</logstash.logback.version>
         <mariadb-testcontainer.version>1.21.4</mariadb-testcontainer.version>
-        <jaxb.maven.plugin.version>3.3.0</jaxb.maven.plugin.version>
+        <json-schema-validator.version>3.0.9</json-schema-validator.version>
         <openapi-generator.version>7.21.0</openapi-generator.version>
     </properties>
     <dependencies>
@@ -61,6 +62,27 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-starter-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-starter-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-starter-test</artifactId>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -105,14 +127,6 @@
             <version>${org.springdoc.version}</version>
         </dependency>
         <dependency>
-            <groupId>jakarta.xml.bind</groupId>
-            <artifactId>jakarta.xml.bind-api</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.glassfish.jaxb</groupId>
-            <artifactId>jaxb-runtime</artifactId>
-        </dependency>
-        <dependency>
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
             <version>${org.apache.pdfbox.version}</version>
@@ -121,6 +135,17 @@
             <groupId>com.dashjoin</groupId>
             <artifactId>jsonata</artifactId>
             <version>${jsonata.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>${json-schema-validator.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>tools.jackson.dataformat</groupId>
+                    <artifactId>jackson-dataformat-yaml</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>
@@ -187,6 +212,18 @@
         </dependency>
     </dependencies>
 
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.modulith</groupId>
+                <artifactId>spring-modulith-bom</artifactId>
+                <version>${spring-modulith.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <build>
         <resources>
             <resource>
@@ -236,29 +273,13 @@
                 </dependencies>
             </plugin>
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>jaxb2-maven-plugin</artifactId>
-                <version>${jaxb.maven.plugin.version}</version>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>xjc</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <configuration>
-                    <sources>
-                        <source>${project.basedir}/src/main/resources/xsd/Belcotax-2023.xsd</source>
-                    </sources>
-                </configuration>
-            </plugin>
-            <plugin>
                 <groupId>org.openapitools</groupId>
                 <artifactId>openapi-generator-maven-plugin</artifactId>
                 <version>${openapi-generator.version}</version>
                 <configuration>
-                    <apiPackage>be.sgl.backend.openapi.api</apiPackage>
-                    <modelPackage>be.sgl.backend.openapi.model</modelPackage>
+                    <invokerPackage>be.sgl.backend.groepsadmin.client</invokerPackage>
+                    <apiPackage>be.sgl.backend.groepsadmin.client.api</apiPackage>
+                    <modelPackage>be.sgl.backend.groepsadmin.client.model</modelPackage>
                     <inputSpecRootDirectory>${project.basedir}/src/main/resources/openapi</inputSpecRootDirectory>
                     <generatorName>java</generatorName>
                     <!-- marks required fields with JSpecify @NonNull, which Kotlin enforces (it ignores jakarta.annotation) -->

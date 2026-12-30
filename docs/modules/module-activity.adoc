@@ -1,0 +1,23 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`be.sgl.backend.activity`
+|Spring components
+|* `b.s.b.a.ActivityApi` (via `b.s.b.a.application.ActivityApiImpl`)
+|Bean references
+|* `b.s.b.p.UserApi` (in People)
+* `b.s.b.o.BranchApi` (in Organization)
+* `b.s.b.p.PaymentApi` (in Payment)
+* `b.s.b.s.security.UserLevelProvider` (in Shared)
+* `b.s.b.s.mail.MailService` (in Shared)
+* `b.s.b.o.OrganizationApi` (in Organization)
+* `b.s.b.m.MembershipApi` (in Membership)
+* `b.s.b.s.alert.AlertLogger` (in Shared)
+|Events listened to
+|* `b.s.b.p.PaymentCompleted` (async) 
+* `b.s.b.p.PaymentCompleted` (async) 
+* `b.s.b.p.PaymentCanceled` (async) 
+* `b.s.b.p.PaymentCanceled` (async) 
+* `b.s.b.p.PaymentRefunded` (async) 
+* `b.s.b.p.PaymentRefunded` (async) 
+|===
