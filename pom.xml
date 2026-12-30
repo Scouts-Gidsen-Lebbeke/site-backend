@@ -40,7 +40,6 @@
         <logstash.logback.version>8.1</logstash.logback.version>
         <mariadb-testcontainer.version>1.21.4</mariadb-testcontainer.version>
         <json-schema-validator.version>3.0.9</json-schema-validator.version>
-        <jaxb.maven.plugin.version>3.3.0</jaxb.maven.plugin.version>
         <openapi-generator.version>7.21.0</openapi-generator.version>
     </properties>
     <dependencies>
@@ -126,14 +125,6 @@
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>${org.springdoc.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>jakarta.xml.bind</groupId>
-            <artifactId>jakarta.xml.bind-api</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.glassfish.jaxb</groupId>
-            <artifactId>jaxb-runtime</artifactId>
         </dependency>
         <dependency>
             <groupId>org.apache.pdfbox</groupId>
@@ -280,24 +271,6 @@
                         <scope>compile</scope>
                     </dependency>
                 </dependencies>
-            </plugin>
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>jaxb2-maven-plugin</artifactId>
-                <version>${jaxb.maven.plugin.version}</version>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>xjc</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <configuration>
-                    <sources>
-                        <source>${project.basedir}/src/main/resources/xsd/Belcotax-2023.xsd</source>
-                    </sources>
-                    <packageName>be.sgl.backend.belcotax.xml</packageName>
-                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.openapitools</groupId>

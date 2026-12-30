@@ -37,7 +37,7 @@ Package root: `be.sgl.backend`. The code is a Spring Modulith modular monolith (
 - **Security** (`shared/security/`): The app is a JWT resource server backed by Keycloak (Scouts en Gidsen Vlaanderen login). `SecurityConfig` permits every request at the filter level, so authorization is done **per endpoint** with the meta-annotations in `LevelSecurityService.kt`: `@Public`, `@OnlyAuthenticated`, `@OnlyStaff`, `@OnlyAdmin`. They compare the user's `RoleLevel`, looked up through `UserLevelProvider`. Every new endpoint needs one of these annotations.
 - **Groepsadmin client**: Generated from `src/main/resources/openapi/*.yaml` into `be.sgl.backend.groepsadmin.client` (internal to the `groepsadmin` module) and wired in `groepsadmin/application/GroepsAdminConfig.kt` (`DynamicAuthApiClient` forwards the caller's bearer token).
 - **Organization**: `OrganizationProvider` returns the cached OWNER and CERTIFIER organizations from the DB. Many flows (certificates, Belcotax) throw `IncompleteConfigurationException` if these are missing.
-- **Documents and mail**: Certificates and forms fill the PDF templates in `src/main/resources/forms/` with PDFBox (`shared/util/PdfUtils.kt`). Emails are Thymeleaf templates in `src/main/resources/templates/`, sent by `MailService`. Belcotax XML (`belcotax/application/usecase/CreateDispatch` and `CreateFiche`) uses JAXB classes generated from `xsd/Belcotax-2023.xsd`.
+- **Documents and mail**: Certificates and forms fill the PDF templates in `src/main/resources/forms/` with PDFBox (`shared/util/PdfUtils.kt`). Emails are Thymeleaf templates in `src/main/resources/templates/`, sent by `MailService`. The Belcotax export (`belcotax/application/usecase/CreateDispatchLines` and `CreateFicheLine`) is a JSON Lines file, validated by `ValidateDispatchLines` against the unchanged official schemas in `src/main/resources/belcotax/`. A new schema version only needs a new `<year>/fiche_86.json`; a new income year also needs its year in `DispatchSchemas`.
 - **i18n and errors**: Messages are in `messages.properties` / `messages_nl_BE.properties`. Throw `LocalizedException(messageKey, params)` for user-facing errors. `error-handling-spring-boot-starter` maps exceptions to HTTP statuses (`IllegalStateException` and `check(...)` failures become 400, `TODO()` becomes 418), as configured in `application.yml`.
 - **Alerts**: `shared/alert/AlertLogger` emails operational alerts (`sgl.alert.*`, disabled in `local`).
 - **Long-running admin operations** (such as user/member sync) stream progress with `SseEmitter` (`SseService`).
@@ -45,9 +45,8 @@ Package root: `be.sgl.backend`. The code is a Spring Modulith modular monolith (
 ## Generated code
 `mvn generate-sources` (which also runs on any build) produces:
 - The Groepsadmin REST client: packages `be.sgl.backend.groepsadmin.client` (`ApiClient`), `.client.api` and `.client.model` (Java, RestClient, Jackson 3), from `src/main/resources/openapi/`
-- Belcotax JAXB classes from the XSD: package `be.sgl.backend.belcotax.xml` (internal to the `belcotax` module)
 
-These end up under `target/`. Don't edit them. Change the spec or XSD and regenerate.
+These end up under `target/`. Don't edit them. Change the spec and regenerate.
 
 `src/main/openapi-templates/` overrides generator templates: required, non-nullable spec fields get JSpecify `@NonNull`, which Kotlin enforces (it ignores the generator's default `jakarta.annotation` ones). Optional fields stay platform types. To make a Groepsadmin field non-null in Kotlin, add it to the schema's `required` list in the YAML.
 

@@ -2,7 +2,6 @@ package be.sgl.backend.belcotax.web
 
 import be.sgl.backend.belcotax.application.BelcotaxService
 import be.sgl.backend.belcotax.application.usecase.MailFormsToUser
-import be.sgl.backend.belcotax.xml.Verzendingen
 import be.sgl.backend.shared.config.CustomUserDetails
 import be.sgl.backend.shared.security.OnlyAdmin
 import be.sgl.backend.shared.security.OnlyAuthenticated
@@ -22,7 +21,9 @@ import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import java.time.LocalDate
 
 @RestController
 @RequestMapping("/belcotax")
@@ -33,19 +34,23 @@ class BelcotaxController(
     private val sseService: SseService
 ) {
 
-    @GetMapping("/dispatch", produces = [APPLICATION_XML_VALUE, APPLICATION_JSON_VALUE])
+    @GetMapping("/dispatch", produces = [APPLICATION_NDJSON_VALUE, APPLICATION_JSON_VALUE])
     @OnlyAdmin
     @Operation(
-        summary = "Retrieve the Belcotax dispatch xml file.",
-        description = "Generate the tax forms for the passed fiscal year for the current user. If multiple forms are applicable, a zip file is returned.",
+        summary = "Retrieve the Belcotax dispatch file.",
+        description = "Generate the JSON Lines file with the 281.86 fiches of all members, to upload in Belcotax-on-web. Uses the previous fiscal year when no year is passed.",
         responses = [
-            ApiResponse(responseCode = "200", description = "Dispatch file generated", content = [Content(mediaType = APPLICATION_XML_VALUE, schema = Schema(implementation = Verzendingen::class))]),
-            ApiResponse(responseCode = "400", description = "No relevant activities found", content = [Content(mediaType = APPLICATION_JSON_VALUE, schema = Schema(implementation = ApiErrorResponse::class))]),
+            ApiResponse(responseCode = "200", description = "Dispatch file generated", content = [Content(mediaType = APPLICATION_NDJSON_VALUE)]),
+            ApiResponse(responseCode = "400", description = "No relevant activities found, unsupported year or invalid data", content = [Content(mediaType = APPLICATION_JSON_VALUE, schema = Schema(implementation = ApiErrorResponse::class))]),
             ApiResponse(responseCode = "409", description = "Missing configuration", content = [Content(mediaType = APPLICATION_JSON_VALUE, schema = Schema(implementation = ApiErrorResponse::class))])
         ]
     )
-    fun getDispatchForPreviousYear(): ResponseEntity<Verzendingen> {
-        return ResponseEntity.ok(belcotaxService.getDispatchForPreviousYear())
+    fun getDispatch(@RequestParam(required = false) year: Int?): ResponseEntity<ByteArray> {
+        val fiscalYear = year ?: (LocalDate.now().year - 1)
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"belcotax-281.86-$fiscalYear.jsonl\"")
+            .contentType(APPLICATION_NDJSON)
+            .body(belcotaxService.getDispatch(fiscalYear))
     }
 
     @GetMapping("/form", produces = [APPLICATION_PDF_VALUE, APPLICATION_OCTET_STREAM_VALUE])

@@ -2,13 +2,14 @@ package be.sgl.backend.belcotax.application
 
 import be.sgl.backend.activity.ActivityRegistrationSummary
 import be.sgl.backend.activity.ActivityRegistrationSummaryTestMother.activityRegistrationSummary
-import be.sgl.backend.belcotax.application.usecase.CreateDispatch
+import be.sgl.backend.belcotax.application.usecase.CreateDispatchLines
 import be.sgl.backend.belcotax.application.usecase.CreateForm
 import be.sgl.backend.belcotax.application.usecase.FilterIntoValidFormData
 import be.sgl.backend.belcotax.application.usecase.FindRelevantRegistrations
 import be.sgl.backend.belcotax.application.usecase.FindRelevantUserRegistrations
+import be.sgl.backend.belcotax.application.usecase.ValidateDispatchLines
 import be.sgl.backend.belcotax.domain.DeclarationFormTestMother.declarationForm
-import be.sgl.backend.belcotax.xml.Verzendingen
+import be.sgl.backend.belcotax.domain.DispatchLine
 import be.sgl.backend.people.UserApi
 import be.sgl.backend.people.UserSummaryTestMother.userSummary
 import be.sgl.backend.shared.exception.LocalizedException
@@ -22,7 +23,10 @@ import org.mockito.BDDMockito.given
 import org.mockito.BDDMockito.then
 import org.mockito.InjectMocks
 import org.mockito.Mock
+import org.mockito.Spy
 import org.mockito.junit.jupiter.MockitoExtension
+import tools.jackson.databind.json.JsonMapper
+import java.math.BigDecimal
 
 @ExtendWith(MockitoExtension::class)
 class BelcotaxServiceTest {
@@ -36,7 +40,13 @@ class BelcotaxServiceTest {
     @Mock
     lateinit var findRelevantUserRegistrations: FindRelevantUserRegistrations
     @Mock
-    lateinit var createDispatch: CreateDispatch
+    lateinit var createDispatchLines: CreateDispatchLines
+    @Mock
+    lateinit var validateDispatchLines: ValidateDispatchLines
+    @Mock
+    lateinit var dispatchSchemas: DispatchSchemas
+    @Spy
+    var jsonMapper = JsonMapper()
     @Mock
     lateinit var createForm: CreateForm
     @InjectMocks
@@ -49,50 +59,83 @@ class BelcotaxServiceTest {
     private val registration3 = activityRegistrationSummary().id(3).userId(user1.id).build()
 
     @Nested
-    inner class GetDispatchForPreviousYear {
+    inner class GetDispatch {
 
-        @Test
-        fun `should create a dispatch with the forms of every user when relevant registrations exist`() {
-            // given
+        private val year = 2026
+        private val schemaId = "urn:f:d:2026:86:9"
+        private val lines = listOf(DispatchLine("FOD", mapOf("n" to "Financiën")), DispatchLine("fiche", mapOf("2060" to BigDecimal("100.00"))))
+
+        private fun givenLinesOfTwoUsers() {
             val form1 = declarationForm().user(user1).build()
             val form2 = declarationForm().user(user2).build()
-            val dispatch = Verzendingen()
-            given(findRelevantRegistrations.forPreviousYear()).willReturn(listOf(registration1, registration2, registration3))
+            given(dispatchSchemas.ficheSchemaId(year)).willReturn(schemaId)
+            given(findRelevantRegistrations.forYear(year)).willReturn(listOf(registration1, registration2, registration3))
             givenUsersOf(registration1, registration2, registration3)
             given(filterIntoValidFormData.execute(user1, listOf(registration1, registration3))).willReturn(listOf(form1))
             given(filterIntoValidFormData.execute(user2, listOf(registration2))).willReturn(listOf(form2))
-            given(createDispatch.execute(listOf(form1, form2))).willReturn(dispatch)
+            given(createDispatchLines.execute(listOf(form1, form2), schemaId)).willReturn(lines)
+        }
+
+        @Test
+        fun `should write one utf-8 line per item when relevant registrations exist`() {
+            // given
+            givenLinesOfTwoUsers()
 
             // when
-            val result = testee.getDispatchForPreviousYear()
+            val result = testee.getDispatch(year)
 
             // then
-            assertThat(result).isSameAs(dispatch)
+            assertThat(result.toString(Charsets.UTF_8)).isEqualTo("{\"n\":\"Financiën\"}\n{\"2060\":100.00}\n")
+            then(validateDispatchLines).should().execute(lines)
+        }
+
+        @Test
+        fun `should fail when the lines are not valid`() {
+            // given
+            val invalid = LocalizedException("belcotax.service.dispatch.invalid", "problem")
+            givenLinesOfTwoUsers()
+            given(validateDispatchLines.execute(lines)).willAnswer { throw invalid }
+
+            // when / then
+            assertThatThrownBy { testee.getDispatch(year) }.isSameAs(invalid)
         }
 
         @Test
         fun `should throw localized exception when no valid forms remain`() {
             // given
-            given(findRelevantRegistrations.forPreviousYear()).willReturn(listOf(registration1))
+            given(dispatchSchemas.ficheSchemaId(year)).willReturn(schemaId)
+            given(findRelevantRegistrations.forYear(year)).willReturn(listOf(registration1))
             givenUsersOf(registration1)
             given(filterIntoValidFormData.execute(user1, listOf(registration1))).willReturn(emptyList())
 
             // when / then
-            assertThatThrownBy { testee.getDispatchForPreviousYear() }
+            assertThatThrownBy { testee.getDispatch(year) }
                 .isInstanceOf(LocalizedException::class.java)
                 .hasMessage("belcotax.service.dispatch.no.activities")
-            then(createDispatch).shouldHaveNoInteractions()
+            then(createDispatchLines).shouldHaveNoInteractions()
         }
 
         @Test
         fun `should throw localized exception when there are no relevant registrations`() {
             // given
-            given(findRelevantRegistrations.forPreviousYear()).willReturn(emptyList())
+            given(dispatchSchemas.ficheSchemaId(year)).willReturn(schemaId)
+            given(findRelevantRegistrations.forYear(year)).willReturn(emptyList())
 
             // when / then
-            assertThatThrownBy { testee.getDispatchForPreviousYear() }
+            assertThatThrownBy { testee.getDispatch(year) }
                 .isInstanceOf(LocalizedException::class.java)
                 .hasMessage("belcotax.service.dispatch.no.activities")
+        }
+
+        @Test
+        fun `should not search registrations when the year is not supported`() {
+            // given
+            val unsupported = LocalizedException("belcotax.service.dispatch.unsupported.year", "2025")
+            given(dispatchSchemas.ficheSchemaId(2025)).willAnswer { throw unsupported }
+
+            // when / then
+            assertThatThrownBy { testee.getDispatch(2025) }.isSameAs(unsupported)
+            then(findRelevantRegistrations).shouldHaveNoInteractions()
         }
     }
 

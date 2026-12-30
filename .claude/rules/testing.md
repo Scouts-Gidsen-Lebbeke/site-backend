@@ -17,7 +17,7 @@ The existing tests were written before these rules. When you touch one of them, 
   - boundaries: limits reached (`registrationLimit`), age edges, empty lists, `null` optionals, prices that get clamped to 0
 - Bug fixes start with a failing test that reproduces the bug.
 - A change to production code ships with its tests in the same commit.
-- Don't test generated code (`be.sgl.backend.groepsadmin.client.*` or the JAXB classes), plain getters and setters, or Spring itself.
+- Don't test generated code (`be.sgl.backend.groepsadmin.client.*`), plain getters and setters, or Spring itself.
 - There's no coverage tool configured yet. Ask before adding JaCoCo, or any other new test dependency, to `pom.xml`.
 
 ## 2. Unit tests first

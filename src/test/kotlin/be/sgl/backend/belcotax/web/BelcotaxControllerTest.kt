@@ -28,18 +28,22 @@ import be.sgl.backend.shared.image.ImageService.Companion.IMAGE_BASE_PATH
 import be.sgl.backend.shared.image.ImageService.ImageDirectory.ORGANIZATION
 import be.sgl.backend.shared.util.IntegrationTest
 import be.sgl.backend.shared.util.PersistedUsers
+import org.assertj.core.api.Assertions.assertThat
 import org.hamcrest.Matchers.containsString
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.http.HttpHeaders.CONTENT_DISPOSITION
+import org.springframework.http.MediaType.APPLICATION_NDJSON
 import org.springframework.http.MediaType.APPLICATION_PDF
-import org.springframework.http.MediaType.APPLICATION_XML
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import tools.jackson.databind.json.JsonMapper
 import java.awt.image.BufferedImage
 import java.nio.file.Files
 import java.nio.file.Path
@@ -109,16 +113,16 @@ class BelcotaxControllerTest {
     }
 
     private fun persistConfiguration() {
-        persistOrganization(organization().id(null).owner().build())
+        persistOrganization(organization().id(null).owner().email("info@scouts.be").build())
         persistOrganization(organization().id(null).type(OrganizationType.CERTIFIER).build())
         userRepository.save(user().id(null).username(REPRESENTATIVE).build())
         persistSetting(SettingId.REPRESENTATIVE_USERNAME, REPRESENTATIVE)
         persistSetting(SettingId.REPRESENTATIVE_SIGNATURE, persistSignature())
     }
 
-    private fun persistChildWithPaidActivity() {
+    private fun persistChildWithPaidActivity(year: Int = fiscalYear) {
         val child = userRepository.save(user().id(null).username(CHILD).name(CHILD_NAME).nis("15031512383")
-            .birthdate(LocalDate.of(fiscalYear - 8, 3, 15)).addresses(address().postalAddress().build()).build())
+            .birthdate(LocalDate.of(year - 8, 3, 15)).addresses(address().postalAddress().build()).build())
         val parent = contactRepository.save(contact().id(null).user(child).name(PARENT_NAME).nis("85031512369").build())
         cleanUps += { contactRepository.deleteById(parent.id!!) }
         val branch = branchRepository.save(branch().id(null).build())
@@ -127,7 +131,7 @@ class BelcotaxControllerTest {
         cleanUps += { activityRepository.deleteById(activity.id!!) }
         val restriction = restrictionRepository.save(activityRestriction().id(null).activity(activity).branchId(branch.id!!).build())
         cleanUps += { restrictionRepository.deleteById(restriction.id!!) }
-        val start = LocalDate.of(fiscalYear, 7, 1).atTime(10, 0)
+        val start = LocalDate.of(year, 7, 1).atTime(10, 0)
         val registration = registrationRepository.save(activityRegistration().id(null).activity(activity).restriction(restriction)
             .userId(child.id!!).paid().price(100.0).start(start).end(start.plusDays(9)).build())
         cleanUps += { registrationRepository.deleteById(registration.id!!) }
@@ -140,21 +144,34 @@ class BelcotaxControllerTest {
     private fun getAs(username: String, path: String) = mockMvc.perform(get(path).with(authenticatedAs(username)))
 
     @Test
-    fun `should return the dispatch xml when an admin requests it`() {
+    fun `should return the dispatch as json lines when an admin requests it`() {
         // given
         users.admin(ADMIN)
         persistConfiguration()
-        persistChildWithPaidActivity()
+        persistChildWithPaidActivity(SUPPORTED_YEAR)
 
         // when
-        val result = getAs(ADMIN, "/belcotax/dispatch")
+        val result = getAs(ADMIN, "/belcotax/dispatch?year=$SUPPORTED_YEAR")
 
         // then
-        result.andExpect(status().isOk)
-            .andExpect(content().contentTypeCompatibleWith(APPLICATION_XML))
-            .andExpect(content().string(containsString("<v0010_bestandtype>BELCOTAX</v0010_bestandtype>")))
-            .andExpect(content().string(containsString("<f2013_naam>$PARENT_NAME</f2013_naam>")))
-            .andExpect(content().string(containsString("<f86_2106_childname>$CHILD_NAME</f86_2106_childname>")))
+        val body = result.andExpect(status().isOk)
+            .andExpect(content().contentTypeCompatibleWith(APPLICATION_NDJSON))
+            .andExpect(header().string(CONTENT_DISPOSITION, "attachment; filename=\"belcotax-281.86-$SUPPORTED_YEAR.jsonl\""))
+            .andReturn().response.contentAsByteArray.toString(Charsets.UTF_8)
+        assertThat(body).contains("\"ln\":[\"$PARENT_NAME\"]", "\"ln\":[\"$CHILD_NAME\"]")
+        assertThat(body.trim().lines()).allSatisfy({ line -> assertThat(JsonMapper().readTree(line).has("\$s")).isTrue() })
+    }
+
+    @Test
+    fun `should return bad request when the year of the dispatch is not supported`() {
+        // given
+        users.admin(ADMIN)
+
+        // when
+        val result = getAs(ADMIN, "/belcotax/dispatch?year=2025")
+
+        // then
+        result.andExpect(status().isBadRequest).andExpect(content().string(containsString("inkomstenjaar 2025")))
     }
 
     @Test
@@ -206,6 +223,7 @@ class BelcotaxControllerTest {
     }
 
     companion object {
+        private const val SUPPORTED_YEAR = 2026
         private const val ADMIN = "admin"
         private const val CHILD = "child"
         private const val REPRESENTATIVE = "representative"
