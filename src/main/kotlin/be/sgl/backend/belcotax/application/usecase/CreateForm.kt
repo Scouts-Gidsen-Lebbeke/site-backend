@@ -39,7 +39,7 @@ class CreateForm(
             "no" to "${form.address.number}${form.address.subPremise ?: ""}",
             "zip" to form.address.zipcode,
             "town" to form.address.town,
-            "nis_nr" to form.parent.nis,
+            "nis_nr" to form.user.nis,
             "debtor_name" to form.parent.name,
             "debtor_first_name" to form.parent.firstName,
             "debtor_street" to form.address.street,

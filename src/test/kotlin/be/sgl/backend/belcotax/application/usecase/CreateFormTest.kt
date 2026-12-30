@@ -67,7 +67,7 @@ class CreateFormTest {
         // then
         assertThat(text(pdf)).contains(
             owner.name, owner.kbo, "12A", certifier.name, certifier.kbo,
-            child.name, child.firstName, "15/03/2015",
+            child.name, child.firstName, "15/03/2015", child.nis!!,
             parent.name, parent.firstName, parent.nis!!,
             form.id, form.year,
             "01/07/2025 - 10/07/2025",
