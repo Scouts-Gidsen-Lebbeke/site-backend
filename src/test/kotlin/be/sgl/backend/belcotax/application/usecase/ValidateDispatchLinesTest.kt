@@ -9,6 +9,7 @@ import be.sgl.backend.organization.OrganizationApi
 import be.sgl.backend.organization.OrganizationSummaryTestMother.organizationSummary
 import be.sgl.backend.organization.RepresentativeTestMother.representative
 import be.sgl.backend.people.ContactSummaryTestMother.contactSummary
+import be.sgl.backend.people.UserSummaryTestMother.userSummary
 import be.sgl.backend.shared.address.AddressTestMother.address
 import be.sgl.backend.shared.exception.LocalizedException
 import org.assertj.core.api.Assertions.assertThat
@@ -32,12 +33,14 @@ class ValidateDispatchLinesTest {
     private val schemas = DispatchSchemas(JsonMapper())
     private val testee = ValidateDispatchLines(schemas)
     private val start = LocalDateTime.of(2026, 7, 1, 10, 0)
+    private var ownerKbo = "0417035068"
+    private var ownerAddress = address().build()
     private var ownerEmail: String? = "info@scouts.be"
 
     @BeforeEach
     fun setUp() {
-        given(organizationApi.owner()).willAnswer { organizationSummary().kbo("0417035068").email(ownerEmail).mobile("0471234567").build() }
-        given(organizationApi.certifier()).willReturn(organizationSummary().name("Certifier").build())
+        given(organizationApi.owner()).willAnswer { organizationSummary().name("Scouts Lebbeke").kbo(ownerKbo).address(ownerAddress).email(ownerEmail).mobile("0471234567").build() }
+        given(organizationApi.certifier()).willReturn(organizationSummary().name("Certifier").kbo("0123456749").build())
         given(organizationApi.representative()).willReturn(representative().build())
     }
 
@@ -123,7 +126,7 @@ class ValidateDispatchLinesTest {
         val problems = problemsOf(linesOf(form))
 
         // then
-        assertThat(problems).singleElement().asString().contains("Doe John")
+        assertThat(problems).singleElement().asString().contains("Doe John", "contactName")
     }
 
     @Test
@@ -137,5 +140,53 @@ class ValidateDispatchLinesTest {
 
         // then
         assertThat(problems).singleElement().asString().contains("contactName", "/i/ssin").doesNotContain(invalidNis)
+    }
+
+    @Test
+    fun `should report both members when they have the same national number`() {
+        // given
+        val otherMember = userSummary().id(2).name("Doe").firstName("Piet").nis("15031512383").build()
+
+        // when
+        val problems = problemsOf(linesOf(form().build(), form().user(otherMember).build()))
+
+        // then
+        assertThat(problems).singleElement().asString().contains("Doe Piet", "Doe John").doesNotContain("15031512383")
+    }
+
+    @Test
+    fun `should report the member when a national number has wrong check digits`() {
+        // given
+        val member = userSummary().name("Doe").firstName("Piet").nis("15031512384").build()
+
+        // when
+        val problems = problemsOf(linesOf(form().user(member).build()))
+
+        // then
+        assertThat(problems).singleElement().asString().contains("Doe Piet", "rijksregisternummer").doesNotContain("15031512384")
+    }
+
+    @Test
+    fun `should report the organisation when its kbo number has wrong check digits`() {
+        // given
+        ownerKbo = "0417035069"
+
+        // when
+        val problems = problemsOf(linesOf(form().build()))
+
+        // then
+        assertThat(problems).singleElement().asString().contains("Scouts Lebbeke", "ondernemingsnummer")
+    }
+
+    @Test
+    fun `should report the owner when its address is incomplete`() {
+        // given
+        ownerAddress = address().street("").build()
+
+        // when
+        val problems = problemsOf(linesOf(form().build()))
+
+        // then
+        assertThat(problems).singleElement().asString().contains("Scouts Lebbeke", "adres")
     }
 }

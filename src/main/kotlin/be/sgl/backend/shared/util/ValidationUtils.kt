@@ -39,17 +39,20 @@ annotation class Nis(
 @SupportedValidationTarget(ValidationTarget.ANNOTATED_ELEMENT)
 class NisValidator : ConstraintValidator<Nis, String> {
     override fun isValid(value: String?, context: ConstraintValidatorContext): Boolean {
-        value ?: return true
-        if (!value.matches(Regex("[0-9]{11}"))) {
-            return false
-        }
-        val base = value.substring(0, 9)
-        val check = value.substring(9, 11).toLong()
-        return checksum(base.toLong(), check) || checksum("2$base".toLong(), check)
+        return value?.isValidNis() ?: true
     }
-
-    private fun checksum(base: Long, check: Long) = 97 - (base % 97) == check
 }
+
+fun String.isValidNis(): Boolean {
+    if (!matches(Regex("[0-9]{11}"))) {
+        return false
+    }
+    val base = substring(0, 9)
+    val check = substring(9, 11).toLong()
+    return hasChecksum(base.toLong(), check) || hasChecksum("2$base".toLong(), check)
+}
+
+private fun hasChecksum(base: Long, check: Long) = 97 - (base % 97) == check
 
 @Constraint(validatedBy = [CountryCodeValidator::class])
 @Target(AnnotationTarget.FIELD)
@@ -79,12 +82,15 @@ annotation class Kbo(
 @SupportedValidationTarget(ValidationTarget.ANNOTATED_ELEMENT)
 class KboValidator : ConstraintValidator<Kbo, String> {
     override fun isValid(value: String?, context: ConstraintValidatorContext): Boolean {
-        val kbo = value.nullIfBlank() ?: return true
-        if (!kbo.matches(Regex("^[01][0-9]{9}\$"))) {
-            return false
-        }
-        return 97 - kbo.take(8).toLong() % 97 == kbo.takeLast(2).toLong()
+        return value.nullIfBlank()?.isValidKbo() ?: true
     }
+}
+
+fun String.isValidKbo(): Boolean {
+    if (!matches(Regex("^[01][0-9]{9}\$"))) {
+        return false
+    }
+    return hasChecksum(take(8).toLong(), takeLast(2).toLong())
 }
 
 @StartBeforeEnd

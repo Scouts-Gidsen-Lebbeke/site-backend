@@ -31,9 +31,11 @@ class CreateDispatchLines(
             organisationLine(owner, ownerKbo),
             organisationLine(certifier, certifierKbo),
             contactLine(owner, ownerKbo, organizationApi.representative())
-        ) + forms.flatMap { listOf(parentLine(it), childLine(it)) }
+        )
+        val parents = forms.map(::parentLine)
+        val children = forms.distinctBy { it.user.id }.map(::childLine)
         val fiches = forms.map { createFicheLine.execute(it, ficheSchemaId, ownerKbo, certifierKbo) }
-        return resources.distinctBy { it.content["k"] } + fiches
+        return (resources + parents).distinctBy { it.content["k"] } + children + fiches
     }
 
     private fun OrganizationSummary.requiredKbo() = checkNotNull(kbo) { "Missing KBO number for $name!" }

@@ -37,7 +37,7 @@ class CreateDispatchLinesTest {
 
     private fun owner() = organizationSummary().name("Scouts Lebbeke").kbo("0417035068").email("info@scouts.be").mobile("0471234567")
 
-    private fun certifier() = organizationSummary().name("Certifier & Partners").kbo("0123456789")
+    private fun certifier() = organizationSummary().name("Certifier & Partners").kbo("0123456749")
 
     @BeforeEach
     fun setUp() {
@@ -83,7 +83,7 @@ class CreateDispatchLinesTest {
             val lines = execute(form)
 
             // then
-            assertThat(lines[1]).isEqualTo(mapOf("\$s" to "urn:r:d:o:1", "k" to "ORG-0123456789", "i" to mapOf("cbein" to "0123456789"),
+            assertThat(lines[1]).isEqualTo(mapOf("\$s" to "urn:r:d:o:1", "k" to "ORG-0123456749", "i" to mapOf("cbein" to "0123456749"),
                 "n" to mapOf("nl" to "Certifier & Partners"), "a" to address))
         }
 
@@ -145,7 +145,7 @@ class CreateDispatchLinesTest {
         @Test
         fun `should list a parent once when two siblings share it`() {
             // given
-            val sibling = userSummary().id(2).birthdate(LocalDate.of(2017, 5, 2)).nis("17050212345").build()
+            val sibling = userSummary().id(2).birthdate(LocalDate.of(2017, 5, 2)).nis("17050212344").build()
             val siblingForm = declarationForm().user(sibling).build()
 
             // when
@@ -153,7 +153,7 @@ class CreateDispatchLinesTest {
 
             // then
             assertThat(lines.filter { it["\$s"] == "urn:r:d:p:1" }.map { it["k"] })
-                .containsExactlyInAnyOrder("PERSON-85031512369", "PERSON-15031512383", "PERSON-17050212345")
+                .containsExactlyInAnyOrder("PERSON-85031512369", "PERSON-15031512383", "PERSON-17050212344")
             assertThat(lines.count { it["\$s"] == schemaId }).isEqualTo(2)
         }
 
@@ -166,6 +166,31 @@ class CreateDispatchLinesTest {
 
             // then
             assertThat(lines.count { it["\$s"] == "urn:r:d:o:1" }).isEqualTo(1)
+        }
+
+        @Test
+        fun `should list a member once when they have several fiches`() {
+            // given
+            val secondForm = declarationForm().index(1).build()
+
+            // when
+            val lines = execute(form, secondForm)
+
+            // then
+            assertThat(lines.count { it["\$s"] == "urn:r:d:p:1" }).isEqualTo(2)
+        }
+
+        @Test
+        fun `should keep both members when they have the same national number`() {
+            // given
+            val otherMember = userSummary().id(2).firstName("Piet").nis(form.user.nis!!).build()
+
+            // when
+            val lines = execute(form, declarationForm().user(otherMember).build())
+
+            // then
+            assertThat(lines.filter { it["k"] == "PERSON-${form.user.nis}" }.map { it["fn"] })
+                .containsExactly(listOf(form.user.firstName), listOf("Piet"))
         }
     }
 

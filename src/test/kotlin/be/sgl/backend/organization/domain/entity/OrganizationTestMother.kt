@@ -14,7 +14,7 @@ object OrganizationTestMother {
         private var id: Int? = 1
         private var name = "organizationName"
         private var type = OrganizationType.OWNER
-        private var kbo: String? = "0123456789"
+        private var kbo: String? = "0123456749"
         private var address = AddressTestMother.address().build()
         private val contactMethods = mutableListOf<Pair<ContactMethodType, String>>()
         private var image: String? = null

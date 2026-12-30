@@ -12,7 +12,7 @@ object OrganizationSummaryTestMother {
         private var address = AddressTestMother.address().build()
         private var email: String? = null
         private var mobile: String? = null
-        private var kbo: String? = "0123456789"
+        private var kbo: String? = "0123456749"
 
         fun name(name: String) = apply { this.name = name }
 
