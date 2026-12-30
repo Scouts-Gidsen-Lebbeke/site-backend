@@ -66,16 +66,18 @@ class BelcotaxApiClient(
         val inputs = listOf(issue) + issue.path("inputs").values()
         val message = issue.text("detail") ?: issue.text("title") ?: issue.text("type").orEmpty()
         BulkProblem(
-            key = issue.text("key"),
+            key = issue.text("key")?.withoutNationalNumbers(),
             line = issue.text("line")?.toIntOrNull(),
-            fields = inputs.mapNotNull { it.text("name") },
+            fields = inputs.mapNotNull { it.text("name")?.withoutNationalNumbers() },
             message = message.withoutValues(inputs.mapNotNull { it.text("value") })
         )
     }
 
     private fun String.withoutValues(values: List<String>) = values.filter { it.isNotBlank() }
         .fold(this) { message, value -> message.replace(value, MASK) }
-        .replace(NATIONAL_NUMBER, MASK)
+        .withoutNationalNumbers()
+
+    private fun String.withoutNationalNumbers() = replace(NATIONAL_NUMBER, MASK)
 
     private class DispatchResource(file: ByteArray) : ByteArrayResource(file) {
         override fun getFilename() = "belcotax.jsonl"

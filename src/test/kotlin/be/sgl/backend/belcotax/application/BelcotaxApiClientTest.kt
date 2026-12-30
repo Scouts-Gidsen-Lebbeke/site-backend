@@ -82,7 +82,7 @@ class BelcotaxApiClientTest {
             {"detail":"Value Janssens is wrong","name":"${'$'}.ln","value":"Janssens"},
             {"detail":"85031512369 and 85.03.15-123.69 are wrong"},
             {"title":"titleOnly","inputs":[{"name":"${'$'}.a","value":{"b":"c"}}]},
-            {"type":"typeOnly"}]}"""
+            {"type":"typeOnly","key":"PERSON-85031512369","name":"85031512369"}]}"""
         server.expect(requestTo("$apiUrl/bulks/123/validations/last/feedback"))
             .andExpect(method(GET))
             .andExpect(header("Authorization", "Bearer accessToken"))
@@ -96,7 +96,7 @@ class BelcotaxApiClientTest {
             BulkProblem(null, null, listOf("\$.ln"), "Value … is wrong"),
             BulkProblem(null, null, emptyList(), "… and … are wrong"),
             BulkProblem(null, null, listOf("\$.a"), "titleOnly"),
-            BulkProblem(null, null, emptyList(), "typeOnly")
+            BulkProblem("PERSON-…", null, listOf("…"), "typeOnly")
         )
     }
 
