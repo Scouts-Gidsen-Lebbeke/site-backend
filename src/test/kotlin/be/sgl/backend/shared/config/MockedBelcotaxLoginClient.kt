@@ -9,18 +9,26 @@ import org.springframework.context.annotation.Primary
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
 import tools.jackson.databind.json.JsonMapper
+import java.security.KeyPairGenerator
 import java.time.Clock
 import java.time.Instant
+import java.util.Base64
 
 @Primary
 @Component
 class MockedBelcotaxLoginClient(
     properties: BelcotaxApiProperties,
-    signingKey: BelcotaxSigningKey,
     belcotaxRestClient: RestClient,
     jsonMapper: JsonMapper,
     belcotaxClock: Clock
-) : BelcotaxLoginClient(properties, signingKey, belcotaxRestClient, jsonMapper, belcotaxClock) {
+) : BelcotaxLoginClient(properties, BelcotaxSigningKey(generatedPrivateKey()), belcotaxRestClient, jsonMapper, belcotaxClock) {
 
     override fun finish(login: PendingLogin, code: String, issuer: String?) = BelcotaxTokens("secretToken", "secretRefresh", Instant.MAX)
+
+    companion object {
+        private fun generatedPrivateKey(): String {
+            val keyPair = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
+            return Base64.getEncoder().encodeToString(keyPair.private.encoded)
+        }
+    }
 }

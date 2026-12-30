@@ -46,6 +46,10 @@ class BelcotaxSubmission() : Auditable() {
         this.ficheCount = ficheCount
     }
 
+    fun sending() {
+        status = SubmissionStatus.SENDING
+    }
+
     fun received(bulkId: String) {
         this.bulkId = bulkId
         status = SubmissionStatus.IN_PROGRESS

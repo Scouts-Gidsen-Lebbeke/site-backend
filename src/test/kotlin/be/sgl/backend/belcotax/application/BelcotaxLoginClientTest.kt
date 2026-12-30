@@ -13,6 +13,7 @@ import com.nimbusds.oauth2.sdk.pkce.CodeChallengeMethod
 import com.nimbusds.oauth2.sdk.pkce.CodeVerifier
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatExceptionOfType
+import org.assertj.core.api.Assertions.assertThatIllegalStateException
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
@@ -72,6 +73,15 @@ class BelcotaxLoginClientTest {
         ))
         assertThat(login.url.queryParameters().getValue("code_challenge")).hasSize(43)
         assertThat(login.enterpriseNumber).isEqualTo("0800342347")
+    }
+
+    @Test
+    fun `should not start a login when the private key is not valid`() {
+        // given
+        val withInvalidKey = BelcotaxLoginClient(acceptanceProperties(), BelcotaxSigningKey("invalid"), restClientBuilder.build(), JsonMapper(), Clock.fixed(now, UTC))
+
+        // when / then
+        assertThatIllegalStateException().isThrownBy { withInvalidKey.start("0800342347") }
     }
 
     @Test

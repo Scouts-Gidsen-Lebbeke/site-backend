@@ -27,6 +27,10 @@ class BelcotaxSigningKey(@Value("\${belcotax.api.private-key}") private val enco
         runCatching { readKey() }.getOrNull() ?: error("The configured Belcotax private key is not valid!")
     }
 
+    fun checkValid() {
+        check(key.isPrivate)
+    }
+
     fun publicKeySet(): Map<String, Any> = JWKSet(key.toPublicJWK()).toJSONObject()
 
     fun sign(claims: JWTClaimsSet): SignedJWT {

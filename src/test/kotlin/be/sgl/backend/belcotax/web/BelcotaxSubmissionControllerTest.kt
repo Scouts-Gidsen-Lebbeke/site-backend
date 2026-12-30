@@ -155,6 +155,19 @@ class BelcotaxSubmissionControllerTest {
     }
 
     @Test
+    fun `should refuse to start when another submission is being sent`() {
+        // given
+        submissionRepository.save(submission().id(null).build().apply { sending() })
+
+        // when
+        val result = mockMvc.perform(testSubmission("ACCEPTED").with(user("admin")))
+
+        // then
+        result.andExpect(status().isBadRequest).andExpect(content().string(containsString("2026")))
+        assertThat(submissionRepository.count()).isEqualTo(1)
+    }
+
+    @Test
     fun `should refuse member data when the environment is acceptance`() {
         // when
         val result = mockMvc.perform(post("/belcotax/submissions").param("year", "2026").with(user("admin")))

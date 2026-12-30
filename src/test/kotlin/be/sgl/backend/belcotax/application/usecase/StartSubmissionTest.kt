@@ -7,12 +7,16 @@ import be.sgl.backend.belcotax.application.BelcotaxLoginClient
 import be.sgl.backend.belcotax.application.BelcotaxLogins
 import be.sgl.backend.belcotax.application.BelcotaxService
 import be.sgl.backend.belcotax.application.PendingLogin
+import be.sgl.backend.belcotax.application.personKey
+import be.sgl.backend.belcotax.domain.BelcotaxEnvironment
 import be.sgl.backend.belcotax.domain.BelcotaxEnvironment.ACCEPTANCE
 import be.sgl.backend.belcotax.domain.BelcotaxEnvironment.PRODUCTION
+import be.sgl.backend.belcotax.domain.SubmissionFailure.SENDING_FAILED
 import be.sgl.backend.belcotax.domain.SubmissionFailure.SUPERSEDED
 import be.sgl.backend.belcotax.domain.SubmissionStatus.AWAITING_LOGIN
 import be.sgl.backend.belcotax.domain.SubmissionStatus.FAILED
 import be.sgl.backend.belcotax.domain.SubmissionStatus.IN_PROGRESS
+import be.sgl.backend.belcotax.domain.SubmissionStatus.SENDING
 import be.sgl.backend.belcotax.domain.entity.BelcotaxSubmission
 import be.sgl.backend.belcotax.domain.entity.BelcotaxSubmissionTestMother.submission
 import be.sgl.backend.belcotax.domain.repository.BelcotaxSubmissionRepository
@@ -32,7 +36,11 @@ import org.mockito.BDDMockito.given
 import org.mockito.BDDMockito.then
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
+import org.springframework.dao.OptimisticLockingFailureException
 import java.net.URI
+import java.time.Clock
+import java.time.LocalDateTime
+import java.time.ZoneOffset.UTC
 
 @ExtendWith(MockitoExtension::class)
 class StartSubmissionTest {
@@ -53,6 +61,7 @@ class StartSubmissionTest {
         {"${'$'}s":"urn:f:d:2026:86:9","k":"b"}
         {"k":"c", "${'$'}s" : "urn:f:d:2026:86:9", wrong}
     """.trimIndent().toByteArray()
+    private val now = LocalDateTime.of(2027, 2, 1, 10, 0)
     private val login = PendingLogin(URI("https://login.be"), "state", "nonce", "codeVerifier", "0800342347")
 
     @Test
@@ -128,7 +137,7 @@ class StartSubmissionTest {
     @Test
     fun `should refuse to start when another submission is in progress`() {
         // given
-        given(submissionRepository.existsByYearAndEnvironmentAndStatus(2026, PRODUCTION, IN_PROGRESS)).willReturn(true)
+        givenUnfinished(PRODUCTION, submission().received("bulkId").build())
 
         // when / then
         assertThatExceptionOfType(LocalizedException::class.java)
@@ -141,7 +150,7 @@ class StartSubmissionTest {
     fun `should replace an earlier submission when its login was never finished`() {
         // given
         val abandoned = submission().id(4).build()
-        given(submissionRepository.findByYearAndEnvironmentAndStatus(2026, ACCEPTANCE, AWAITING_LOGIN)).willReturn(listOf(abandoned))
+        givenUnfinished(ACCEPTANCE, abandoned)
         givenStart()
 
         // when
@@ -153,8 +162,94 @@ class StartSubmissionTest {
         then(submissionRepository).should().saveAll(listOf(abandoned))
     }
 
+    @Test
+    fun `should refuse to start when another submission is being sent`() {
+        // given
+        givenUnfinished(ACCEPTANCE, submission().build().apply { sending(); lastModifiedDate = now.minusMinutes(5) })
+
+        // when / then
+        assertThatExceptionOfType(LocalizedException::class.java)
+            .isThrownBy { testee(acceptanceProperties()).executeTest(file, "0800342347") }
+            .withMessage("belcotax.submission.in.progress")
+    }
+
+    @Test
+    fun `should mark sending as failed when it was interrupted`() {
+        // given
+        val interrupted = submission().id(4).build().apply { sending(); lastModifiedDate = now.minusMinutes(6) }
+        givenUnfinished(ACCEPTANCE, interrupted)
+        givenStart()
+
+        // when
+        testee(acceptanceProperties()).executeTest(file, "0800342347")
+
+        // then
+        assertThat(interrupted.failure).isEqualTo(SENDING_FAILED)
+        then(submissionRepository).should().saveAll(listOf(interrupted))
+    }
+
+    @Test
+    fun `should refuse to start when an earlier submission starts sending at the same time`() {
+        // given
+        val abandoned = submission().id(4).build()
+        givenUnfinished(ACCEPTANCE, abandoned)
+        given(submissionRepository.saveAll(listOf(abandoned))).willThrow(OptimisticLockingFailureException("changed"))
+
+        // when / then
+        assertThatExceptionOfType(LocalizedException::class.java)
+            .isThrownBy { testee(acceptanceProperties()).executeTest(file, "0800342347") }
+            .withMessage("belcotax.submission.in.progress")
+        then(logins).shouldHaveNoInteractions()
+    }
+
+    @Test
+    fun `should refuse a test file when it contains the number of the owner`() {
+        // given
+        givenOwner("0123456749")
+        val realFile = file + """{"k":"ORG-0123456749"}""".toByteArray()
+
+        // when / then
+        assertRealDataRefused(realFile, "0800342347")
+    }
+
+    @Test
+    fun `should refuse a test file when it is submitted for the owner`() {
+        // given
+        givenOwner("0123456749")
+
+        // when / then
+        assertRealDataRefused(file, "0123456749")
+    }
+
+    @Test
+    fun `should refuse a test file when it was exported from member data`() {
+        // given
+        val exportedFile = file + """{"k":"${personKey("85031512369")}"}""".toByteArray()
+
+        // when / then
+        assertRealDataRefused(exportedFile, "0800342347")
+    }
+
+    private fun assertRealDataRefused(file: ByteArray, enterpriseNumber: String) {
+        assertThatExceptionOfType(LocalizedException::class.java)
+            .isThrownBy { testee(acceptanceProperties()).executeTest(file, enterpriseNumber) }
+            .withMessage("belcotax.submission.test.real.data")
+        then(loginClient).shouldHaveNoInteractions()
+    }
+
+    private fun givenOwner(kbo: String) {
+        given(organizationApi.ownerExists()).willReturn(true)
+        val owner = organizationSummary().kbo(kbo).build()
+        given(organizationApi.owner()).willReturn(owner)
+    }
+
+    private fun givenUnfinished(environment: BelcotaxEnvironment, submission: BelcotaxSubmission) {
+        given(submissionRepository.findByYearAndEnvironmentAndStatusIn(2026, environment, setOf(AWAITING_LOGIN, SENDING, IN_PROGRESS)))
+            .willReturn(listOf(submission))
+    }
+
     private fun testee(properties: BelcotaxApiProperties) =
-        StartSubmission(properties, belcotaxService, organizationApi, submissionRepository, loginClient, logins)
+        StartSubmission(properties, belcotaxService, organizationApi, submissionRepository, loginClient, logins, Clock.fixed(now.toInstant(UTC), UTC))
 
     private fun givenStart() = argumentCaptor<BelcotaxSubmission>().also { saved ->
         given(submissionRepository.save(captureValue(saved))).willAnswer { it.getArgument<BelcotaxSubmission>(0).apply { id = 5 } }

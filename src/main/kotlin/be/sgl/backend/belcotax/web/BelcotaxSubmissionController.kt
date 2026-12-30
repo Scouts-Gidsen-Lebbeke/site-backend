@@ -2,6 +2,7 @@ package be.sgl.backend.belcotax.web
 
 import be.sgl.backend.belcotax.application.BelcotaxApiProperties
 import be.sgl.backend.belcotax.application.BelcotaxSubmissionService
+import be.sgl.backend.belcotax.application.LoginAnswer
 import be.sgl.backend.belcotax.application.usecase.CompleteSubmission
 import be.sgl.backend.belcotax.application.usecase.StartSubmission
 import be.sgl.backend.belcotax.web.dto.SubmissionDTO
@@ -85,9 +86,10 @@ class BelcotaxSubmissionController(
     fun finishLogin(
         @RequestParam(required = false) state: String?,
         @RequestParam(required = false) code: String?,
-        @RequestParam(name = "iss", required = false) issuer: String?
+        @RequestParam(name = "iss", required = false) issuer: String?,
+        @RequestParam(required = false) error: String?
     ): ResponseEntity<Unit> {
-        val submissionId = state?.let { completeSubmission.execute(it, code, issuer) }
+        val submissionId = completeSubmission.execute(state, LoginAnswer(code, issuer, error))
         val returnUrl = UriComponentsBuilder.fromUriString(properties.returnUrl)
             .apply { if (submissionId == null) queryParam("error", "login") else queryParam("submission", submissionId) }
             .build()

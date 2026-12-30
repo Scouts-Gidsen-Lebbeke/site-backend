@@ -5,15 +5,19 @@ import be.sgl.backend.belcotax.application.BelcotaxLoginClient
 import be.sgl.backend.belcotax.application.BelcotaxLogins
 import be.sgl.backend.belcotax.application.BelcotaxLogins.RememberedLogin
 import be.sgl.backend.belcotax.application.BelcotaxTokens
+import be.sgl.backend.belcotax.application.LoginAnswer
 import be.sgl.backend.belcotax.application.PendingLogin
 import be.sgl.backend.belcotax.domain.BulkProblem
 import be.sgl.backend.belcotax.domain.SubmissionFailure.LOGIN_CANCELLED
 import be.sgl.backend.belcotax.domain.SubmissionFailure.LOGIN_FAILED
 import be.sgl.backend.belcotax.domain.SubmissionFailure.SENDING_FAILED
 import be.sgl.backend.belcotax.domain.SubmissionFailure.SUPERSEDED
+import be.sgl.backend.belcotax.domain.SubmissionStatus
+import be.sgl.backend.belcotax.domain.SubmissionStatus.AWAITING_LOGIN
 import be.sgl.backend.belcotax.domain.SubmissionStatus.FAILED
 import be.sgl.backend.belcotax.domain.SubmissionStatus.IN_PROGRESS
 import be.sgl.backend.belcotax.domain.SubmissionStatus.REJECTED
+import be.sgl.backend.belcotax.domain.SubmissionStatus.SENDING
 import be.sgl.backend.belcotax.domain.SubmitResult
 import be.sgl.backend.belcotax.domain.entity.BelcotaxSubmission
 import be.sgl.backend.belcotax.domain.entity.BelcotaxSubmissionTestMother.submission
@@ -22,11 +26,15 @@ import be.sgl.backend.shared.exception.LocalizedException
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.BDDMockito.given
 import org.mockito.BDDMockito.then
 import org.mockito.InjectMocks
 import org.mockito.Mock
+import org.mockito.Mockito.atLeastOnce
 import org.mockito.junit.jupiter.MockitoExtension
+import org.springframework.dao.OptimisticLockingFailureException
 import java.net.URI
 import java.time.Instant
 import java.util.Optional
@@ -48,6 +56,7 @@ class CompleteSubmissionTest {
     private val login = PendingLogin(URI("https://login.be"), "state", "nonce", "codeVerifier", "0800342347")
     private val tokens = BelcotaxTokens("accessToken", "refreshToken", Instant.EPOCH)
     private val file = "file".toByteArray()
+    private val savedStatuses = mutableListOf<SubmissionStatus>()
 
     @Test
     fun `should send the file when the login succeeded`() {
@@ -57,14 +66,15 @@ class CompleteSubmissionTest {
         given(apiClient.submit("accessToken", file)).willReturn(SubmitResult.Accepted("bulkId", 2))
 
         // when
-        val id = testee.execute("state", "code", "issuer")
+        val id = testee.execute("state", LoginAnswer("code", "issuer"))
 
         // then
         assertThat(id).isEqualTo(1)
         assertThat(submission.status).isEqualTo(IN_PROGRESS)
         assertThat(submission.bulkId).isEqualTo("bulkId")
+        assertThat(savedStatuses).containsExactly(SENDING, IN_PROGRESS)
         then(logins).should().open(1, tokens)
-        then(submissionRepository).should().save(submission)
+        then(submissionRepository).should(atLeastOnce()).save(submission)
     }
 
     @Test
@@ -76,12 +86,12 @@ class CompleteSubmissionTest {
         given(apiClient.submit("accessToken", file)).willReturn(SubmitResult.Refused(problems))
 
         // when
-        testee.execute("state", "code", null)
+        testee.execute("state", LoginAnswer("code"))
 
         // then
         assertThat(submission.status).isEqualTo(REJECTED)
         assertThat(submission.problems).isEqualTo(problems)
-        then(submissionRepository).should().save(submission)
+        then(submissionRepository).should(atLeastOnce()).save(submission)
     }
 
     @Test
@@ -90,7 +100,7 @@ class CompleteSubmissionTest {
         given(logins.take("state")).willReturn(null)
 
         // when
-        val id = testee.execute("state", "code", null)
+        val id = testee.execute("state", LoginAnswer("code"))
 
         // then
         assertThat(id).isNull()
@@ -104,13 +114,13 @@ class CompleteSubmissionTest {
         val submission = givenSubmission(submission().build(), file)
 
         // when
-        val id = testee.execute("state", null, null)
+        val id = testee.execute("state", LoginAnswer(null, error = "access_denied"))
 
         // then
         assertThat(id).isEqualTo(1)
         assertThat(submission.status).isEqualTo(FAILED)
         assertThat(submission.failure).isEqualTo(LOGIN_CANCELLED)
-        then(submissionRepository).should().save(submission)
+        then(submissionRepository).should(atLeastOnce()).save(submission)
         then(apiClient).shouldHaveNoInteractions()
     }
 
@@ -121,11 +131,11 @@ class CompleteSubmissionTest {
         given(loginClient.finish(login, "code", null)).willAnswer { throw LocalizedException("belcotax.login.failed") }
 
         // when
-        testee.execute("state", "code", null)
+        testee.execute("state", LoginAnswer("code"))
 
         // then
         assertThat(submission.failure).isEqualTo(LOGIN_FAILED)
-        then(submissionRepository).should().save(submission)
+        then(submissionRepository).should(atLeastOnce()).save(submission)
         then(apiClient).shouldHaveNoInteractions()
     }
 
@@ -137,11 +147,11 @@ class CompleteSubmissionTest {
         given(apiClient.submit("accessToken", file)).willAnswer { throw LocalizedException("belcotax.api.unreachable") }
 
         // when
-        testee.execute("state", "code", null)
+        testee.execute("state", LoginAnswer("code"))
 
         // then
         assertThat(submission.failure).isEqualTo(SENDING_FAILED)
-        then(submissionRepository).should().save(submission)
+        then(submissionRepository).should(atLeastOnce()).save(submission)
     }
 
     @Test
@@ -150,7 +160,7 @@ class CompleteSubmissionTest {
         givenSubmission(submission().build().apply { failed(SUPERSEDED) }, file)
 
         // when
-        testee.execute("state", "code", null)
+        testee.execute("state", LoginAnswer("code"))
 
         // then
         then(loginClient).shouldHaveNoInteractions()
@@ -164,7 +174,7 @@ class CompleteSubmissionTest {
         given(loginClient.finish(login, "code", null)).willReturn(tokens)
 
         // when
-        val id = testee.execute("state", "code", null)
+        val id = testee.execute("state", LoginAnswer("code"))
 
         // then
         assertThat(id).isEqualTo(1)
@@ -179,7 +189,7 @@ class CompleteSubmissionTest {
         val submission = givenSubmission(submission().received("bulkId").build(), null)
 
         // when
-        testee.execute("state", null, null)
+        testee.execute("state", LoginAnswer(null, error = "access_denied"))
 
         // then
         assertThat(submission.status).isEqualTo(IN_PROGRESS)
@@ -193,15 +203,76 @@ class CompleteSubmissionTest {
         given(loginClient.finish(login, "code", null)).willAnswer { throw LocalizedException("belcotax.login.failed") }
 
         // when
-        testee.execute("state", "code", null)
+        testee.execute("state", LoginAnswer("code"))
 
         // then
         assertThat(submission.status).isEqualTo(IN_PROGRESS)
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["invalid_scope", "server_error", "<script>"])
+    fun `should not call it cancelled when fps finance returns another error`(error: String) {
+        // given
+        val submission = givenSubmission(submission().build(), file)
+
+        // when
+        testee.execute("state", LoginAnswer("code", error = error))
+
+        // then
+        assertThat(submission.failure).isEqualTo(LOGIN_FAILED)
+        then(loginClient).shouldHaveNoInteractions()
+    }
+
+    @Test
+    fun `should fail when the login ends with an unexpected error`() {
+        // given
+        val submission = givenSubmission(submission().build(), file)
+        given(loginClient.finish(login, "code", null)).willThrow(IllegalStateException("unexpected"))
+
+        // when
+        val id = testee.execute("state", LoginAnswer("code"))
+
+        // then
+        assertThat(id).isEqualTo(1)
+        assertThat(submission.failure).isEqualTo(LOGIN_FAILED)
+    }
+
+    @Test
+    fun `should not send when a newer submission replaces this one at the same time`() {
+        // given
+        val submission = submission().build()
+        given(logins.take("state")).willReturn(RememberedLogin(1, login, file, Instant.EPOCH))
+        given(submissionRepository.findById(1)).willReturn(Optional.of(submission))
+        given(submissionRepository.save(submission)).willThrow(OptimisticLockingFailureException("changed"))
+
+        // when
+        val id = testee.execute("state", LoginAnswer("code"))
+
+        // then
+        assertThat(id).isEqualTo(1)
+        then(loginClient).shouldHaveNoInteractions()
+        then(apiClient).shouldHaveNoInteractions()
+    }
+
+    @Test
+    fun `should not submit when there is no state`() {
+        // when
+        val id = testee.execute(null, LoginAnswer(null, error = "server_error"))
+
+        // then
+        assertThat(id).isNull()
+        then(logins).shouldHaveNoInteractions()
+    }
+
     private fun givenSubmission(submission: BelcotaxSubmission, file: ByteArray?): BelcotaxSubmission {
         given(logins.take("state")).willReturn(RememberedLogin(1, login, file, Instant.EPOCH))
         given(submissionRepository.findById(1)).willReturn(Optional.of(submission))
+        if (file != null && submission.status == AWAITING_LOGIN) {
+            given(submissionRepository.save(submission)).willAnswer {
+                savedStatuses.add(submission.status)
+                submission
+            }
+        }
         return submission
     }
 }

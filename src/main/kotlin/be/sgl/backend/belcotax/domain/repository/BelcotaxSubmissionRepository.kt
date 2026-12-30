@@ -8,7 +8,6 @@ import org.springframework.stereotype.Repository
 
 @Repository
 interface BelcotaxSubmissionRepository : JpaRepository<BelcotaxSubmission, Int> {
-    fun existsByYearAndEnvironmentAndStatus(year: Int, environment: BelcotaxEnvironment, status: SubmissionStatus): Boolean
-    fun findByYearAndEnvironmentAndStatus(year: Int, environment: BelcotaxEnvironment, status: SubmissionStatus): List<BelcotaxSubmission>
+    fun findByYearAndEnvironmentAndStatusIn(year: Int, environment: BelcotaxEnvironment, statuses: Collection<SubmissionStatus>): List<BelcotaxSubmission>
     fun findAllByOrderByIdDesc(): List<BelcotaxSubmission>
 }

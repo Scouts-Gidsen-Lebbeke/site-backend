@@ -45,7 +45,7 @@ class BelcotaxApiConfig {
     }
 
     @Bean
-    fun belcotaxClock(): Clock = Clock.systemUTC()
+    fun belcotaxClock(): Clock = Clock.systemDefaultZone()
 
     companion object {
         private val DEFAULT_AUTH_URLS = mapOf(

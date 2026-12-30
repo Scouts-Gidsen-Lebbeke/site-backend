@@ -39,6 +39,7 @@ class BelcotaxLoginClient(
     private val tokenEndpoint = "${properties.authUrl}/access_token"
 
     fun start(enterpriseNumber: String): PendingLogin {
+        signingKey.checkValid()
         val state = State().value
         val nonce = Nonce().value
         val codeVerifier = CodeVerifier()
